@@ -76,7 +76,6 @@ target/
 celerybeat-schedule
 
 # dotenv
-.env
 
 # virtualenv
 .venv/
@@ -97,7 +96,6 @@ docs/.jekyll-cache/
 _site
 
 # IDEs
-.vscode
 
 # jetbrains files
 .idea/

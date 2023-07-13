@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "React frontend for unibotics web server",
   "main": "index.js",
-  "author": "David María Arribas <dmariaa70@gmail.com>",
+  "author": "David Mar\u00eda Arribas <dmariaa70@gmail.com>",
   "license": "MIT",
   "scripts": {
     "dev": "webpack --mode development --output-path ./static/react_frontend --watch",
