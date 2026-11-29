@@ -554,19 +554,6 @@ export const guiAndHalAutoCompleteObj: SnippetCollection = {
         docstring:
           "Returns the latest image from the ventral camera as a OpenCV cv2_image.",
       },
-      {
-        type: "method",
-        label: "init_beacons()",
-        code: "init_beacons()",
-        docstring: "Initializes the beacon route.",
-      },
-      {
-        type: "method",
-        label: "get_next_beacon()",
-        code: "get_next_beacon()",
-        docstring:
-          "Returns the next unreached beacon (or None if the route is complete). Beacon objects expose get_pose(), get_id(), is_reached(), set_reached(value), is_active() and set_active(value).",
-      },
     ],
     webgui: [
       {
@@ -1565,19 +1552,8 @@ export const guiAndHalAutoCompleteObj: SnippetCollection = {
         type: "method",
         label: "getOdom()",
         code: "getOdom()",
-        docstring: "Obtain the position of the robot with a little noise.",
-      },
-      {
-        type: "method",
-        label: "getOdom2()",
-        code: "getOdom2()",
-        docstring: "Obtain the position of the robot with noise.",
-      },
-      {
-        type: "method",
-        label: "getOdom3()",
-        code: "getOdom3()",
-        docstring: "Obtain the position of the robot with a lot of noise.",
+        docstring:
+          "Obtain the position of the robot with noise. The noise level depends on the selected universe.",
       },
     ],
     webgui: [
