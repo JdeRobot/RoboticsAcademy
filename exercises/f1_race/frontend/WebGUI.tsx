@@ -1,29 +1,19 @@
-import React, { useState, useEffect } from "react";
-import { states } from "jderobot-commsmanager";
-import { useExercise } from "Contexts/ExerciseContext";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
+import { useExercise } from "Contexts/ExerciseContext";
+import { states } from "jderobot-commsmanager";
+import { useEffect, useState } from "react";
 
-import { contrastSelector } from "jderobot-ide-interface";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
+import { contrastSelector } from "jderobot-ide-interface";
 
-import F1Car from "./resources/f1-car.svg";
-import Arrow from "./resources/arrow.svg";
-import defaultCircuit from "./resources/default_circuit.png";
 import "./css/GUICanvas.css";
 import { getCarPose } from "./helpers/showCarPosition";
+import Arrow from "./resources/arrow.svg";
+import defaultCircuit from "./resources/default_circuit.png";
+import F1Car from "./resources/f1-car.svg";
 
-interface Race {
-  state: string;
-  level: string;
-  elapsed: number;
-  limit: number;
-  gap: number;
-  score: number;
-}
-
-// Points right towards the car heading, colors inline so no stale stylesheet can hide them
 const CarArrow = ({
   id,
   pose,
@@ -59,6 +49,12 @@ const CarArrow = ({
   </svg>
 );
 
+interface Status {
+  state: string;
+  elapsed: number;
+  gap: number;
+}
+
 function WebGUI() {
   const theme = useAcademyTheme();
   const meter = 73; // 1m = 73px
@@ -71,7 +67,7 @@ function WebGUI() {
   const [targetPose, setTargetPose] = useState<number[] | undefined>(undefined);
   const [carPose, setCarPose] = useState<number[] | undefined>(undefined);
   const [rivalPose, setRivalPose] = useState<number[] | undefined>(undefined);
-  const [race, setRace] = useState<Race | undefined>(undefined);
+  const [status, setStatus] = useState<Status | undefined>(undefined);
   const exerciseContext = useExercise();
   const [manager, setManager] = useState(exerciseContext.manager);
 
@@ -132,7 +128,7 @@ function WebGUI() {
     }
 
     if (data.race) {
-      setRace(JSON.parse(data.race));
+      setStatus(JSON.parse(data.race));
     }
   };
 
@@ -150,20 +146,20 @@ function WebGUI() {
       setTargetPose(undefined);
       setCarPose(undefined);
       setRivalPose(undefined);
-      setRace(undefined);
+      setStatus(undefined);
     }
   };
 
   connectApplication(manager, updateCallback, stateCallback);
 
   const scoreBg = () => {
-    if (race === undefined) {
+    if (status === undefined) {
       return undefined;
     }
-    if (race.state === "won") {
+    if (status.state === "won") {
       return theme.palette.success;
     }
-    if (race.state === "lost") {
+    if (status.state === "lost") {
       return theme.palette.error;
     }
     return theme.palette.primary;
@@ -223,7 +219,7 @@ function WebGUI() {
           <div id="target" />
         </div>
       )}
-      {race && (
+      {status && (
         <p
           style={{
             position: "absolute",
@@ -239,9 +235,9 @@ function WebGUI() {
             textAlign: "left",
           }}
         >
-          {`${race?.elapsed.toFixed(1) || "0.0"} s`}
+          {`${status.elapsed.toFixed(1) || "0.0"} s`}
           <br />
-          {`Gap: ${race?.gap.toFixed(1) || "0"} m`}
+          {`Gap: ${status.gap.toFixed(1) || "0"} m`}
         </p>
       )}
       <div className="overlay" id="circuit-aerial">
