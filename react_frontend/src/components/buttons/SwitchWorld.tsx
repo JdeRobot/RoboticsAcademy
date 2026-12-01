@@ -33,7 +33,7 @@ const TerminateUniverseButton = ({ project, commsManager, baseWorld, setTools }:
     subscribe("CommsManagerStateChange", resetWorld);
 
     return () => {
-      unsubscribe("CommsManagerStateChange", () => { });
+      unsubscribe("CommsManagerStateChange", resetWorld);
     };
   }, []);
 

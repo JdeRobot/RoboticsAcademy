@@ -2,7 +2,7 @@ import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { LogoIcon } from "Icons/index";
-import React,{ RefObject, useEffect, useRef, useState } from "react";
+import { RefObject, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   StyledHeaderButtonContainer,
@@ -154,8 +154,8 @@ const ExecutionControl = ({
     subscribe("currentFile", updateCurrent);
 
     return () => {
-      unsubscribe("CommsManagerStateChange", () => {});
-      unsubscribe("currentFile", () => {});
+      unsubscribe("CommsManagerStateChange", updateState);
+      unsubscribe("currentFile", updateCurrent);
     };
   }, []);
 

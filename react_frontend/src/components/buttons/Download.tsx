@@ -18,12 +18,11 @@ const DownloadButton = ({ project }: { project: string }) => {
   };
 
   useEffect(() => {
-    subscribe("autoSaveCompleted", () => {
-      updateCode(true);
-    });
+    const onAutoSaveCompleted = () => { updateCode(true) };
+    subscribe("autoSaveCompleted", onAutoSaveCompleted);
 
     return () => {
-      unsubscribe("autoSaveCompleted", () => {});
+      unsubscribe("autoSaveCompleted", onAutoSaveCompleted);
     };
   }, []);
 
