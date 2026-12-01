@@ -52,6 +52,7 @@ add_library(HAL SHARED
     src/HAL.cpp
     src/HAL_dobot.cpp
     src/HAL_rg2.cpp
+    src/HAL_sgb40.cpp
 )
 target_include_directories(HAL PUBLIC include)
 ament_target_dependencies(HAL ${HAL_ROS_DEPS})
