@@ -32,6 +32,14 @@ feature_row:
       status: "prototype"
       order: 2;
 
+    - image_path: /assets/images/exercises/drone_tello/drone_tello1.png
+      alt: "Real Drone Tello Square"
+      title: "Real Drone Tello Square"
+      excerpt: "Fly a Tello drone in a square and land where it took off."
+      url: "/exercises/Drones/drone_tello"
+      status: "prototype"
+      order: 0;
+
     - image_path: /assets/images/exercises/vacuum_cleaner/vacuum_cleaner_teaser.png
       alt: "Basic Vacuum Cleaner"
       title: "Basic Vacuum Cleaner"
