@@ -370,3 +370,7 @@ feature_row:
 ---
 
 {% include feature_row %}
+<script
+  src="{{ '/assets/js/custom/exercise-search.js' | relative_url }}"
+  defer
+></script>
