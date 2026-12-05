@@ -36,3 +36,30 @@ export const StyledErrorMessage = styled.h1<StyledErrorMessageProps>`
   color: ${(p) => p.color ?? primaryColor};
   text-align: center;
 `;
+
+interface StyledResetButtonProps {
+  bgColor?: string;
+  hoverColor?: string;
+  color?: string;
+}
+
+export const StyledResetButton = styled.button<StyledResetButtonProps>`
+  margin-top: 20px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  color: ${(p) => p.color ?? "#fff"};
+  background-color: ${(p) => p.bgColor ?? primaryColor};
+
+  &:hover:not(:disabled) {
+    background-color: ${(p) => p.hoverColor ?? primaryColor};
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`;

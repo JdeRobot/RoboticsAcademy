@@ -45,7 +45,7 @@ const exitProject = async () => {
   headers.append("X-CSRFToken", getCookie("csrftoken")!);
 
   // Send with keepalive to persist across page unload
-  fetch(apiUrl, {
+  await fetch(apiUrl, {
     method: "POST",
     headers: headers,
     keepalive: true, // Critical for reliability during unload

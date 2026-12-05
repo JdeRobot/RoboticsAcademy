@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Params, useLoaderData } from "react-router";
 import { lazy, Suspense } from "react";
 import WebGUIPreview from "Components/visualizers/WebGUIPreview";
@@ -11,6 +11,7 @@ import { BasicHeader } from "Components/headers";
 import {
   StyledErrorContainer,
   StyledErrorMessage,
+  StyledResetButton,
 } from "Styles/pages/Project.styles";
 
 export const loader = async ({
@@ -71,6 +72,13 @@ const Exercise = () => {
 
 export const ErrorBoundary = () => {
   const theme = useAcademyTheme();
+  const [resetting, setResetting] = useState(false);
+
+  const handleForceReset = async () => {
+    setResetting(true);
+    await exitProject();
+    window.location.reload();
+  };
 
   return (
     <>
@@ -86,6 +94,17 @@ export const ErrorBoundary = () => {
           Close the other instance or exit the exercise and refresh the page to
           continue
         </StyledErrorMessage>
+        <StyledResetButton
+          bgColor={theme.palette.primary}
+          hoverColor={theme.palette.secondary}
+          color={theme.palette.text}
+          onClick={handleForceReset}
+          disabled={resetting}
+        >
+          {resetting
+            ? "Closing previous session..."
+            : "Close previous session & reload"}
+        </StyledResetButton>
       </StyledErrorContainer>
     </>
   );
