@@ -191,7 +191,7 @@ docker run --hostname my-postgres --name academy_db --platform linux/amd64 -d\
 - Then launch Robotics Academy
 
 ```bash
-docker run --rm -it --platform linux/amd64 -p 6080-6090:6080-6090 -p 7163:7163 -p 7164:7164 jderobot/robotics-academy:latest
+docker run --rm -it --platform linux/amd64 -p 6080-6090:6080-6090 -p 7163:7163 -p 7164:7164 --link academy_db jderobot/robotics-academy:latest
 ```
 
 ### Step 2) How to use and perform the exercises?
