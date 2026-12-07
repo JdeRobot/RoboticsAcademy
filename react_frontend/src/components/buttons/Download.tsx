@@ -1,20 +1,26 @@
 import { StyledHeaderButton } from "Styles/headers/HeaderMenu.styles";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import FileDownloadRoundedIcon from "@mui/icons-material/FileDownloadRounded";
+import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 import { publish, subscribe, unsubscribe, zipCodeFiles } from "Helpers/utils";
 import { useEffect, useRef, useState } from "react";
 import React from "react";
 import JSZip from "jszip";
 import { getFileList } from "Api";
+import { useError } from "jderobot-ide-interface";
+
+const AUTO_SAVE_TIMEOUT_MS = 5000;
 
 const DownloadButton = ({ project }: { project: string }) => {
   const theme = useAcademyTheme();
+  const { error } = useError();
   const isCodeUpdatedRef = useRef<boolean | undefined>(undefined);
-  const [isCodeUpdated, _updateCode] = useState<boolean | undefined>(false);
+  const autoSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoSaveStartRef = useRef<number | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const updateCode = (data?: boolean) => {
     isCodeUpdatedRef.current = data;
-    _updateCode(data);
   };
 
   useEffect(() => {
@@ -25,25 +31,47 @@ const DownloadButton = ({ project }: { project: string }) => {
 
     return () => {
       unsubscribe("autoSaveCompleted", onAutoSaveCompleted);
+      if (autoSaveTimeoutRef.current !== null) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
     };
   }, []);
 
   const saveFile = async (save?: boolean) => {
     if (save === undefined) {
+      if (autoSaveTimeoutRef.current !== null) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
+      setLoading(true);
+      autoSaveStartRef.current = Date.now();
       publish("autoSave");
       updateCode(false);
     }
 
     if (!isCodeUpdatedRef.current) {
-      console.log("Try autosave", isCodeUpdated);
-      return setTimeout(saveFile, 100, true);
+      if (
+        autoSaveStartRef.current !== null &&
+        Date.now() - autoSaveStartRef.current >= AUTO_SAVE_TIMEOUT_MS
+      ) {
+        autoSaveStartRef.current = null;
+        setLoading(false);
+        error(
+          "Failed to save code before downloading. Please make sure a file is open and the backend is reachable.",
+        );
+        return;
+      }
+      autoSaveTimeoutRef.current = setTimeout(saveFile, 100, true);
+      return;
     }
+    autoSaveStartRef.current = null;
+    autoSaveTimeoutRef.current = null;
 
-    const zip = new JSZip();
-    const files = await getFileList(project);
-    await zipCodeFiles(zip, JSON.parse(files), project);
+    try {
+      const zip = new JSZip();
+      const files = await getFileList(project);
+      await zipCodeFiles(zip, JSON.parse(files), project);
 
-    zip.generateAsync({ type: "blob" }).then(function (content) {
+      const content = await zip.generateAsync({ type: "blob" });
       // Create a download link and trigger download
       const url = window.URL.createObjectURL(content);
       const a = document.createElement("a");
@@ -52,8 +80,13 @@ const DownloadButton = ({ project }: { project: string }) => {
       a.download = `${project}.zip`; // Set the downloaded file's name
       document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       window.URL.revokeObjectURL(url); // Clean up after the download
-    });
+    } catch {
+      error("Failed to download project files.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -64,8 +97,13 @@ const DownloadButton = ({ project }: { project: string }) => {
       id="download-code"
       onClick={() => saveFile(undefined)}
       title="Download code"
+      disabled={loading}
     >
-      <FileDownloadRoundedIcon htmlColor={theme.palette.text} />
+      {loading ? (
+        <SyncRoundedIcon htmlColor={theme.palette.text} id="loading-spin" />
+      ) : (
+        <FileDownloadRoundedIcon htmlColor={theme.palette.text} />
+      )}
     </StyledHeaderButton>
   );
 };
