@@ -427,7 +427,7 @@ const sendEvaluationProbe = async (
     await axios.post(apiUrl, params, axiosExtra());
   } catch (e: unknown) {
     const error = e as ApiError;
-    throw Error(error.response?.data.message, { cause: e });
+    throw Error(error.response?.data.message ?? error.message, { cause: e });
   }
 };
 
@@ -479,7 +479,6 @@ const deleteFolder = async (projectId: string, path: string, user?: string) => {
     throw Error(error.response?.data.message, { cause: e });
   }
 };
-
 
 
 export {
