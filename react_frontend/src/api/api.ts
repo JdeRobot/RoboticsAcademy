@@ -411,6 +411,26 @@ const sendTypingProbe = async (project: string, eventType: string, lastEditTimes
   }
 };
 
+const sendEvaluationProbe = async (
+  project: string,
+  event: "efficacy_evaluation" | "style_evaluation",
+  score: number,
+) => {
+  const apiUrl = "/academy/register_evaluation_probe/";
+
+  const params = {
+    project_id: project,
+    event: event,
+    score: score,
+  };
+  try {
+    await axios.post(apiUrl, params, axiosExtra());
+  } catch (e: unknown) {
+    const error = e as ApiError;
+    throw Error(error.response?.data.message, { cause: e });
+  }
+};
+
 const renameFolder = async (
   projectId: string,
   path: string,
@@ -482,4 +502,5 @@ export {
   exitProject,
   sendExecutionProbe,
   sendTypingProbe,
+  sendEvaluationProbe,
 };
