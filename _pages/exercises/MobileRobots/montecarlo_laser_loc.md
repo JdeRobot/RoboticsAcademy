@@ -37,6 +37,12 @@ evolution:
       alt: "Evolution of particles"
       title: "Evolution of particles"
 
+map:
+    - url: /assets/images/exercises/montecarlo_laser_loc/montecarlo_laser_loc_map.png
+      image_path: /assets/images/exercises/montecarlo_laser_loc/montecarlo_laser_loc_map.png
+      alt: "Reference map"
+      title: "Reference map"
+
 youtubeId1: y7rBPpV2NdI
 youtubeId2: A65yY5il09U
 ---
@@ -46,6 +52,14 @@ youtubeId2: A65yY5il09U
 The goal of this exercise is to develop a localization algorithm based on the particle filter using the robot's laser.
 
 {% include gallery caption="MonteCarlo Laser Location." %}
+
+## Map
+
+```
+/resources/exercises/montecarlo_laser_loc/images/mapgrannyannie.png
+```
+
+{% include gallery id="map" caption="Reference map" %}
 
 ## Frequency API
 
@@ -89,7 +103,7 @@ This exercise now supports ROS 2-direct implementation in addition to the origin
 - `WebGUI.showPosition(x, y, yaw)` - shows the estimated user position in the map view in blue. Accepts a list with [position_x, position_y, angle_in_radians]. The values must be in gazebo world coordinate system. The map view will also show the real position of the robot in red, so you can compare how good your algorithm is.
 - `WebGUI.mapToPose(x, y, yaw)`- converts a map pixel to gazebo world coordinate system position.
 - `WebGUI.poseToMap(x, y, yaw)`- converts a gazebo world coordinate system position to a map pixel.
-- `WebGUI.getMap(url)` - Returns a numpy array with the image data in a 3 dimensional array (R, G, B, A). The image is 1012x1012. The instruction to get the map is
+- `WebGUI.getMap(url)` - Returns a numpy array with the image data in a 3 dimensional array (R, G, B, A). The image is the 1012x1012 [reference map](#map). The instruction to get the map is
 
 ```python
 array = WebGUI.getMap('/resources/exercises/montecarlo_laser_loc/images/mapgrannyannie.png')
@@ -122,7 +136,7 @@ array = WebGUI.getMap('/resources/exercises/montecarlo_laser_loc/images/mapgrann
 - `WebGUI::show_particles(particles);` - displays the particle set in the WebGUI. The input must be a `std::vector<std::vector<double>>`, where each particle is represented as `[x, y, yaw, weight]` in Gazebo world coordinates. Returns `void`.
 - `WebGUI::pose_to_map(x, y, yaw);` - converts a pose from Gazebo world coordinates to map pixel coordinates. The inputs are `double` values and the function returns a `std::vector<double>`.
 - `WebGUI::map_to_pose(map_x, map_y, map_yaw);` - converts a pose from map pixel coordinates to Gazebo world coordinates. The inputs are `double` values and the function returns a `std::vector<double>`.
-- `WebGUI::get_map(url);` - returns the map image as a `cv::Mat`. The input must be a `std::string` with the map URL.
+- `WebGUI::get_map(url);` - returns the map image as a `cv::Mat`. The input must be a `std::string` with the map URL, `"/resources/exercises/montecarlo_laser_loc/images/mapgrannyannie.png"` for the [reference map](#map).
 
 In order to use the HAL-based controls you must include the following lines:
 
@@ -162,6 +176,8 @@ Use standard ROS 2 topics for direct communication with the simulation.
 - `/vacuum_cleaner/events/center_bumper` - Subscribe to this topic to receive center bumper events. Message type depends on the bumper interface used by the exercise. **DISABLED**: use laser data in the center (90) to get the same result.
 
 - `/vacuum_cleaner/events/left_bumper` - Subscribe to this topic to receive left bumper events. Message type depends on the bumper interface used by the exercise. **DISABLED**: use laser data in the center (90) to get the same result.
+
+The [reference map](#map) is not published on any topic, load it from `/resources/exercises/montecarlo_laser_loc/images/mapgrannyannie.png`.
 
 For WebGUI debugging:
 
