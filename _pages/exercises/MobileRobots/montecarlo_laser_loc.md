@@ -55,8 +55,6 @@ The goal of this exercise is to develop a localization algorithm based on the pa
 
 ## Map
 
-The reference map was built from the robot's own laser scans of the house, so it shows what the laser really sees (for example the legs of tables and chairs) instead of hand-drawn furniture. It is a 1012x1012 RGBA image where white pixels are free space and black pixels are obstacles. Inside the exercise it is available at:
-
 ```
 /resources/exercises/montecarlo_laser_loc/images/mapgrannyannie.png
 ```
