@@ -45,8 +45,8 @@
 | Mobile Manipulation                  |        ok        |     ok      |      ok       |    ok    | [Docs][doc_mobile_manipulation]   | -                                  |        ok         |                         |
 | Sausage Packaging                    |        ok        |     ok      |      ok       |    ok    | -                                 | [Link][vid_sausage]                |        ok         |                         |
 | F1 Pursuit                           |        ok        |     ok      |      ok       |    ok    | [Docs][doc_f1_pursuit]            | -                                  |        ok         |                         |
-| F1 Race                              |        ok        |     ok      |      ok       |    ok    | -                                 | -                                  |        ok         |                         |
-| Tomatoes Harvesting                  |        ok        |     ok      |      ok       |    ok    | [Docs][doc_tomatoes_harvesting]   | -                                  |        ok         |                         |
+| F1 Race                              |        ok        |     ok      |      ok       |    ok    | [Docs][doc_obstacle_avoidance]    | -                                  |        ok         |                         |
+| Tomatoes Harvesting                  |        ok        |     ok      |      ok       |    ok    | [Docs][doc_tomatoes_harvesting]   | [Link][vid_tomatoes]               |        ok         |                         |
 | HRI Sound                            |        ok        |     ok      |      ok       |    ok    | [Docs][doc_hri_sound]             | [Link][vid_hri_sound]              |        ok         |                         |
 
 ## 🚧 Exercises under repair / workshop state
@@ -134,3 +134,4 @@
 [vid_sausage]: https://www.youtube.com/watch?v=582AF_l46-A
 [doc_hri_sound]: https://jderobot.github.io/RoboticsAcademy/exercises/HRI/hri_sound
 [vid_hri_sound]: https://www.youtube.com/watch?v=utNTaveaVEs
+[vid_tomatoes]: https://www.youtube.com/watch?v=kxeUywzc0tk
