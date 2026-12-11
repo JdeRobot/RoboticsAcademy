@@ -29,6 +29,9 @@ RUN apt-get update && apt-get install -y \
   nlohmann-json3-dev \
   python3.14-venv \
   python3-pip \
+  python3.14-dev \
+  build-essential \
+  libpq-dev \
   openssh-server \
   clang-format \
   clangd-22 \
@@ -62,7 +65,8 @@ RUN wget -q -O- https://packagecloud.io/dcommander/turbovnc/gpgkey | gpg --dearm
   && apt-get update && apt-get install -y turbovnc
 
 # Install Traefik
-RUN wget https://github.com/traefik/traefik/releases/download/v3.7.14/traefik_v3.7.14_linux_amd64.tar.gz && tar -xzf traefik_*.tar.gz && mv traefik /usr/bin/
+ARG TARGETARCH
+RUN wget https://github.com/traefik/traefik/releases/download/v3.7.14/traefik_v3.7.14_linux_${TARGETARCH}.tar.gz && tar -xzf traefik_*.tar.gz && mv traefik /usr/bin/
 RUN mkdir /etc/traefik
 
 # Configure SSH
@@ -194,6 +198,34 @@ RUN apt-get update && \
 
 
 # RUN python3.14 -m pip install --no-cache-dir ompl
+
+# Physical robot drivers not released for Lyrical, built from pinned ROBOTIS commits
+RUN apt-get update && apt-get install -y \
+  ros-${ROS_DISTRO}-dynamixel-sdk \
+  ros-${ROS_DISTRO}-turtlebot3-msgs \
+  ros-${ROS_DISTRO}-topic-tools \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /home/drivers_ws/src
+WORKDIR /home/drivers_ws/src
+RUN git clone https://github.com/ROBOTIS-GIT/turtlebot3.git && git -C turtlebot3 checkout fc817ce && \
+  git clone https://github.com/ROBOTIS-GIT/hls_lfcd_lds_driver.git && git -C hls_lfcd_lds_driver checkout 5bf13c1 && \
+  git clone https://github.com/ROBOTIS-GIT/ld08_driver.git && git -C ld08_driver checkout c54a8f3
+
+# Port to Lyrical APIs, Boost 1.90 has no system component nor io_service and message_filters/tf2 only ship .hpp headers
+RUN sed -i 's/find_package(Boost REQUIRED system)/find_package(Boost REQUIRED)/; s/Boost::system/Boost::headers/' \
+    hls_lfcd_lds_driver/CMakeLists.txt ld08_driver/CMakeLists.txt && \
+  grep -rl "io_service" hls_lfcd_lds_driver | xargs -r sed -i 's/io_service/io_context/g' && \
+  grep -rlE '#include [<"](message_filters|tf2(_[a-z_]+)?)/[A-Za-z_/]+\.h[>"]' turtlebot3 | \
+    xargs -r sed -i -E 's@(#include [<"](message_filters|tf2(_[a-z_]+)?)/[A-Za-z_/]+)\.h([>"])@\1.hpp\4@' && \
+  perl -0pi -e 's/(nh_,\s*"(joint_states|imu)")\)/$1, rclcpp::QoS(10))/g' turtlebot3/turtlebot3_node/src/odometry.cpp && \
+  sed -i 's/^ament_package()/install(TARGETS ${PROJECT_NAME}_lib LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)\nament_package()/' \
+    turtlebot3/turtlebot3_node/CMakeLists.txt
+
+WORKDIR /home/drivers_ws
+RUN . /opt/ros/$ROS_DISTRO/setup.sh && \
+  colcon build --packages-up-to turtlebot3_node hls_lfcd_lds_driver ld08_driver --cmake-args -DCMAKE_BUILD_TYPE=Release && \
+  rm -rf build log
 
 ## mocap4r2-msgs fix
 WORKDIR /home/ws/src/
