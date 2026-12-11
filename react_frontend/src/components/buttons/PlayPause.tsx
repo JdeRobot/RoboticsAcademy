@@ -39,7 +39,11 @@ const PlayPauseButton = ({
   const [state, setState] = useState<string>(states.IDLE);
   const [loading, setLoading] = useState<boolean>(false);
   const isCodeUpdatedRef = useRef<boolean | undefined>(undefined);
+  const autoSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoSaveStartRef = useRef<number | null>(null);
   const [, _updateCode] = useState<boolean | undefined>(false);
+
+  const AUTO_SAVE_TIMEOUT_MS = 5000;
 
   const updateCode = (data?: boolean) => {
     isCodeUpdatedRef.current = data;
@@ -63,6 +67,9 @@ const PlayPauseButton = ({
     return () => {
       unsubscribe("autoSaveCompleted", onAutoSaveCompleted);
       unsubscribe("CommsManagerStateChange", updateState);
+      if (autoSaveTimeoutRef.current !== null) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -162,7 +169,6 @@ const PlayPauseButton = ({
       try {
         await manager.pause();
         console.log("App paused correctly!");
-
       } catch (e: unknown) {
         console.error("Error pausing app: " + (e as Error).message);
         error(
@@ -192,14 +198,31 @@ const PlayPauseButton = ({
     }
 
     if (save === undefined) {
+      if (autoSaveTimeoutRef.current !== null) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
+      autoSaveStartRef.current = Date.now();
       publish("autoSave");
       updateCode(false);
     }
 
     if (!isCodeUpdatedRef.current) {
-      setTimeout(onAppStateChange, 100, true);
+      if (
+        autoSaveStartRef.current !== null &&
+        Date.now() - autoSaveStartRef.current >= AUTO_SAVE_TIMEOUT_MS
+      ) {
+        autoSaveStartRef.current = null;
+        setLoading(false);
+        error(
+          "Failed to save code before running. Please make sure a file is open and the backend is reachable.",
+        );
+        return;
+      }
+      autoSaveTimeoutRef.current = setTimeout(onAppStateChange, 100, true);
       return;
     }
+    autoSaveStartRef.current = null;
+    autoSaveTimeoutRef.current = null;
 
     let files, userZip: JSZip;
 
@@ -217,7 +240,7 @@ const PlayPauseButton = ({
       if (e instanceof Error) {
         console.error("Error reading: " + e.message);
       }
-      return
+      return;
     }
 
     if (state === states.PAUSED) {
@@ -265,13 +288,17 @@ const PlayPauseButton = ({
       if (e instanceof Error) {
         console.error("Error reading: " + e.message);
       }
-      return
+      return;
     }
 
     const finalZip = await mergeZips(helperZip, userZip);
 
     // Convert the blob to base64 using FileReader
     const reader = new FileReader();
+    reader.onerror = () => {
+      error("Failed to package application files.");
+      setLoading(false);
+    };
     reader.onloadend = async () => {
       const base64data = reader.result; // Get the zip in base64
       // Send the base64 encoded blob
@@ -293,23 +320,29 @@ const PlayPauseButton = ({
 
           // New start event probe (Run)
           sendExecutionProbe(project, "start_execution");
-
         } catch {
-          error("Failed to run the application. See the traces in the terminal.");
+          error(
+            "Failed to run the application. See the traces in the terminal.",
+          );
           setLoading(false);
-          return
+          return;
         }
         console.log("Dockerized app started successfully");
       }
     };
 
-    finalZip.generateAsync({ type: "blob" }).then(function (content: Blob) {
-      reader.readAsDataURL(content);
-    });
+    finalZip
+      .generateAsync({ type: "blob" })
+      .then(function (content: Blob) {
+        reader.readAsDataURL(content);
+      })
+      .catch(() => {
+        error("Failed to package application files.");
+        setLoading(false);
+      });
 
     console.log("App started successfully");
   };
-
 
   return (
     <>
