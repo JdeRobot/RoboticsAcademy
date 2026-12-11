@@ -12,8 +12,52 @@ import WebGUIContainer, {
 
 import warehouse from "./resources/map.png";
 import smallWarehouse from "./resources/small_map.png";
+import udcLab from "./resources/udc_lab_map.png";
 
 import "./css/GUICanvas.css";
+
+// Part of the 1500x970 map canvas shown for each world, in canvas pixels
+type MapView = { x: number; y: number; width: number; height: number };
+const fullView: MapView = { x: 0, y: 0, width: 1500, height: 970 };
+// The UDC lab is 2.4 x 4 m, so only its area of the canvas is shown
+const udcLabView: MapView = { x: 692, y: 441, width: 120, height: 78 };
+
+// Crops the user map to the view, keeping the map cells sharp
+const cropToView = (
+  src: string,
+  view: MapView,
+  setImage: (image: string) => void,
+) => {
+  if (view === fullView) {
+    setImage(src);
+    return;
+  }
+  const image = new Image();
+  image.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = view.width * 8;
+    canvas.height = view.height * 8;
+    const context = canvas.getContext("2d");
+    if (context === null) {
+      return;
+    }
+    context.imageSmoothingEnabled = false;
+    context.drawImage(
+      image,
+      view.x,
+      view.y,
+      view.width,
+      view.height,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
+    setImage(canvas.toDataURL());
+  };
+  image.src = src;
+};
+
 function WebGUI() {
   const [realPose, setRealPose] = useState<number[] | undefined>(undefined);
   const [noisyPose, setNoisyPose] = useState<number[] | undefined>(undefined);
@@ -22,6 +66,7 @@ function WebGUI() {
   const [mapImg, setMapImg] = useState(smallWarehouse);
   const [userImage, setUserImage] = useState<string | undefined>(undefined);
   const canvasRef = useRef<HTMLImageElement>(null);
+  const viewRef = useRef<MapView>(fullView);
 
   const exerciseContext = useExercise();
   const [manager, setManager] = useState(exerciseContext.manager);
@@ -41,8 +86,8 @@ function WebGUI() {
   const resizeObserver = new ResizeObserver((entries) => {
     const img = entries[0].target;
     //or however you get a handle to the IMG
-    const width = img.clientWidth / 1500;
-    const height = img.clientHeight / 970;
+    const width = img.clientWidth / viewRef.current.width;
+    const height = img.clientHeight / viewRef.current.height;
 
     updatePath(realTrail, setRealPath, height, width);
     updatePath(noisyTrail, setNoisyPath, height, width);
@@ -66,6 +111,13 @@ function WebGUI() {
     valuesUntilValid = 0;
   });
 
+  // Pose in canvas pixels [row, column, yaw] to the current view
+  const toView = (pose: number[]) => [
+    pose[0] - viewRef.current.y,
+    pose[1] - viewRef.current.x,
+    pose[2],
+  ];
+
   const updateCallback = (updateData: unknown) => {
     const data = updateData as any;
     const update = data.update;
@@ -74,12 +126,14 @@ function WebGUI() {
     if (img === null) {
       return;
     }
-    const width = img.clientWidth / 1500;
-    const height = img.clientHeight / 970;
+    const width = img.clientWidth / viewRef.current.width;
+    const height = img.clientHeight / viewRef.current.height;
 
     if (update.real_pose) {
       const pose = update.real_pose.substring(1, update.real_pose.length - 1);
-      const content = pose.split(",").map((item: string) => parseFloat(item));
+      const content = toView(
+        pose.split(",").map((item: string) => parseFloat(item)),
+      );
       realLastPose = content;
 
       setRealPose([content[0] * height, content[1] * width, 3.14 - content[2]]);
@@ -93,7 +147,9 @@ function WebGUI() {
 
     if (update.noisy_pose) {
       const pose = update.noisy_pose.substring(1, update.noisy_pose.length - 1);
-      const content = pose.split(",").map((item: string) => parseFloat(item));
+      const content = toView(
+        pose.split(",").map((item: string) => parseFloat(item)),
+      );
       noisyLastPose = content;
 
       setNoisyPose([
@@ -110,7 +166,11 @@ function WebGUI() {
     if (update.user_map) {
       const image = JSON.parse(update.user_map);
       if (image.shape instanceof Array) {
-        setUserImage(`data:image/png;base64,${image.user_map}`);
+        cropToView(
+          `data:image/png;base64,${image.user_map}`,
+          viewRef.current,
+          setUserImage,
+        );
       }
     }
   };
@@ -129,9 +189,15 @@ function WebGUI() {
       noisyTrail = [];
       setUserImage(undefined);
 
-      if (manager.getWorld().startsWith("Small")) {
+      const world = manager.getWorld();
+      if (world.startsWith("Small")) {
+        viewRef.current = fullView;
         setMapImg(smallWarehouse);
+      } else if (world.startsWith("UDC Lab")) {
+        viewRef.current = udcLabView;
+        setMapImg(udcLab);
       } else {
+        viewRef.current = fullView;
         setMapImg(warehouse);
       }
     }
