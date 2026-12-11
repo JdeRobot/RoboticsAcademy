@@ -58,6 +58,13 @@ class FALRATests(TestCase):
         result = self.fal.path_join("/a", "b")
         self.assertEqual(result, "/a/b")
 
+    def test_path_join_empty_component(self):
+        self.assertEqual(self.fal.path_join("/a", ""), "/a/")
+
+    def test_path_join_rejects_absolute_component(self):
+        with self.assertRaises(InvalidPath):
+            self.fal.path_join("/a", "/etc/passwd")
+
     def test_exists_missing(self):
         self.assertEqual(self.fal.exists("/nonexistent/path"), -1)
 
