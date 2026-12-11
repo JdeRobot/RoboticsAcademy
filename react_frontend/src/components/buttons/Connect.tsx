@@ -18,7 +18,6 @@ const ConnectButton = ({
     setLoading(true);
     connectManager(states.CONNECTED, () => {
       setLoading(false);
-      close();
     });
   };
 
