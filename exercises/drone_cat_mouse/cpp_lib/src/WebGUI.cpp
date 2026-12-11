@@ -2,10 +2,16 @@
 #include "common_interfaces_cpp/webgui/WebGUIBridge.hpp"
 #include "common_interfaces_cpp/webgui/RTFMonitor.hpp"
 #include "sensor_msgs/msg/image.hpp"
+#include "geometry_msgs/msg/pose_stamped.hpp"
 #include <cv_bridge/cv_bridge.h>
 #include <mutex>
 #include <atomic>
 #include <cmath>
+#include <optional>
+#include <array>
+
+static const char* CAT_POSE_TOPIC = "/drone/self_localization/pose";
+static const char* MOUSE_POSE_TOPIC = "/drone_mouse/self_localization/pose";
 
 std::shared_ptr<WebGUINode> WebGUI::gui_node_  = nullptr;
 std::shared_ptr<rclcpp::executors::MultiThreadedExecutor> WebGUI::executor_ = nullptr;
@@ -46,6 +52,21 @@ public:
                 } catch (...) {}
             });
 
+        // Raw poses only, the browser works out the distance and the score
+        cat_sub_ = aux_node_->create_subscription<geometry_msgs::msg::PoseStamped>(
+            CAT_POSE_TOPIC, rclcpp::SensorDataQoS(),
+            [this](const geometry_msgs::msg::PoseStamped::SharedPtr msg) {
+                std::lock_guard<std::mutex> lk(pose_mtx_);
+                cat_pose_ = {msg->pose.position.x, msg->pose.position.y, msg->pose.position.z};
+            });
+
+        mouse_sub_ = aux_node_->create_subscription<geometry_msgs::msg::PoseStamped>(
+            MOUSE_POSE_TOPIC, rclcpp::SensorDataQoS(),
+            [this](const geometry_msgs::msg::PoseStamped::SharedPtr msg) {
+                std::lock_guard<std::mutex> lk(pose_mtx_);
+                mouse_pose_ = {msg->pose.position.x, msg->pose.position.y, msg->pose.position.z};
+            });
+
         last_stat_time_ = std::chrono::steady_clock::now();
         stats_timer_ = this->create_wall_timer(
             std::chrono::milliseconds(500),
@@ -78,6 +99,7 @@ protected:
         json inner;
         inner["image_right"] = encode_right_image();
         inner["image_left"]  = encode_left_image();
+        inner["poses"]       = encode_poses();
         return inner;
     }
 
@@ -167,9 +189,23 @@ private:
         return last_left_payload_;
     }
 
+    std::string encode_poses() {
+        std::lock_guard<std::mutex> lk(pose_mtx_);
+        json p;
+        p["cat"] = cat_pose_ ? json(*cat_pose_) : json(nullptr);
+        p["mouse"] = mouse_pose_ ? json(*mouse_pose_) : json(nullptr);
+        return p.dump();
+    }
+
     rclcpp::Node::SharedPtr aux_node_;
     rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr right_sub_;
     rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr left_sub_;
+    rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr cat_sub_;
+    rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr mouse_sub_;
+
+    std::optional<std::array<double, 3>> cat_pose_;
+    std::optional<std::array<double, 3>> mouse_pose_;
+    std::mutex pose_mtx_;
 
     cv::Mat right_img_buf_;
     cv::Mat left_img_buf_;
