@@ -499,7 +499,7 @@ void HAL::MoveSingleJ(int joint_number, double relative_angle, double speed, dou
     Move::Goal goal;
     goal.action      = "MoveR";
     goal.speed       = static_cast<float>(speed);
-    goal.mover.joint = std::to_string(joint_number);
+    goal.mover.joint = "joint" + std::to_string(joint_number);
     goal.mover.value = relative_angle;
 
     if (!hal_node_->move_execute(goal, wait_time))
