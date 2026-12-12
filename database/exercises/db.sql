@@ -234,6 +234,7 @@ COPY public.exercises_worlds (id, exercise_id, world_id, is_default) FROM stdin;
 109	17	120	False
 111	3	126	False
 112	3	127	False
+113	3	128	False
 \.
 
 --
