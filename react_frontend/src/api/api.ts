@@ -392,6 +392,9 @@ const sendExecutionProbe = async (project: string, eventType: string) => {
   try {
     await axios.post(apiUrl, params, axiosExtra());
   } catch (e: unknown) {
+    if(axios.isAxiosError(e) && (e as AxiosError).response?.status === 404){
+      return;
+    }
     console.error(e);
   }
 };
@@ -407,6 +410,9 @@ const sendTypingProbe = async (project: string, eventType: string, lastEditTimes
   try {
     await axios.post(apiUrl, params, axiosExtra());
   } catch (e: unknown) {
+    if(axios.isAxiosError(e) && (e as AxiosError).response?.status === 404){
+      return;
+    }
     console.error(e);
   }
 };
