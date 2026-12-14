@@ -3,7 +3,6 @@ import { useState, useEffect, useRef, JSX } from "react";
 import { CommsManager, states } from "jderobot-commsmanager";
 
 import IdeInterface, {
-  Entry,
   ExtraApi,
   ExtraSnippets,
   StatusBarComponents,
@@ -15,6 +14,10 @@ import { getFile, getRoboticsBackendWorld, listWorlds, saveFile } from "Api";
 import Frequencies from "Components/statusBar/Frequencies";
 import { StyledExerciseContainer } from "Styles/layouts/ExerciseContainer.styles";
 import { getHalGuiMethods } from "Helpers/editor";
+import {
+  createEditorFileAdapter,
+  getBinaryPreviewSkippedMessage,
+} from "Helpers/editorFileAdapter";
 import { clearTimeouts, subscribe, unsubscribe } from "Helpers/utils";
 import { fileExplorer } from "Helpers/explorer";
 import getTools from "Helpers/tools";
@@ -45,7 +48,7 @@ const ExerciseContainer = ({
   children: JSX.Element;
   additionalEntrypoints: string[];
 }) => {
-  const { warning } = useError();
+  const { warning, info } = useError();
   const hasTriedToConnect = useRef(false);
   const timeoutRef = useRef<number | null>(null);
   const connectTimeoutRef = useRef<number | null>(null);
@@ -135,15 +138,13 @@ const ExerciseContainer = ({
   };
 
   const editorApi: ExtraApi = {
-    file: {
-      get: (project: string, file: Entry) => {
-        //TODO: allow binary support
-        return getFile(project, file.path);
+    file: createEditorFileAdapter({
+      getFile,
+      saveFile,
+      onBinaryFile: (file) => {
+        info(getBinaryPreviewSkippedMessage(file.name));
       },
-      save: (project: string, file: Entry, content: string) => {
-        return saveFile(project, file.path, content);
-      },
-    },
+    }),
     worlds: {
       list: (project: string) => {
         return listWorlds(project);
