@@ -45,7 +45,7 @@ const CreateAction = ({
   location: string;
 }) => {
   const theme = useAcademyTheme();
-  const IDE = useIDE()
+  const IDE = useIDE();
   const focusInputRef = useRef<HTMLInputElement>(null);
   const [formState, setFormState] = useState(initialNewFileModalData);
   const [template, setTemplate] = useState<string>("empty");
@@ -54,7 +54,7 @@ const CreateAction = ({
   const textColor = contrastSelector(
     theme.palette.text,
     theme.palette.darkText,
-    theme.palette.bg
+    theme.palette.bg,
   );
 
   ///////////////////////// TYPES ////////////////////////////////////////////////

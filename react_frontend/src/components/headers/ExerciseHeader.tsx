@@ -26,12 +26,8 @@ import {
   WorldButton,
 } from "Components/buttons";
 import { states } from "jderobot-commsmanager";
-import { useIDE, } from "jderobot-ide-interface";
-const ExerciseHeader = ({
-  url,
-}: {
-  url?: string;
-}) => {
+import { useIDE } from "jderobot-ide-interface";
+const ExerciseHeader = ({ url }: { url?: string }) => {
   const theme = useAcademyTheme();
   const IDE = useIDE();
 
@@ -59,9 +55,9 @@ const ExerciseHeader = ({
         <StyledHeaderButtonContainer>
           <HomeButton />
           <ThemeButton />
-          <DownloadButton/>
-          <LayoutButton/>
-          <ExecutionControl/>
+          <DownloadButton />
+          <LayoutButton />
+          <ExecutionControl />
           <TheoryButton url={url} />
           <InfoButton />
           <ForumButton />
@@ -76,15 +72,15 @@ const ExecutionControl = () => {
 
   return (
     <>
-      { IDE.ram_state === states.IDLE ? (
+      {IDE.ram_state === states.IDLE ? (
         <ConnectButton />
       ) : (
         <>
-          <WorldButton/>
-          <ToolButton/>
-          <PlayPauseButton/>
-          <ResetButton/>
-          <TerminateUniverseButton/>
+          <WorldButton />
+          <ToolButton />
+          <PlayPauseButton />
+          <ResetButton />
+          <TerminateUniverseButton />
         </>
       )}
     </>

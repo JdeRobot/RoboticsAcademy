@@ -219,32 +219,32 @@ const ExerciseContainer = ({
 
   return (
     <StyledExerciseContainer>
-        <IdeProvider
-          id={project}
-          name={name}
-          managerAddress={`ws://127.0.0.1:7163/manager`}
-          supportedLangEntrypoints={
-            multiLanguage ? ["python", "cpp"] : ["python"]
-          }
-          extraEntrypoints={additionalEntrypoints}
-          supportedTools={supportedTools}
-          listWorlds={listWorlds}
-          connectExtra={() => {}}
-          getUserZip={getUserZip}
-          getExtraZip={getExtraZip}
-          getWorldConfig={getWorldConfig}
-        >
-          <ExerciseHeader url={url} />
-          <IdeInterface
-            api={editorApi}
-            options={[]}
-            statusBarComponents={statusBar}
-            explorers={[fileExplorer(warning)]}
-            extraEditors={[]}
-            baseFile={base_file}
-            extraSnippets={extraSnippets}
-          />
-        </IdeProvider>
+      <IdeProvider
+        id={project}
+        name={name}
+        managerAddress={`ws://127.0.0.1:7163/manager`}
+        supportedLangEntrypoints={
+          multiLanguage ? ["python", "cpp"] : ["python"]
+        }
+        extraEntrypoints={additionalEntrypoints}
+        supportedTools={supportedTools}
+        listWorlds={listWorlds}
+        connectExtra={() => {}}
+        getUserZip={getUserZip}
+        getExtraZip={getExtraZip}
+        getWorldConfig={getWorldConfig}
+      >
+        <ExerciseHeader url={url} />
+        <IdeInterface
+          api={editorApi}
+          options={[]}
+          statusBarComponents={statusBar}
+          explorers={[fileExplorer(warning)]}
+          extraEditors={[]}
+          baseFile={base_file}
+          extraSnippets={extraSnippets}
+        />
+      </IdeProvider>
     </StyledExerciseContainer>
   );
 };

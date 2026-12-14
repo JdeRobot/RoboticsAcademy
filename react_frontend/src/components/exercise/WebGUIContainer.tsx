@@ -1,11 +1,7 @@
 /* eslint-disable react/react-in-jsx-scope */
 import { Box } from "@mui/system";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
-import {
-  events,
-  ManagerMsg,
-  states
-} from "jderobot-commsmanager";
+import { events, ManagerMsg, states } from "jderobot-commsmanager";
 import { useIDE } from "jderobot-ide-interface";
 import { ReactNode, RefObject, useEffect, useRef } from "react";
 
@@ -94,7 +90,6 @@ export const connectApplication = (
 
   useEffect(() => {
     if (IDE.world.resource) {
-
       if (worldCallback !== undefined) {
         worldCallback(IDE.world.resource);
       }

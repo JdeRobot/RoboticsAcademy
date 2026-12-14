@@ -23,7 +23,7 @@ const ForumButton = () => {
       id="forum-button"
       onClick={() => {
         openInNewTab(
-          new URL("https://github.com/JdeRobot/RoboticsAcademy/discussions")
+          new URL("https://github.com/JdeRobot/RoboticsAcademy/discussions"),
         );
       }}
       title="Go to forum"

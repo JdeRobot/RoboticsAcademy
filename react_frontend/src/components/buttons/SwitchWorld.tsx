@@ -1,5 +1,5 @@
 /* eslint-disable react/react-in-jsx-scope */
-import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
+import PublicRoundedIcon from "@mui/icons-material/PublicRounded";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { useIDE } from "jderobot-ide-interface";
 import { Dropdown } from "./Dropdown";
@@ -9,7 +9,7 @@ const TerminateUniverseButton = () => {
   const IDE = useIDE();
 
   if (IDE.availableWorlds.length === 0) {
-    return <></>
+    return <></>;
   }
 
   return (
@@ -26,4 +26,3 @@ const TerminateUniverseButton = () => {
 };
 
 export default TerminateUniverseButton;
-

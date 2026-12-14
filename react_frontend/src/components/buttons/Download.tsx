@@ -13,7 +13,7 @@ const DownloadButton = () => {
   const IDE = useIDE();
   const isCodeUpdatedRef = useRef<boolean | undefined>(undefined);
   const [isCodeUpdated, _updateCode] = useState<boolean | undefined>(false);
-  const project = IDE.project
+  const project = IDE.project;
 
   const updateCode = (data?: boolean) => {
     isCodeUpdatedRef.current = data;
@@ -21,7 +21,9 @@ const DownloadButton = () => {
   };
 
   useEffect(() => {
-    const onAutoSaveCompleted = () => { updateCode(true) };
+    const onAutoSaveCompleted = () => {
+      updateCode(true);
+    };
     subscribe("autoSaveCompleted", onAutoSaveCompleted);
 
     return () => {

@@ -14,7 +14,7 @@ type FrequenciesData = {
 
 const Frequencies = () => {
   const theme = useAcademyTheme();
-  const IDE = useIDE()
+  const IDE = useIDE();
   const [frequencies, setFrequencies] = useState<FrequenciesData>({
     brain: 0,
     gui: 0,

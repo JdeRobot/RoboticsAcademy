@@ -12,7 +12,7 @@ const ThemeButton = () => {
       ? window.localStorage.getItem("themeType") === "light"
         ? false
         : true
-      : true
+      : true,
   );
 
   const switchTheme = () => {

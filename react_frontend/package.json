@@ -12,7 +12,7 @@
     "lint": "eslint src",
     "lint-exercises": "for ex in $(ls ../exercises); do bash -c \"cd ../exercises/$ex/react-components && eslint --fix\" 2>/dev/null ; done",
     "lint-all": "npm run lint && npm run lint-exercises",
-    "format": "prettier --write src/**/*.{tsx,ts,html,css} && prettier --write ../exercises/**/*.{tsx,ts,js,html,css}"
+    "format": "prettier --write src/**/**/**/*.{tsx,ts,html,css} && prettier --write ../exercises/**/**/*.{tsx,ts,js,html,css}"
   },
   "keywords": [],
   "devDependencies": {

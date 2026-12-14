@@ -1,7 +1,7 @@
-import BuildRoundedIcon from '@mui/icons-material/BuildRounded';
+import BuildRoundedIcon from "@mui/icons-material/BuildRounded";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
-import { useIDE} from "jderobot-ide-interface";
-import { Dropdown } from './Dropdown';
+import { useIDE } from "jderobot-ide-interface";
+import { Dropdown } from "./Dropdown";
 import React from "react";
 
 const TerminateUniverseButton = () => {
@@ -11,7 +11,7 @@ const TerminateUniverseButton = () => {
   const toggles = IDE.toggleTools.list();
 
   if (toggles.length === 0) {
-    return <></>
+    return <></>;
   }
 
   return (
