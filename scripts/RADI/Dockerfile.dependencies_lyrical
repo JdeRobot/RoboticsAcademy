@@ -210,7 +210,7 @@ RUN rm -rf log
 RUN mkdir -p /home/drones_ws/src/
 
 WORKDIR /home/drones_ws/src/
-RUN git clone --depth=1 https://github.com/aerostack2/aerostack2.git -b robotics-academy-fix
+RUN git clone --depth=1 https://github.com/aerostack2/aerostack2.git -b ros2-lyrical-support
 RUN touch aerostack2/as2_hardware_drivers/COLCON_IGNORE
 RUN touch aerostack2/as2_behavior_tree/COLCON_IGNORE
 RUN touch aerostack2/as2_map_server/COLCON_IGNORE
@@ -223,21 +223,21 @@ WORKDIR /home/drones_ws/
 # On arm64 (e.g. Apple Silicon), disable parallel colcon builds and LTO
 # to avoid GNU make jobserver failures under amd64 emulation.
 
-# ARG TARGETARCH
-# RUN . /opt/ros/$ROS_DISTRO/setup.sh && \
-#   if [ "$TARGETARCH" = "arm64" ]; then \
-#   colcon build \
-#   --symlink-install \
-#   --executor sequential \
-#   --cmake-args \
-#   -DCMAKE_BUILD_TYPE=Release \
-#   -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF ; \
-#   else \
-#   colcon build \
-#   --symlink-install \
-#   --cmake-args \
-#   -DCMAKE_BUILD_TYPE=Release ; \
-#   fi
+ARG TARGETARCH
+RUN . /opt/ros/$ROS_DISTRO/setup.sh && \
+  if [ "$TARGETARCH" = "arm64" ]; then \
+  colcon build \
+  --symlink-install \
+  --executor sequential \
+  --cmake-args \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF ; \
+  else \
+  colcon build \
+  --symlink-install \
+  --cmake-args \
+  -DCMAKE_BUILD_TYPE=Release ; \
+  fi
 
 
 # Create workspace and add drone packages

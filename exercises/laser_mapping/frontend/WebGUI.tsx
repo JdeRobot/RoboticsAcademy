@@ -1,14 +1,12 @@
-import React, { useState, useEffect, useRef } from "react";
-import { states } from "jderobot-commsmanager";
-import { useExercise } from "Contexts/ExerciseContext";
-import { updatePath, addToPath } from "./helpers/showImageVisual";
-import RobotRed from "./resources/robot_red.svg";
-import RobotGreen from "./resources/robot_green.svg";
-import RobotBlue from "./resources/robot_blue.svg";
-import WebGUIImage from "Components/exercise/WebGUIImage";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
+import WebGUIImage from "Components/exercise/WebGUIImage";
+import { states } from "jderobot-commsmanager";
+import { useRef, useState } from "react";
+import { addToPath, updatePath } from "./helpers/showImageVisual";
+import RobotBlue from "./resources/robot_blue.svg";
+import RobotGreen from "./resources/robot_green.svg";
 
 import warehouse from "./resources/map.png";
 import smallWarehouse from "./resources/small_map.png";
@@ -22,13 +20,6 @@ function WebGUI() {
   const [mapImg, setMapImg] = useState(smallWarehouse);
   const [userImage, setUserImage] = useState<string | undefined>(undefined);
   const canvasRef = useRef<HTMLImageElement>(null);
-
-  const exerciseContext = useExercise();
-  const [manager, setManager] = useState(exerciseContext.manager);
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   let realTrail: number[][] = [];
   let noisyTrail: number[][] = [];
@@ -116,10 +107,6 @@ function WebGUI() {
   };
 
   const stateCallback = (state: string) => {
-    if (manager === null) {
-      return;
-    }
-
     if (state === states.TOOLS_READY) {
       setRealPose(undefined);
       setNoisyPose(undefined);
@@ -128,21 +115,23 @@ function WebGUI() {
       realTrail = [];
       noisyTrail = [];
       setUserImage(undefined);
-
-      if (manager.getWorld().startsWith("Small")) {
-        setMapImg(smallWarehouse);
-      } else {
-        setMapImg(warehouse);
-      }
     }
 
     valuesUntilValid = 0;
   };
 
+  const worldCallback = (world: string) => {
+    if (world.startsWith("Small")) {
+        setMapImg(smallWarehouse);
+      } else {
+        setMapImg(warehouse);
+      }
+  };
+
   connectApplication(
-    manager,
     updateCallback,
     stateCallback,
+    worldCallback,
     canvasRef,
     resizeObserver,
   );

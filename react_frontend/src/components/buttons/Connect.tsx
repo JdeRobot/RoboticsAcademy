@@ -2,27 +2,11 @@ import React, { useState } from "react";
 import { StyledHeaderConnectButton } from "Styles/headers/HeaderMenu.styles";
 import { states } from "jderobot-commsmanager";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
+import { useIDE } from "jderobot-ide-interface";
 
-const ConnectButton = ({
-  connectManager,
-}: {
-  connectManager: (
-    desiredState?: string,
-    callback?: () => void
-  ) => Promise<void>;
-}) => {
+const ConnectButton = () => {
   const theme = useAcademyTheme();
-  const [loading, setLoading] = useState<boolean>(false);
-
-  const handleConnect = async () => {
-    setLoading(true);
-    connectManager(states.CONNECTED, () => {
-      setLoading(false);
-      close();
-    });
-  };
-
-  const msg = loading ? "Connecting ..." : "Click to connect";
+  const IDE = useIDE();
 
   return (
     <StyledHeaderConnectButton
@@ -31,11 +15,11 @@ const ConnectButton = ({
       hoverColor={theme.palette.secondary}
       roundness={theme.roundness}
       id="connect-with-rb"
-      onClick={handleConnect}
+      onClick={IDE.connect}
       title="Connect to the Robotics Backend"
-      disabled={loading}
+      disabled={IDE.loading}
     >
-      {msg}
+      {IDE.loading ? "Connecting ..." : "Click to connect"}
     </StyledHeaderConnectButton>
   );
 };

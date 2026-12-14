@@ -1,5 +1,4 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import React from "react";
 
 type CameraState = {
   isCameraPause: boolean;
@@ -8,15 +7,15 @@ type CameraState = {
   startTime: number;
 };
 
+import VideocamOffOutlinedIcon from "@mui/icons-material/VideocamOffOutlined";
+import WebGUIContainer from "Components/exercise/WebGUIContainer";
+import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { events, ManagerMsg, states } from "jderobot-commsmanager";
-import { useExercise } from "Contexts/ExerciseContext";
+import { useIDE } from "jderobot-ide-interface";
 import {
   StyledCameraError,
   StyledWebCamVideo,
 } from "Styles/visualizers/Camera.styles";
-import { useAcademyTheme } from "Contexts/AcademyThemeContext";
-import VideocamOffOutlinedIcon from "@mui/icons-material/VideocamOffOutlined";
-import WebGUIContainer from "Components/exercise/WebGUIContainer";
 
 type CameraAction =
   | { type: "cameraPause"; payload: boolean }
@@ -61,19 +60,14 @@ const reducer = (state: CameraState, action: CameraAction): CameraState => {
 const timeFrameSize = 20;
 
 // camera
-const Camera = ({ visible }: { visible: boolean }) => {
-  const exerciseContext = useExercise();
+const Camera = () => {
+  const IDE = useIDE();
   const theme = useAcademyTheme();
-  const [manager, setManager] = useState(exerciseContext.manager);
   const [state, setState] = useState<string>("Connecting to media device.");
   const [mediaStream, setMediaStream] = useState<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [{ isCameraPause, isVisualReady, countFrames, startTime }, dispatch] =
     useReducer(reducer, initialState);
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   useEffect(() => {
     if (isVisualReady) {
@@ -144,15 +138,15 @@ const Camera = ({ visible }: { visible: boolean }) => {
         .padStart(timeFrameSize, "0");
       // Codificamos en base64
       // Enviar la matriz por WebSocket
-      if (manager !== null) {
-        manager.send("gui", `pick${imageDataURL}${time}`);
+      if (IDE.manager !== null) {
+        IDE.manager.send("gui", `pick${imageDataURL}${time}`);
       }
     }
   };
 
   // handle and udpate camera state, depending on RAM state
   useEffect(() => {
-    if (manager === null || !visible) {
+    if (IDE.manager === null) {
       return;
     }
 
@@ -170,7 +164,7 @@ const Camera = ({ visible }: { visible: boolean }) => {
         });
       } else if (state === states.PAUSED) {
         dispatch({ type: "cameraPause", payload: true });
-        manager.send("gui", `introspection:${0}/${0}`);
+        IDE.manager.send("gui", `introspection:${0}/${0}`);
 
         dispatch({
           type: "updateCountFrames",
@@ -180,8 +174,6 @@ const Camera = ({ visible }: { visible: boolean }) => {
     };
 
     const updateCallback = (message: ManagerMsg) => {
-      console.log("CallBack", message);
-      console.log("Inside");
       if (message.data.update.ack_img === "ack" && !isCameraPause) {
         captureFrame(); // call next frame
 
@@ -201,7 +193,7 @@ const Camera = ({ visible }: { visible: boolean }) => {
           const fps = Math.ceil(countFrames / (elapsedTime / 1000)).toFixed(0);
 
           // udpate fps
-          manager.send("gui", `introspection:${fps}/${latency.toFixed(0)}`);
+          IDE.manager.send("gui", `introspection:${fps}/${latency.toFixed(0)}`);
 
           // reset count frames
           dispatch({
@@ -218,21 +210,21 @@ const Camera = ({ visible }: { visible: boolean }) => {
       }
     };
 
-    manager.subscribe(events.STATE_CHANGED, stateCallback);
+    IDE.manager.subscribe(events.STATE_CHANGED, stateCallback);
 
     if (isVisualReady && mediaStream !== null) {
-      manager.subscribe(events.UPDATE, updateCallback);
+      IDE.manager.subscribe(events.UPDATE, updateCallback);
     }
 
     return () => {
-      manager.unsubscribe(events.STATE_CHANGED, stateCallback);
+      IDE.manager.unsubscribe(events.STATE_CHANGED, stateCallback);
 
       if (isVisualReady && mediaStream !== null) {
-        manager.unsubscribe(events.UPDATE, updateCallback);
+        IDE.manager.unsubscribe(events.UPDATE, updateCallback);
       }
     };
   }, [
-    manager,
+    IDE.manager,
     isCameraPause,
     isVisualReady,
     mediaStream,
@@ -241,12 +233,12 @@ const Camera = ({ visible }: { visible: boolean }) => {
   ]);
 
   useEffect(() => {
-    if (manager === null || !visible) {
+    if (IDE.manager === null || !IDE.toolState.get("webcam")) {
       dispatch({ type: "visiualReady", payload: false });
       return;
     }
 
-    const state = manager.getState();
+    const state = IDE.manager.getState();
 
     if (state === states.TOOLS_READY) {
       dispatch({ type: "visiualReady", payload: true });
@@ -264,7 +256,7 @@ const Camera = ({ visible }: { visible: boolean }) => {
     if (state === states.PAUSED) {
       dispatch({ type: "visiualReady", payload: true });
       dispatch({ type: "cameraPause", payload: true });
-      manager.send("gui", `introspection:${0}/${0}`);
+      IDE.manager.send("gui", `introspection:${0}/${0}`);
 
       dispatch({
         type: "updateCountFrames",
@@ -273,7 +265,7 @@ const Camera = ({ visible }: { visible: boolean }) => {
     }
 
     captureFrame();
-  }, [visible]);
+  }, [IDE.toolState.get("webcam")]);
 
   return (
     <WebGUIContainer>

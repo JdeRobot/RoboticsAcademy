@@ -6,11 +6,14 @@ import { useEffect, useRef, useState } from "react";
 import React from "react";
 import JSZip from "jszip";
 import { getFileList } from "Api";
+import { useIDE } from "jderobot-ide-interface";
 
-const DownloadButton = ({ project }: { project: string }) => {
+const DownloadButton = () => {
   const theme = useAcademyTheme();
+  const IDE = useIDE();
   const isCodeUpdatedRef = useRef<boolean | undefined>(undefined);
   const [isCodeUpdated, _updateCode] = useState<boolean | undefined>(false);
+  const project = IDE.project
 
   const updateCode = (data?: boolean) => {
     isCodeUpdatedRef.current = data;

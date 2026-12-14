@@ -10,6 +10,7 @@ import {
   Entry,
   ModalInputSelectIconEntry,
   contrastSelector,
+  useIDE,
 } from "jderobot-ide-interface";
 
 import LoopRoundedIcon from "@mui/icons-material/LoopRounded";
@@ -34,19 +35,17 @@ const CreateAction = ({
   onSubmit,
   isOpen,
   onClose,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   fileList,
   location,
-  project,
 }: {
   onSubmit: Function;
   isOpen: boolean;
   onClose: Function;
   fileList: Entry[];
   location: string;
-  project: string;
 }) => {
   const theme = useAcademyTheme();
+  const IDE = useIDE()
   const focusInputRef = useRef<HTMLInputElement>(null);
   const [formState, setFormState] = useState(initialNewFileModalData);
   const [template, setTemplate] = useState<string>("empty");
@@ -149,7 +148,7 @@ const CreateAction = ({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    onSubmit(project, location, formState);
+    onSubmit(IDE.project, location, formState);
     setFormState(initialNewFileModalData);
     onClose();
   };

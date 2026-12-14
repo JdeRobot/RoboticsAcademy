@@ -217,12 +217,13 @@ def get_file_list(fal, request):
 
     Query params: project (str).
     """
-    project = request.GET.get("project")
+    project_id = request.GET.get("project")
+    project = Exercise.objects.get(exercise_id=project_id)
     user = request.GET.get("user", None)
 
     base_group = "Code"
 
-    path = fal.exercise_path(project)
+    path = fal.exercise_path(project.exercise_id)
 
     try:
         file_list = fal.list_formatted(path, base_group)

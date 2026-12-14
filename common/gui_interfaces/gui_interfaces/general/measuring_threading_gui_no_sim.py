@@ -70,7 +70,7 @@ class MeasuringThreadingGUI:
                 self.client = websocket
 
                 async for raw_msg in websocket:
-                    self.gui_in_thread(websocket, raw_msg)
+                    await self.gui_in_thread(websocket, raw_msg)
         except ConnectionClosedOK as e:
             pass
         finally:

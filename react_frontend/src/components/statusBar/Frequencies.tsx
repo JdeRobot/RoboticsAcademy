@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
-import { CommsManager, events, ManagerMsg } from "jderobot-commsmanager";
-import { StyledStatusBarEntry } from "jderobot-ide-interface";
+/* eslint-disable react/react-in-jsx-scope */
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
-import React from "react";
+import { events, ManagerMsg } from "jderobot-commsmanager";
+import { StyledStatusBarEntry, useIDE } from "jderobot-ide-interface";
+import { useEffect, useState } from "react";
 
 type FrequenciesData = {
   brain: number;
@@ -12,8 +12,9 @@ type FrequenciesData = {
   lat: number;
 };
 
-const Frequencies = ({ manager }: { manager: CommsManager | null }) => {
+const Frequencies = () => {
   const theme = useAcademyTheme();
+  const IDE = useIDE()
   const [frequencies, setFrequencies] = useState<FrequenciesData>({
     brain: 0,
     gui: 0,
@@ -23,7 +24,7 @@ const Frequencies = ({ manager }: { manager: CommsManager | null }) => {
   });
 
   useEffect(() => {
-    if (manager === null) {
+    if (IDE.manager === null) {
       return;
     }
 
@@ -34,12 +35,12 @@ const Frequencies = ({ manager }: { manager: CommsManager | null }) => {
       }
     };
 
-    manager.subscribe(events.UPDATE, updateCallback);
+    IDE.manager.subscribe(events.UPDATE, updateCallback);
 
     return () => {
-      manager.unsubscribe(events.UPDATE, updateCallback);
+      IDE.manager.unsubscribe(events.UPDATE, updateCallback);
     };
-  }, [manager]);
+  }, [IDE.manager]);
 
   return (
     <>
