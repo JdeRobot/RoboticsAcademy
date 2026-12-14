@@ -1,4 +1,4 @@
-import { ExerciseStatus } from "Types/exercises";
+import { type ExerciseStatus } from "Types/exercises";
 import { Link } from "react-router";
 import styled from "styled-components";
 

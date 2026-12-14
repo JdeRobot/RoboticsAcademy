@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from "react";
-import { Params, useLoaderData } from "react-router";
+import { type Params, useLoaderData } from "react-router";
 import { lazy, Suspense } from "react";
 import WebGUIPreview from "Components/visualizers/WebGUIPreview";
 import ExerciseContainer from "Components/layouts/ExerciseContainer";
 import { exitProject, getProjectData } from "Api";
 import WebGUILoading from "Components/visualizers/WebGUILoading";
-import { ExerciseData } from "Types/exercises";
+import { type ExerciseData } from "Types/exercises";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { BasicHeader } from "Components/headers";
 import {

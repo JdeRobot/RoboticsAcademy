@@ -7,7 +7,7 @@ import {
   type PointBaseProps,
 } from "@arizeai/point-cloud";
 import { Grid } from "@react-three/drei";
-import { Color } from "@react-three/fiber";
+import { type Color } from "@react-three/fiber";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { useEffect, useState } from "react";
 
