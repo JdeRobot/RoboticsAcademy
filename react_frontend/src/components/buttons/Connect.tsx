@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import React from "react";
 import { StyledHeaderConnectButton } from "Styles/headers/HeaderMenu.styles";
-import { states } from "jderobot-commsmanager";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { useIDE } from "jderobot-ide-interface";
 
