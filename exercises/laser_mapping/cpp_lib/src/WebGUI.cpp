@@ -8,7 +8,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdio>
-#include <cv_bridge/cv_bridge.h>
+#include <cv_bridge/cv_bridge.hpp>
 #include <mutex>
 #include <stdexcept>
 #include <string>

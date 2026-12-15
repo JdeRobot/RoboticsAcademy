@@ -50,7 +50,7 @@ target_link_libraries(academyCode
   WebGUI
   Frequency
   nlohmann_json::nlohmann_json
-  Boost::system
+  
   Boost::thread
   rclcpp::rclcpp
   geometry_msgs::geometry_msgs

@@ -63,7 +63,7 @@ target_link_libraries(academyCode
   WebGUI
   Frequency
   nlohmann_json::nlohmann_json
-  Boost::system
+  
   Boost::thread
   rclcpp::rclcpp
   sensor_msgs::sensor_msgs

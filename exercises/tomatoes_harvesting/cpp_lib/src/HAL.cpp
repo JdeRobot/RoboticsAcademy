@@ -15,7 +15,7 @@
 #include "std_msgs/msg/float32.hpp"
 #include "trajectory_msgs/msg/joint_trajectory.hpp"
 
-#include <cv_bridge/cv_bridge.h>
+#include <cv_bridge/cv_bridge.hpp>
 #include <Eigen/Dense>
 
 #include <algorithm>

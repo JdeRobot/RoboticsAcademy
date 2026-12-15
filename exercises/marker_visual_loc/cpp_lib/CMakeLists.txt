@@ -25,16 +25,16 @@ foreach(pkg IN LISTS ROS2_PACKAGES)
     find_package(${pkg} REQUIRED)
 endforeach()
 
-find_package(Boost REQUIRED COMPONENTS system)
+find_package(Boost REQUIRED COMPONENTS )
 find_package(nlohmann_json REQUIRED)
 find_package(OpenCV REQUIRED)
 
 set(COMMON_INTERFACES_INCLUDE "/home/ws/install/common_interfaces_cpp/include")
 set(COMMON_INTERFACES_LIB "/home/ws/install/common_interfaces_cpp/lib/libcommon_interfaces_cpp.so")
 
-set(WEBGUI_ROS_DEPS  rclcpp nav_msgs tf2 tf2_geometry_msgs sensor_msgs cv_bridge ros_gz_interfaces)
-set(WEBGUI_SYS_DEPS  Frequency Boost::system nlohmann_json::nlohmann_json)
-set(HAL_ROS_DEPS     rclcpp geometry_msgs sensor_msgs std_msgs ros_gz_interfaces cv_bridge ros_gz_interfaces nav_msgs)
+set(WEBGUI_ROS_DEPS  rclcpp::rclcpp nav_msgs::nav_msgs tf2::tf2 tf2_geometry_msgs::tf2_geometry_msgs sensor_msgs::sensor_msgs cv_bridge::cv_bridge ros_gz_interfaces::ros_gz_interfaces)
+set(WEBGUI_SYS_DEPS  Frequency  nlohmann_json::nlohmann_json)
+set(HAL_ROS_DEPS     rclcpp::rclcpp geometry_msgs::geometry_msgs sensor_msgs::sensor_msgs std_msgs::std_msgs ros_gz_interfaces::ros_gz_interfaces cv_bridge::cv_bridge nav_msgs::nav_msgs)
 
 
 # --- libFrequency.so ---
