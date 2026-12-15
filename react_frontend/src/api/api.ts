@@ -1,6 +1,6 @@
 import axios, { AxiosError } from "axios";
 import { Entry } from "jderobot-ide-interface";
-import { Exercise, ExerciseData } from "Types/exercises";
+import { type Exercise, type ExerciseData } from "Types/exercises";
 
 const getCookie = (name: string) => {
   const value = `; ${document.cookie}`;

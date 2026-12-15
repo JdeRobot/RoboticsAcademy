@@ -1,4 +1,5 @@
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 import sensor_msgs.msg
 from math import pi as PI
 import rclpy
@@ -71,10 +72,13 @@ def laserScan2LaserData(scan):
 
 ### HAL INTERFACE ###
 class LaserNode(Node):
-    def __init__(self, topic):
-        super().__init__("laser_node")
+    def __init__(self, topic, node_name="laser_node"):
+        super().__init__(node_name)
         self.sub = self.create_subscription(
-            sensor_msgs.msg.LaserScan, topic, self.listener_callback, 10
+            sensor_msgs.msg.LaserScan,
+            topic,
+            self.listener_callback,
+            qos_profile_sensor_data,
         )
         self.last_scan_ = sensor_msgs.msg.LaserScan()
 

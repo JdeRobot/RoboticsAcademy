@@ -25,9 +25,9 @@
 | Basic Computer Vision                |        ok        |     ok      |      ok       |    ok    | [Docs][doc_basic_comp_vision]     | [Link][vid_basic_cv]               |        none        |      none       |                         |
 | DL image classification              |        ok        |     ok      |      ok       |    ok    | [Docs][doc_dl_classification]     | -                                  |        none        |      none       |                         |
 | DL visual object detection           |        ok        |     ok      |      ok       |    ok    | [Docs][doc_visual_obj_detection]  | -                                  |        none        |      none       |                         |
-| Pick and Place                       |        ok        |     ok      |      ok       |    ok    | [Docs][doc_pick_and_place]        | [Link][vid_pick_place]             |         ok         |     broken      |      reset failure      |
-| Machine Vision with industrial robot |        ok        |     ok      |      ok       |    ok    | [Docs][doc_machine_vision_indus]  | [Link][vid_machine_vision]         |         ok         |     broken      |      reset failure      |
-| Palletizing with industrial robot    |        ok        |     ok      |      ok       |    ok    | [Docs][doc_palletizing]           | -                                  |         ok         |     broken      |      reset failure      |
+| Pick and Place                       |        ok        |     ok      |      ok       |    ok    | [Docs][doc_pick_and_place]        | [Link][vid_pick_place]             |         ok         |       ok        |      reset failure      |
+| Machine Vision with industrial robot |        ok        |     ok      |      ok       |    ok    | [Docs][doc_machine_vision_indus]  | [Link][vid_machine_vision]         |         ok         |       ok        |      reset failure      |
+| Palletizing with industrial robot    |        ok        |     ok      |      ok       |    ok    | [Docs][doc_palletizing]           | -                                  |         ok         |       ok        |      reset failure      |
 | Car junction                         |        ok        |     ok      |      ok       |    ok    | [Docs][doc_car_junction]          | -                                  |         ok         |     Python      |                         |
 | Drone Labyrinth escape               |        ok        |     ok      |      ok       |    ok    | [Docs][doc_labyrinth_escape]      | [Link (old)][vid_labyrinth_escape] |         ok         |   missing As2   |                         |
 | Drone Position control               |        ok        |     ok      |      ok       |    ok    | [Docs][doc_position_control]      | [Link (old)][vid_position_control] |         ok         |   missing As2   |                         |
@@ -42,8 +42,12 @@
 | Visibility Graph Navigation          |        ok        |     ok      |      ok       |    ok    | [Docs][doc_visibility_graph]      | [Link][vid_visibility_graph]       |         ok         |                 |                         |
 | Rapidly Exploring Random Trees nav   |        ok        |     ok      |      ok       |    ok    | [Docs][doc_rrt]                   | [Link][vid_rrt]                    |         ok         |                 |                         |
 | Line-based Mapping                   |        ok        |     ok      |      ok       |    ok    | [Docs][doc_line_mapper]           | [Link][vid_line_mapper]            |         ok         |                 |                         |
-| Mobile Manipulation                  |        ok        |     ok      |      ok       |    ok    | [Docs][doc_mobile_manipulation]   | -                                  |         ok         |     broken      |                         |
-| Sausage Packaging                    |        ok        |             |               |          | -                                 | -                                  |         ok         |     broken      |                         |
+| Mobile Manipulation                  |        ok        |     ok      |      ok       |    ok    | [Docs][doc_mobile_manipulation]   | -                                  |        ok         |                         |
+| Sausage Packaging                    |        ok        |     ok      |      ok       |    ok    | -                                 | [Link][vid_sausage]                |        ok         |                         |
+| F1 Pursuit                           |        ok        |     ok      |      ok       |    ok    | [Docs][doc_f1_pursuit]            | -                                  |        ok         |                         |
+| F1 Race                              |        ok        |     ok      |      ok       |    ok    | [Docs][doc_obstacle_avoidance]    | -                                  |        ok         |                         |
+| Tomatoes Harvesting                  |        ok        |     ok      |      ok       |    ok    | [Docs][doc_tomatoes_harvesting]   | [Link][vid_tomatoes]               |        ok         |                         |
+| HRI Sound                            |        ok        |     ok      |      ok       |    ok    | [Docs][doc_hri_sound]             | [Link][vid_hri_sound]              |        ok         |  
 
 ## 🚧 Exercises under repair / workshop state
 
@@ -56,12 +60,12 @@
 
 [vid_follow_line]: https://www.youtube.com/watch?v=HRZC1-tGW-s
 [vid_obstacle]: https://www.youtube.com/watch?v=6JvlBnJsP90
-[vid_autoparking]: https://www.youtube.com/watch?v=2tDKgsM8nyA
-[vid_follow_person]: https://www.youtube.com/watch?v=2E5op15e56Q
+[vid_autoparking]: https://www.youtube.com/watch?v=vQbbNEC_Dc8
+[vid_follow_person]: https://www.youtube.com/watch?v=_5i4MkE5HxI
 [vid_basic_cv]: https://www.youtube.com/watch?v=vXg-QYPyvhk
 [vid_machine_vision]: https://www.youtube.com/watch?v=ELx35ymlQXk
 [vid_basic_vacuum]: https://www.youtube.com/watch?v=ceQO6Z_ZiCM
-[vid_pick_place]: https://www.youtube.com/watch?v=y41iRZfnB7E
+[vid_pick_place]: https://www.youtube.com/watch?v=6AJ77qydej4
 [vid_amazon_warehouse]: https://www.youtube.com/watch?v=t-sJ1vK8yGk
 [vid_laser_mapping]: https://www.youtube.com/watch?v=rH7A-gPXplU
 [vid_localized_vacuum]: https://www.youtube.com/watch?v=cajn0qb-oeY
@@ -110,6 +114,8 @@
 [doc_rrt]: https://jderobot.github.io/RoboticsAcademy/exercises/MobileRobots/rrt
 [doc_line_mapper]: https://jderobot.github.io/RoboticsAcademy/exercises/MobileRobots/line_mapper_pr
 [doc_mobile_manipulation]: https://jderobot.github.io/RoboticsAcademy/exercises/IndustrialRobots/mobile_manipulation
+[doc_tomatoes_harvesting]: https://jderobot.github.io/RoboticsAcademy/exercises/IndustrialRobots/tomatoes_harvesting
+[doc_f1_pursuit]: https://jderobot.github.io/RoboticsAcademy/exercises/AutonomousCars/f1_pursuit
 [vid_labyrinth_escape]: https://www.youtube.com/watch?v=JR5OH_XHw7U
 [vid_position_control]: https://www.youtube.com/watch?v=L1suayB3vVA
 [vid_follow_turtlebot]: https://www.youtube.com/watch?v=uehDVlBzpmU
@@ -117,6 +123,15 @@
 [vid_drone_hangar]: https://www.youtube.com/watch?v=c9y89vZVkjg
 [vid_visual_lander]: https://www.youtube.com/watch?v=i0PGusLHXQM
 [vid_drone_cat_mouse]: https://www.youtube.com/watch?v=Jj9ORzrbMdQ
-[vid_visibility_graph]: https://www.youtube.com/watch?v=ozeVvHxN5ys
-[vid_rrt]: https://www.youtube.com/watch?v=klG-Q9AVkBs
-[vid_line_mapper]: https://www.youtube.com/watch?v=1c5vxZyYtSQ
+[vid_visibility_graph]: https://www.youtube.com/watch?v=40PUcMTKfw4
+[vid_rrt]: https://www.youtube.com/watch?v=ZDO0mNhJ99c
+[vid_line_mapper]: https://www.youtube.com/watch?v=He2zlLsXcKs
+[vid_montecarlo_visual]: https://www.youtube.com/watch?v=n-Fk4VCfvL8
+[vid_drone_follow_road]: https://www.youtube.com/watch?v=MKA5FcO0Jy8
+[vid_drone_rescue_people]: https://www.youtube.com/watch?v=pwtvTTDCi2I
+[vid_palletizing]: https://www.youtube.com/watch?v=R9nKdS6MKUo
+[vid_car_junction]: https://www.youtube.com/watch?v=VBmhHapRpw4
+[vid_sausage]: https://www.youtube.com/watch?v=582AF_l46-A
+[doc_hri_sound]: https://jderobot.github.io/RoboticsAcademy/exercises/HRI/hri_sound
+[vid_hri_sound]: https://www.youtube.com/watch?v=utNTaveaVEs
+[vid_tomatoes]: https://www.youtube.com/watch?v=kxeUywzc0tk

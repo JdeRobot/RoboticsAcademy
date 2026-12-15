@@ -1,13 +1,12 @@
-import React, { useState, useEffect } from "react";
-import { states } from "jderobot-commsmanager";
-import { useExercise } from "Contexts/ExerciseContext";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
+import { states } from "jderobot-commsmanager";
+import { useState } from "react";
 
-import F1Car from "./resources/f1-car.svg";
-import Arrow from "./resources/arrow.svg";
 import "./css/GUICanvas.css";
+import Arrow from "./resources/arrow.svg";
+import F1Car from "./resources/f1-car.svg";
 
 function WebGUI() {
   const meter = 73; // 1m = 73px
@@ -18,12 +17,6 @@ function WebGUI() {
   const [avgForce, setAvgForce] = useState<number[]>([2 * meter, 0]);
   const [obsForce, setObsForce] = useState<number[]>([2 * meter, -Math.PI / 2]);
   const [targetPose, setTargetPose] = useState<number[] | undefined>(undefined);
-  const exerciseContext = useExercise();
-  const [manager, setManager] = useState(exerciseContext.manager);
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   const updateCallback = (updateData: unknown) => {
     let data = updateData as any;
@@ -85,7 +78,7 @@ function WebGUI() {
     }
   };
 
-  connectApplication(manager, updateCallback, stateCallback);
+  connectApplication(updateCallback, stateCallback);
 
   return (
     <WebGUIContainer id="f1-road">

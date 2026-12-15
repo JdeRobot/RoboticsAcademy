@@ -9,7 +9,7 @@ import {
   StyledExerciseCardInfoContainer,
   StyledExerciseCardTagList,
 } from "Styles/ExerciseCard.styles";
-import { Exercise } from "Types/exercises";
+import { type Exercise } from "Types/exercises";
 import FALLBACK_IMAGE from "../images/default_card.svg";
 
 const ExerciseCard = ({

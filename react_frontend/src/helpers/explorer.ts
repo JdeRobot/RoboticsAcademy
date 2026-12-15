@@ -9,7 +9,7 @@ import {
   renameFolder,
   uploadFile,
 } from "Api";
-import { CreateFile, newTemplate } from "Components/fileCreator";
+import { CreateFile, type newTemplate } from "Components/fileCreator";
 
 export const fileExplorer = (warning: (msg: string) => void) => {
   return {

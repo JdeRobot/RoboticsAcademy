@@ -2,19 +2,12 @@ import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
 import WebGUILidar from "Components/exercise/WebGUILidar";
-import { useExercise } from "Contexts/ExerciseContext";
 import { states } from "jderobot-commsmanager";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const WebGUI = () => {
-  const exerciseContext = useExercise();
-  const [manager, setManager] = useState(exerciseContext.manager);
   const [reset, setReset] = useState(false);
   const [pointsToPaint, setPointsToPaint] = useState<number[][] | undefined>();
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   const updateCallback = (updateData: unknown) => {
     let data = updateData as any;
@@ -86,7 +79,7 @@ const WebGUI = () => {
     }
   };
 
-  connectApplication(manager, updateCallback, stateCallback);
+  connectApplication(updateCallback, stateCallback);
 
   return (
     <WebGUIContainer>

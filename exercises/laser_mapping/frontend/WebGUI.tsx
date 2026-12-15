@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useRef } from "react";
-import { states } from "jderobot-commsmanager";
-import { useExercise } from "Contexts/ExerciseContext";
+import React, { useState, useRef } from "react";
+import JSZip from "jszip";
+import FileDownloadRoundedIcon from "@mui/icons-material/FileDownloadRounded";
+import { contrastSelector } from "jderobot-ide-interface";
+import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { updatePath, addToPath } from "./helpers/showImageVisual";
 import RobotRed from "./resources/robot_red.svg";
 import RobotGreen from "./resources/robot_green.svg";
@@ -9,6 +11,7 @@ import WebGUIImage from "Components/exercise/WebGUIImage";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
+import { states } from "jderobot-commsmanager";
 
 import warehouse from "./resources/map.png";
 import smallWarehouse from "./resources/small_map.png";
@@ -56,24 +59,36 @@ const cropToView = (
     setImage(canvas.toDataURL());
   };
   image.src = src;
+// Packs the map that the backend exported in the Nav2 format into a zip download
+const downloadMap = (file: { pgm: string; yaml: string }) => {
+  const zip = new JSZip();
+  zip.file("map.pgm", file.pgm, { base64: true });
+  zip.file("map.yaml", file.yaml);
+  zip.generateAsync({ type: "blob" }).then((content) => {
+    const url = window.URL.createObjectURL(content);
+    const a = document.createElement("a");
+    a.style.display = "none";
+    a.href = url;
+    a.download = "laser_mapping_map.zip";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+  });
 };
 
 function WebGUI() {
+  const theme = useAcademyTheme();
   const [realPose, setRealPose] = useState<number[] | undefined>(undefined);
   const [noisyPose, setNoisyPose] = useState<number[] | undefined>(undefined);
   const [realPath, setRealPath] = useState<string>("");
   const [noisyPath, setNoisyPath] = useState<string>("");
   const [mapImg, setMapImg] = useState(smallWarehouse);
   const [userImage, setUserImage] = useState<string | undefined>(undefined);
+  const [running, setRunning] = useState<boolean>(false);
+  const [downloadHover, setDownloadHover] = useState<boolean>(false);
   const canvasRef = useRef<HTMLImageElement>(null);
   const viewRef = useRef<MapView>(fullView);
-
-  const exerciseContext = useExercise();
-  const [manager, setManager] = useState(exerciseContext.manager);
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   let realTrail: number[][] = [];
   let noisyTrail: number[][] = [];
@@ -173,12 +188,18 @@ function WebGUI() {
         );
       }
     }
+
+    if (update.map_file) {
+      const file = JSON.parse(update.map_file);
+      if (file) {
+        downloadMap(file);
+      }
+    }
   };
 
   const stateCallback = (state: string) => {
-    if (manager === null) {
-      return;
-    }
+    // The backend that exports the map only answers while the code runs
+    setRunning(state === states.RUNNING);
 
     if (state === states.TOOLS_READY) {
       setRealPose(undefined);
@@ -188,10 +209,13 @@ function WebGUI() {
       realTrail = [];
       noisyTrail = [];
       setUserImage(undefined);
+    }
 
-      const world = manager.getWorld();
-      if (world.startsWith("Small")) {
-        viewRef.current = fullView;
+    valuesUntilValid = 0;
+  };
+
+  const worldCallback = (world: string) => {
+    if (world.startsWith("Small")) {
         setMapImg(smallWarehouse);
       } else if (world.startsWith("UDC Lab")) {
         viewRef.current = udcLabView;
@@ -200,18 +224,29 @@ function WebGUI() {
         viewRef.current = fullView;
         setMapImg(warehouse);
       }
-    }
-
-    valuesUntilValid = 0;
   };
 
   connectApplication(
-    manager,
     updateCallback,
     stateCallback,
+    worldCallback,
     canvasRef,
     resizeObserver,
   );
+
+  const downloadBg = () => {
+    return running && downloadHover
+      ? theme.palette.secondary
+      : theme.palette.primary;
+  };
+
+  const downloadColor = () => {
+    return contrastSelector(
+      theme.palette.text,
+      theme.palette.darkText,
+      downloadBg(),
+    );
+  };
 
   return (
     <WebGUIContainer>
@@ -222,6 +257,49 @@ function WebGUI() {
         style={{ left: "0" }}
       />
       <WebGUIImage src={userImage} style={{ left: "50%" }} />
+      {userImage && (
+        <button
+          disabled={!running}
+          title={
+            running
+              ? "Download the map for Nav2 (PGM + YAML)"
+              : "Run your code to download the map"
+          }
+          onClick={() => {
+            try {
+              manager?.send("gui", "download_map");
+            } catch {
+              /* empty */
+            }
+          }}
+          onMouseEnter={() => setDownloadHover(true)}
+          onMouseLeave={() => setDownloadHover(false)}
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            padding: "10px",
+            fontSize: "16px",
+            color: downloadColor(),
+            background: downloadBg(),
+            border: "none",
+            borderBottomLeftRadius: theme.viewRoundness,
+            zIndex: 4,
+            margin: 0,
+            cursor: running ? "pointer" : "default",
+            opacity: running ? 1 : 0.5,
+          }}
+        >
+          <FileDownloadRoundedIcon
+            htmlColor={downloadColor()}
+            fontSize="small"
+          />
+          Map
+        </button>
+      )}
       {realPose && (
         <div
           id="real-pos"

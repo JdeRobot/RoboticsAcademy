@@ -1,34 +1,29 @@
-import React, { useState, useEffect, useRef } from "react";
-import { states } from "jderobot-commsmanager";
-import { useExercise } from "Contexts/ExerciseContext";
-import { updatePath } from "./helpers/GlobalNavigationHelper";
-import Car from "./resources/car-top-view.svg";
-import CityMap from "./resources/cityLargenBin.png";
-import WebGUIImage from "Components/exercise/WebGUIImage";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
+import WebGUIImage from "Components/exercise/WebGUIImage";
+import { states } from "jderobot-commsmanager";
+import { useIDE } from "jderobot-ide-interface";
+import { useRef, useState } from "react";
 import "./css/GUICanvas.css";
+import { updatePath } from "./helpers/GlobalNavigationHelper";
+import Car from "./resources/car-top-view.svg";
+import CityMap from "./resources/cityLargenBin.png";
 
 let coords: number[] | undefined = undefined;
 
 function WebGUI() {
-  const exerciseContext = useExercise();
+  const IDE = useIDE();
   const [carPose, setCarPose] = useState<number[] | undefined>(undefined);
   const [destination, setDestination] = useState<number[] | undefined>(
     undefined
   );
   const [path, setPath] = useState<string>("");
   const [userImage, setUserImage] = useState<string | undefined>(undefined);
-  const [manager, setManager] = useState(exerciseContext.manager);
   const canvasRef = useRef<HTMLImageElement>(null);
   let trail: number[][] = [];
   let lastPose: number[] | undefined = undefined;
   let showMap: boolean = false;
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   const resizeObserver = new ResizeObserver((entries) => {
     const img = entries[0].target;
@@ -134,7 +129,7 @@ function WebGUI() {
       console.log("Resend target:", coords);
       if (coords) {
         try {
-          manager.send("gui", `pick${coords}`);
+          IDE.manager.send("gui", `pick${coords}`);
         } catch {
           /* empty */
         }
@@ -143,9 +138,9 @@ function WebGUI() {
   };
 
   connectApplication(
-    manager,
     updateCallback,
     stateCallback,
+    () => {},
     canvasRef,
     resizeObserver
   );
@@ -162,7 +157,7 @@ function WebGUI() {
           const data = destinationPicker(event);
           coords = data;
           try {
-            manager.send("gui", `pick${data}`);
+            IDE.manager.send("gui", `pick${data}`);
           } catch {
             /* empty */
           }
