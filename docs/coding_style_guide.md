@@ -1,7 +1,7 @@
 This is the coding style guide for languages used in the JdeRobot repositories.
 
 > [!note]
-> This guide is heavily based on the [ROS2 (Humble) Coding Style Guide](https://docs.ros.org/en/humble/The-ROS2-Project/Contributing/Code-Style-Language-Versions.html)
+> This guide is heavily based on the [ROS2 (lyrical) Coding Style Guide](https://docs.ros.org/en/lyrical/The-ROS2-Project/Contributing/Code-Style-Language-Versions.html)
 
 ### Python
 
@@ -27,7 +27,7 @@ This is the coding style guide for languages used in the JdeRobot repositories.
 
 ### CMAKE
 
--   Use the style guide defined by the [ROS2 style guide](https://docs.ros.org/en/humble/The-ROS2-Project/Contributing/Code-Style-Language-Versions.html#cmake) with some extra modifications
+-   Use the style guide defined by the [ROS2 style guide](https://docs.ros.org/en/lyrical/The-ROS2-Project/Contributing/Code-Style-Language-Versions.html#cmake) with some extra modifications
 
 **Summary**
 
@@ -369,7 +369,7 @@ sudo apt install uncrustify
 
 -   Install the [uncrustify VSCode Extension](https://marketplace.visualstudio.com/items?itemName=zachflower.uncrustify)
     -   Add an `uncrustify.cfg` file to your project if not present
-        -   content should be the same as the [ROS2 config file](https://github.com/ament/ament_lint/blob/humble/ament_uncrustify/ament_uncrustify/configuration/ament_code_style.cfg)
+        -   content should be the same as the [ROS2 config file](https://github.com/ament/ament_lint/blob/lyrical/ament_uncrustify/ament_uncrustify/configuration/ament_code_style.cfg)
 
 ### CMAKE
 

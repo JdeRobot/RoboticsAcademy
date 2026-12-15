@@ -30,24 +30,24 @@ The goal of creating a new non official RADI is to test new dockerfile dependenc
 
    Each of the parameters is explained below:
 
-`ROBOTICS_ACADEMY`: This is the branch name of the Robotics Academy repository to use. Default value is humble-devel.
+`ROBOTICS_ACADEMY`: This is the branch name of the Robotics Academy repository to use. Default value is lyrical-devel.
 
-`ROBOTICS_INFRASTRUCTURE`: This is the branch name of the Robotics Infrastructure repository to use. Default value is humble-devel.
+`ROBOTICS_INFRASTRUCTURE`: This is the branch name of the Robotics Infrastructure repository to use. Default value is lyrical-devel.
 
-`RAM`: This is the branch name of the RoboticsApplicationManager repository to use. Default value is humble-devel.
+`RAM`: This is the branch name of the RoboticsApplicationManager repository to use. Default value is lyrical-devel.
 
-`ROS_DISTRO`: This is the ROS distribution to use. The script currently supports `humble`. Default value is humble.
+`ROS_DISTRO`: This is the ROS distribution to use. The script currently supports `lyrical`. Default value is lyrical.
 
 `IMAGE_TAG`: This is the tag of the Docker image that will be created. Default value is `test`.
 
-3. **Change the tag when launching RA**: launch the tag of the robotics-academy docker image to the one you have just created. If you are using either the developer script or docker compose remember to change the tag in the corresponding **compose*cfg/dev_humble*\*.yaml** file.
+3. **Change the tag when launching RA**: launch the tag of the robotics-academy docker image to the one you have just created. If you are using either the developer script or docker compose remember to change the tag in the corresponding **compose*cfg/dev_lyrical*\*.yaml** file.
 
 ## Example
 
-For instance, to build a Docker image using the master branch of the Robotics Academy repository, the humble-devel branch of the Robotics Infrastructure repository, the humble-devel branch of the RAM repository, the humble ROS distribution, and tag the image as my_image, you would run:
+For instance, to build a Docker image using the master branch of the Robotics Academy repository, the lyrical-devel branch of the Robotics Infrastructure repository, the lyrical-devel branch of the RAM repository, the lyrical ROS distribution, and tag the image as my_image, you would run:
 
 ```bash
-./build.sh -f -a humble-devel -i humble-devel -m humble-devel -r humble -t my_image
+./build.sh -f -t my_image
 ```
 
 Use '-f' to force build the base image. If omitted, the base image is created only if it doesn't exist.
@@ -79,7 +79,7 @@ If your changes come from another source that is **not a GitHub fork supported b
 If an error occurs while running the script, ensure that:
 
 - All the specified branches exist in their respective repositories.
-- The specified ROS distribution is humble.
+- The specified ROS distribution is lyrical.
 - You have the necessary permissions to build Docker images on your machine. If not you can run:
 
 ```bash

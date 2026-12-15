@@ -4,16 +4,16 @@ gpu_mode="false"
 nvidia="false"
 engine="docker"
 base_path_offline="compose_cfg/"
-compose_file="user_humble_cpu"
-base_path_online="https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/humble-devel/compose_cfg/"
+compose_file="user_lyrical_cpu"
+base_path_online="https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/lyrical-devel/compose_cfg/"
 
 # Function to display usage information
 show_help() {
   echo "Usage: $(basename "$0") [OPTIONS]"
   echo ""
   echo "Options:"
-  echo "  -g  Enable GPU mode (uses user_humble_gpu compose file)"
-  echo "  -n  Enable Nvidia support (uses user_humble_nvidia compose file)"
+  echo "  -g  Enable GPU mode (uses user_lyrical_gpu compose file)"
+  echo "  -n  Enable Nvidia support (uses user_lyrical_nvidia compose file)"
   echo "  -p  Use rootless Podman instead of Docker (requires -n for GPU)"
   echo "  -h  Display this help message"
   echo ""
@@ -123,13 +123,13 @@ trap 'cleanup' INT
 
 # Set the compose file based on flags
 if [ "$gpu_mode" = "true" ]; then
-  compose_file="user_humble_gpu"
+  compose_file="user_lyrical_gpu"
 fi
 if [ "$nvidia" = "true" ]; then
   if [ "$engine" = "podman" ]; then
-    compose_file="user_humble_podman_nvidia"
+    compose_file="user_lyrical_podman_nvidia"
   else
-    compose_file="user_humble_nvidia"
+    compose_file="user_lyrical_nvidia"
   fi
 fi
 

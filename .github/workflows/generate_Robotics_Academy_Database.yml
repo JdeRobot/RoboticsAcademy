@@ -17,7 +17,7 @@ on:
             RA:
                 description: "Branch of RoboticsAcademy"
                 required: true
-                default: humble-devel
+                default: lyrical-devel
                 type: string
             RI:
                 description: "Branch of Robotics Infrastructure for Universes Database"
@@ -38,7 +38,7 @@ on:
             RA:
                 description: "Branch of RoboticsAcademy"
                 required: true
-                default: humble-devel
+                default: lyrical-devel
             RI:
                 description: "Branch of Robotics Infrastructure for Universes Database"
                 required: true

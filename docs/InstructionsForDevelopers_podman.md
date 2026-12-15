@@ -94,10 +94,10 @@ Pass `-p` to the existing launcher scripts. You do not select a compose file you
 
 | Command                              | Mode        | Acceleration | Compose file used                |
 | ------------------------------------ | ----------- | ------------ | -------------------------------- |
-| `./scripts/develop_academy.sh -p -n` | Development | NVIDIA       | `dev_humble_podman_nvidia.yaml`  |
-| `./scripts/develop_academy.sh -p`    | Development | CPU          | `dev_humble_cpu.yaml`            |
-| `./scripts/run_academy.sh -p -n`     | User        | NVIDIA       | `user_humble_podman_nvidia.yaml` |
-| `./scripts/run_academy.sh -p`        | User        | CPU          | `user_humble_cpu.yaml`           |
+| `./scripts/develop_academy.sh -p -n` | Development | NVIDIA       | `dev_lyrical_podman_nvidia.yaml`  |
+| `./scripts/develop_academy.sh -p`    | Development | CPU          | `dev_lyrical_cpu.yaml`            |
+| `./scripts/run_academy.sh -p -n`     | User        | NVIDIA       | `user_lyrical_podman_nvidia.yaml` |
+| `./scripts/run_academy.sh -p`        | User        | CPU          | `user_lyrical_cpu.yaml`           |
 
 The CPU path uses the shared Docker CPU configuration. Those files declare no `runtime:`, no `deploy:` reservations and no `NVIDIA_*` variables, so Podman runs them unchanged.
 

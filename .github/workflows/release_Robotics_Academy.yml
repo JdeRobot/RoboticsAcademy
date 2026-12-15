@@ -16,11 +16,11 @@ on:
             RA:
                 description: "Branch of RoboticsAcademy"
                 required: true
-                default: humble-devel
+                default: lyrical-devel
             RI:
                 description: "Branch of Robotics Infrastructure"
                 required: true
-                default: humble-devel
+                default: lyrical-devel
             RIDB:
                 description: "Branch of Robotics Infrastructure for Universes Database"
                 required: true
@@ -28,11 +28,11 @@ on:
             RAM:
                 description: "Branch of Robotics Application Manager"
                 required: true
-                default: humble-devel
+                default: lyrical-devel
             ROS:
-                description: "ROS Distro (humble)"
+                description: "ROS Distro (lyrical)"
                 required: true
-                default: humble
+                default: lyrical
 
 jobs:
     generate-RA-docker-image:

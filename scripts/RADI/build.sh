@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # Default branch if not specified
-ROBOTICS_ACADEMY="humble-devel"
-ROBOTICS_INFRASTRUCTURE="humble-devel"
-RAM="humble-devel"
-ROS_DISTRO="humble"
+ROBOTICS_ACADEMY="lyrical-devel"
+ROBOTICS_INFRASTRUCTURE="lyrical-devel"
+RAM="lyrical-devel"
+ROS_DISTRO="lyrical"
 IMAGE_TAG="test"
 OFFLINE_BUILD=false
 FORCE_BUILD=false
@@ -22,10 +22,10 @@ Help()
    echo "  -f                           Force creation of the base image. If omitted, the base image is created only if it doesn't exist."
    echo "  -F                           Force creation of the base image without using docker cache."
    echo "  -o, --offline       <value>  Use offline dockerfile."
-   echo "  -a, --academy       <value>  Branch of RoboticsAcademy.               Default: humble-devel"
-   echo "  -i, --infra         <value>  Branch of RoboticsInfrastructure.        Default: humble-devel"
-   echo "  -m, --ram           <value>  Branch of RoboticsApplicationManager.    Default: humble-devel"
-   echo "  -r, --ros           <value>  ROS Distro (humble).                     Default: humble"
+   echo "  -a, --academy       <value>  Branch of RoboticsAcademy.               Default: lyrical-devel"
+   echo "  -i, --infra         <value>  Branch of RoboticsInfrastructure.        Default: lyrical-devel"
+   echo "  -m, --ram           <value>  Branch of RoboticsApplicationManager.    Default: lyrical-devel"
+   echo "  -r, --ros           <value>  ROS Distro (lyrical).                    Default: lyrical"
    echo "  -t, --tag           <value>  Tag name of the image.                   Default: test"
    echo "  --academy-owner     <value>  GitHub owner for RoboticsAcademy.        Default: JdeRobot"
    echo "  --infra-owner       <value>  GitHub owner for RoboticsInfrastructure. Default: JdeRobot"
@@ -99,15 +99,15 @@ echo "ROS_DISTRO:-------------------:$ROS_DISTRO"
 echo "IMAGE_TAG:--------------------:$IMAGE_TAG"
 echo
 
-if [[ $ROS_DISTRO == "humble" ]]; then
-    DOCKERFILE_BASE="Dockerfile.dependencies_humble"
+if [[ $ROS_DISTRO == "lyrical" ]]; then
+    DOCKERFILE_BASE="Dockerfile.dependencies_lyrical"
     if $OFFLINE_BUILD; then
-      DOCKERFILE="scripts/RADI/Dockerfile.humble_offline"
+      DOCKERFILE="scripts/RADI/Dockerfile.lyrical_offline"
     else
-      DOCKERFILE="Dockerfile.humble"
+      DOCKERFILE="Dockerfile.lyrical"
     fi
 else
-    echo "Error: Unknown ROS_DISTRO ($ROS_DISTRO). Please set it to 'humble'."
+    echo "Error: Unknown ROS_DISTRO ($ROS_DISTRO). Please set it to 'lyrical'."
     exit 1
 fi
 
@@ -122,7 +122,7 @@ if $FORCE_BUILD_NO_CACHE || $FORCE_BUILD || [[ "$(docker images -q jderobot/robo
   echo "===================== BUILDING $ROS_DISTRO BASE IMAGE ====================="
   echo "Building base using $DOCKERFILE_BASE for ROS $ROS_DISTRO"
   docker build $NO_CACHE -f $DOCKERFILE_BASE \
-    --build-arg TARGETARCH=$(uname -m | sed 's/x86_64/amd64/;s/arm64/arm64/') \
+    --build-arg TARGETARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') \
     -t jderobot/robotics-applications:dependencies-$ROS_DISTRO .
 fi
 

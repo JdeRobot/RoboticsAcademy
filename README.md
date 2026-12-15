@@ -9,7 +9,7 @@ If you are a contributor, please note that we use GitHub Pages and a Jekyll them
 ## Running RoboticsAcademy
 
 ```
-curl -s https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/humble-devel/scripts/run_academy.sh | sudo bash
+curl -s https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/lyrical-devel/scripts/run_academy.sh | sudo bash
 ```
 
 ## Development resources
@@ -22,7 +22,7 @@ curl -s https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/humble-devel/
 - [Repository Architecture.][]
 - [Generate a RADI.][]
 - [Publishing a RADI.][]
-- [Humble RADI structure.][]
+- [Lyrical RADI structure.][]
 - [RADI Performance Monitor.][]
 - [Troubleshooting Robotics Academy][]
 - [Exercises Status][]
@@ -34,7 +34,7 @@ curl -s https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/humble-devel/
 [Repository Architecture.]: ./docs/RepositoryArchitecture.md
 [Generate a RADI.]: ./docs/generate_a_radi.md
 [Publishing a RADI.]: ./.github/workflows/README.md
-[Humble RADI structure.]: ./scripts/RADI/README.md
+[Lyrical RADI structure.]: ./scripts/RADI/README.md
 [RADI Performance Monitor.]: ./docs/radi_monitor.md
 [Troubleshooting Robotics Academy]: ./docs/troubleshooting.md
 [Exercises Status]: ./docs/exercise-status.md

@@ -279,7 +279,7 @@ RUN echo 'source $AEROSTACK2_PATH/as2_cli/setup_env.bash' >> ~/.bashrc
 RUN echo "source /home/drones_ws/install/setup.bash" >> ~/.bashrc
 
 # Download and install OMPL library
-COPY install-ompl-ubuntu.sh /
+# COPY install-ompl-ubuntu.sh /
 WORKDIR /
 RUN git clone --depth=1 https://github.com/ompl/ompl.git
 WORKDIR /ompl

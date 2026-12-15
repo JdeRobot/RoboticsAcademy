@@ -41,10 +41,10 @@ You can ignore the -b arg if you want to start working from the main branch.
 2. Run the script with your desired config
 
 ```
-./scripts/develop_academy.sh -r <link to the RAM repo/fork> -b <branch of the RAM repo> -i <humble>
+./scripts/develop_academy.sh -r <link to the RAM repo/fork> -b <branch of the RAM repo> -i <lyrical>
 ```
 
-If you don't provide any arguments, it will prepare a humble environment with the current stable branch of RAM. You may start working from that and then create the branch you need.
+If you don't provide any arguments, it will prepare a lyrical environment with the current stable branch of RAM. You may start working from that and then create the branch you need.
 You may access RA frontend at [http://127.0.0.1:7164/academy/](http://127.0.0.1:7164/academy/)
 
 \
@@ -171,7 +171,7 @@ Feel free to study the configs, and adapt/create new ones suitable for your need
 docker-compose up
 ```
 
-Now you can open the RoboticsAcademy folder in your preferred code editor and test the changes inside the docker without having to regenerate a new image. Please keep in mind that this method works using a given RoboticsBackend version as the base. The only difference for developing between RoboticsBackend versions is the ROS version (humble) and the branch of RoboticsInfrastructure. If you need to make changes in RI, we recommend that you follow [this procedure](##edit-code-on-RoboticsBackend-on-the-go).
+Now you can open the RoboticsAcademy folder in your preferred code editor and test the changes inside the docker without having to regenerate a new image. Please keep in mind that this method works using a given RoboticsBackend version as the base. The only difference for developing between RoboticsBackend versions is the ROS version (lyrical) and the branch of RoboticsInfrastructure. If you need to make changes in RI, we recommend that you follow [this procedure](##edit-code-on-RoboticsBackend-on-the-go).
 
 After testing the changes, you can simply commit them from the RA repo. Please keep in mind that the changes in RAM inside the src folder won't be commited, as they are not part of RoboticsAcademy. To commit those changes, just get inside the src/ folder and work from there (remember, this is the RAM repo with another name).
 
@@ -193,7 +193,7 @@ Robotics Academy has been updated to use Node 20 and sass. If you have a Robotic
 cd RoboticsAcademy/
 ```
 
-2. Pull the new changes from Robotics Academy humble-devel branch into your local branch
+2. Pull the new changes from Robotics Academy lyrical-devel branch into your local branch
 3. Install and use Node 20
 
 ```
@@ -251,7 +251,7 @@ cd react_frontend/ && yarn install && yarn run dev
 You also have to download the Robotics Applictaion Manager using:
 
 ```
-git clone https://github.com/JdeRobot/RoboticsApplicationManager.git -b humble-devel src
+git clone https://github.com/JdeRobot/RoboticsApplicationManager.git -b lyrical-devel src
 ```
 
 You have 2 ways of launching Robotics Academy with docker run:
@@ -283,19 +283,19 @@ Now you can launch Robotics Academy using the followings commands:
 - Automatic GPU selection
 
 ```bash
-docker run --rm -it $(nvidia-smi >/dev/null 2>&1 && echo "--gpus all" || echo "") --device /dev/dri -p 127.0.0.1:6080-6090:6080-6090 -p 127.0.0.1:7163:7163 -p 127.0.0.1:7164:7164 --link academy_db -v ./:/RoboticsAcademy -v ./src:/RoboticsApplicationManager jderobot/robotics-academy:latest
+docker run --rm -it $(nvidia-smi >/dev/null 2>&1 && echo "--gpus all" || echo "") --device /dev/dri -p 127.0.0.1:7163:7163 -p 127.0.0.1:7164:7164 --link academy_db -v ./:/RoboticsAcademy -v ./src:/RoboticsApplicationManager jderobot/robotics-academy:latest
 ```
 
 - Automatic GPU selection (Without Nvidia)
 
 ```bash
-docker run --rm -it --device /dev/dri -p 127.0.0.1:6080-6090:6080-6090 -p 127.0.0.1:7163:7163 -p 127.0.0.1:7164:7164 --link academy_db -v ./:/RoboticsAcademy -v ./src:/RoboticsApplicationManager jderobot/robotics-academy:latest
+docker run --rm -it --device /dev/dri -p 127.0.0.1:7163:7163 -p 127.0.0.1:7164:7164 --link academy_db -v ./:/RoboticsAcademy -v ./src:/RoboticsApplicationManager jderobot/robotics-academy:latest
 ```
 
 - Only CPU
 
 ```bash
-docker run --rm -it -p 127.0.0.1:6080-6090:6080-6090 -p 127.0.0.1:7163:7163 -p 127.0.0.1:7164:7164 --link academy_db -v ./:/RoboticsAcademy -v ./src:/RoboticsApplicationManager jderobot/robotics-academy:latest
+docker run --rm -it -p 127.0.0.1:7163:7163 -p 127.0.0.1:7164:7164 --link academy_db -v ./:/RoboticsAcademy -v ./src:/RoboticsApplicationManager jderobot/robotics-academy:latest
 ```
 
 [how to generate a RADI]: ./generate_a_radi.md
@@ -732,7 +732,7 @@ An exercise entry in the database must include the following data:
 
 2. On Terminal open the directory where your project or code is located at (Example:- `cd ~/my_project`)
 
-3. Append `-v $(pwd):/location_in_radi` to your `docker run` cli command used to run your container. (Example:- `docker run --rm -it $(nvidia-smi >/dev/null 2>&1 && echo "--gpus all" || echo "") --device /dev/dri -p 7164:7164 -p 6080-6090:6080-6090 -p 7163:7163 jderobot/robotics-backend -v $(pwd):/home jderobot/robotics-academy`)
+3. Append `-v $(pwd):/location_in_radi` to your `docker run` cli command used to run your container. (Example:- `docker run --rm -it $(nvidia-smi >/dev/null 2>&1 && echo "--gpus all" || echo "") --device /dev/dri -p 7164:7164 -p 7163:7163 jderobot/robotics-backend -v $(pwd):/home jderobot/robotics-academy`)
 
 4. This will import your local directory inside the docker container, if you have used the example command like above where the location the command is being run is mounted to the home folder inside the docker container you will simply be able to see all the local mounted directories inside the /home of the RoboticsBackend.
 

@@ -1,3 +1,6 @@
+# Windows WSL2 + Rootless Podman + NVIDIA via CDI.
+# Exposes WSL2 libraries and /dev/dxg for the Mesa D3D12 backend.
+
 services:
   my-postgres:
     image: jderobot/robotics-database:latest
@@ -21,23 +24,20 @@ services:
       retries: 20
 
   robotics-academy:
-    image: jderobot/robotics-academy:7.0.0-beta
+    image: jderobot/robotics-academy:latest
     container_name: developer-container
     networks:
       - db_network
     command: "-s"
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities:
-                - gpu
-    environment:
-      - LD_LIBRARY_PATH=/usr/lib/wsl/lib
+    # CDI injects the NVIDIA GPU via /dev/dxg.
+    # The WSL2 D3D12 rendering path requires no /dev/dri or VirtualGL.
     devices:
-      - /dev/dri
+      - "nvidia.com/gpu=all"
+    environment:
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    # Needed on SELinux hosts, no-op elsewhere.
+    security_opt:
+      - label=disable
     ports:
       - "127.0.0.1:7164:7164"
       - "127.0.0.1:7163:7163"
@@ -48,8 +48,8 @@ services:
       - type: bind
         source: ./src
         target: /RoboticsApplicationManager
-      - /usr/lib/wsl:/usr/lib/wsl
       - ./RoboticsInfrastructure/database/worlds.sql:/worlds.sql
+      - wsl_lib:/usr/lib/wsl/lib:ro
     tty: true
     stdin_open: true
     depends_on:
@@ -58,3 +58,11 @@ services:
 
 networks:
   db_network:
+
+volumes:
+  wsl_lib:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /usr/lib/wsl/lib

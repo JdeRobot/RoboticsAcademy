@@ -10,11 +10,11 @@ This github action is prepared to call the actions _Generate Robotics Academy_ a
 
 - Docker Image tag: The id of the tag of the RoboticsAcademy image to pull from Dockerhub. It must be the version number **(ex: 5.4.1)**.
 - Upload as latest: The id of the tag of the RoboticsAcademy image is also set to latest to pull from Dockerhub. Uncheck only if testing the action.
-- Branch of Robotics Academy: The branch of RoboticsAcademy repo that will be packaged. It must be _humble-devel_.
-- Branch of RoboticsInfrastructure: The branch of RoboticsInfrastructure repo that will be packaged. It's default value is _humble-devel_.
+- Branch of Robotics Academy: The branch of RoboticsAcademy repo that will be packaged. It must be _lyrical-devel_.
+- Branch of RoboticsInfrastructure: The branch of RoboticsInfrastructure repo that will be packaged. It's default value is _lyrical-devel_.
 - Branch of RoboticsInfrastructure for Universes Database: The branch of RoboticsInfrastructure repo where the worlds database is stored. It's default value is _database_.
-- Branch of RoboticsApplicationManager: The branch of RoboticsApplicationManager repo that will be packaged. It's default value is _humble-devel_.
-- ROS Distro: ROS version that will be used on the simulations. From now on RA and Unibotics-webserver only use **ROS 2 (humble)**.
+- Branch of RoboticsApplicationManager: The branch of RoboticsApplicationManager repo that will be packaged. It's default value is _lyrical-devel_.
+- ROS Distro: ROS version that will be used on the simulations. From now on RA and Unibotics-webserver only use **ROS 2 (lyrical)**.
 
 ## Github Action _Generate Robotics Academy_
 
@@ -22,10 +22,10 @@ This github action is prepared to package every image created by the Dockerfiles
 
 - Docker Image tag: The id of the tag of the RoboticsAcademy image to pull from Dockerhub. It is usually a the version number **(ex: 5.4.1)** unless it's a beta image, which should be tagged as **beta**
 - Upload as latest: The id of the tag of the RoboticsAcademy image is also set to latest to pull from Dockerhub. Check only if the image is desired to be used as the latest reference.
-- Branch of Robotics Academy: The branch of RoboticsAcademy repo that will be packaged. It's default value is _humble-devel_. Note that If you're creating a beta image of RA, you must specify the branch of RA which has the desired changes.
-- Branch of RoboticsInfrastructure: The branch of RoboticsInfrastructure repo that will be packaged. It's default value is _humble-devel_.
-- Branch of RoboticsApplicationManager: The branch of RoboticsApplicationManager repo that will be packaged. It's default value is _humble-devel_.
-- ROS Distro: ROS version that will be used on the simulations. From now on RA and Unibotics-webserver only use **ROS 2 (humble)**.
+- Branch of Robotics Academy: The branch of RoboticsAcademy repo that will be packaged. It's default value is _lyrical-devel_. Note that If you're creating a beta image of RA, you must specify the branch of RA which has the desired changes.
+- Branch of RoboticsInfrastructure: The branch of RoboticsInfrastructure repo that will be packaged. It's default value is _lyrical-devel_.
+- Branch of RoboticsApplicationManager: The branch of RoboticsApplicationManager repo that will be packaged. It's default value is _lyrical-devel_.
+- ROS Distro: ROS version that will be used on the simulations. From now on RA and Unibotics-webserver only use **ROS 2 (lyrical)**.
 
   ### How does this github action works?
   1. All the necessary setups for github action is prepared.
@@ -40,7 +40,7 @@ This github action is prepared to package every image created by the Dockerfiles
 
 - Docker Image tag: The id of the tag of the Robotics Academy Database image to pull from Dockerhub. It is usually a the version number **(ex: 5.4.1)** unless it's a beta image, which should be tagged as **beta**
 - Upload as latest: The id of the tag of the Robotics Academy Database image is also set to latest to pull from Dockerhub. Check only if the image is desired to be used as the latest reference.
-- Branch of RoboticsAcademy: The branch of RoboticsAcademy repo that will be used to retrieve the exercise database and the django*auth databse. It's default value is \_humble-devel*. Note that If you're creating a beta image of RA, you must specify the branch of RoboticsAcademy which has the desired changes.
+- Branch of RoboticsAcademy: The branch of RoboticsAcademy repo that will be used to retrieve the exercise database and the django*auth databse. It's default value is \_lyrical-devel*. Note that If you're creating a beta image of RA, you must specify the branch of RoboticsAcademy which has the desired changes.
 - Branch of RoboticsInfrastructure: The branch of RoboticsInfrastructure repo where the world database is stored. It's default value is _database_.
 
   ### How does this github action works?

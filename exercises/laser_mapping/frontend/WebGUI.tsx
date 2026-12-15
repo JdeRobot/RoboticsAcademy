@@ -1,17 +1,16 @@
-import React, { useState, useRef } from "react";
-import JSZip from "jszip";
 import FileDownloadRoundedIcon from "@mui/icons-material/FileDownloadRounded";
-import { contrastSelector } from "jderobot-ide-interface";
-import { useAcademyTheme } from "Contexts/AcademyThemeContext";
-import { updatePath, addToPath } from "./helpers/showImageVisual";
-import RobotRed from "./resources/robot_red.svg";
-import RobotGreen from "./resources/robot_green.svg";
-import RobotBlue from "./resources/robot_blue.svg";
-import WebGUIImage from "Components/exercise/WebGUIImage";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
+import WebGUIImage from "Components/exercise/WebGUIImage";
+import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { states } from "jderobot-commsmanager";
+import { contrastSelector } from "jderobot-ide-interface";
+import JSZip from "jszip";
+import { useRef, useState } from "react";
+import { addToPath, updatePath } from "./helpers/showImageVisual";
+import RobotBlue from "./resources/robot_blue.svg";
+import RobotGreen from "./resources/robot_green.svg";
 
 import warehouse from "./resources/map.png";
 import smallWarehouse from "./resources/small_map.png";
@@ -59,6 +58,8 @@ const cropToView = (
     setImage(canvas.toDataURL());
   };
   image.src = src;
+}
+
 // Packs the map that the backend exported in the Nav2 format into a zip download
 const downloadMap = (file: { pgm: string; yaml: string }) => {
   const zip = new JSZip();

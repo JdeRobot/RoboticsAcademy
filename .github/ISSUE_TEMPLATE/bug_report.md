@@ -30,7 +30,7 @@ If applicable, add screenshots to help explain your problem.
  - Launch method: [e.g. docker run , develop_academy.sh]
 
 **Additional information**
-- [ ] I have read the developers [documentation](https://github.com/JdeRobot/RoboticsAcademy/blob/humble-devel/docs/InstructionsForDevelopers.md) on how to launch Robotics Academy
+- [ ] I have read the developers [documentation](https://github.com/JdeRobot/RoboticsAcademy/blob/lyrical-devel/docs/InstructionsForDevelopers.md) on how to launch Robotics Academy
 - [ ] I have the latest Robotics Academy Docker Image version. Check using:
 ```bash
 docker pull jderobot/robotics-academy:latest

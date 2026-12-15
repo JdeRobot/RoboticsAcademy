@@ -2,19 +2,19 @@
 
 # Initialize variables with default values
 ram_version="https://github.com/JdeRobot/RoboticsApplicationManager.git"
-branch="humble-devel"
-radi_version="humble"
+branch="lyrical-devel"
+radi_version="lyrical"
 gpu_mode="false"
 nvidia="false"
 engine="docker"
-compose_file="dev_humble_cpu"
+compose_file="dev_lyrical_cpu"
 
 # Function to display help message
 show_help() {
   echo "Options:"
   echo "  -r  Specify the RAM version repository URL (default: https://github.com/JdeRobot/RoboticsApplicationManager.git)"
-  echo "  -b  Specify the branch of RAM (default: humble-devel)"
-  echo "  -i  Specify the ROS2 version (default: humble)"
+  echo "  -b  Specify the branch of RAM (default: lyrical-devel)"
+  echo "  -i  Specify the ROS2 version (default: lyrical)"
   echo "  -g  Enable GPU mode (default: false)"
   echo "  -n  Enable Nvidia support (default: false)"
   echo "  -p  Use rootless Podman instead of Docker (requires -n for GPU)"
@@ -236,13 +236,13 @@ cd ..
 
 # Prepare the compose file
 if [ "$gpu_mode" = "true" ]; then
-  compose_file="dev_humble_gpu"
+  compose_file="dev_lyrical_gpu"
 fi
 if [ "$nvidia" = "true" ]; then
   if [ "$engine" = "podman" ]; then
-    compose_file="dev_humble_podman_nvidia"
+    compose_file="dev_lyrical_podman_nvidia"
   else
-    compose_file="dev_humble_nvidia"
+    compose_file="dev_lyrical_nvidia"
   fi
 fi
 cp compose_cfg/$compose_file.yaml docker-compose.yaml

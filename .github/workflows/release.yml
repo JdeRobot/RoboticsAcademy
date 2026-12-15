@@ -37,16 +37,16 @@ jobs:
         run: |
           sudo apt-get update
           cd scripts/RADI
-          docker build --build-arg TARGETARCH=amd64 -f Dockerfile.dependencies_humble -t jderobot/robotics-applications:dependencies-humble .
+          docker build --build-arg TARGETARCH=amd64 -f Dockerfile.dependencies_lyrical -t jderobot/robotics-applications:dependencies-lyrical .
 
       - name: Build and push RADI
         run: |
           cd scripts/RADI
-          docker build --no-cache -f Dockerfile.humble \
-            --build-arg ROBOTICS_ACADEMY=humble-devel\
-            --build-arg ROBOTICS_INFRASTRUCTURE=humble-devel \
-            --build-arg RAM=humble-devel \
-            --build-arg ROS_DISTRO=humble \
+          docker build --no-cache -f Dockerfile.lyrical \
+            --build-arg ROBOTICS_ACADEMY=lyrical-devel\
+            --build-arg ROBOTICS_INFRASTRUCTURE=lyrical-devel \
+            --build-arg RAM=lyrical-devel \
+            --build-arg ROS_DISTRO=lyrical \
             --build-arg IMAGE_TAG=${TAG} \
             --build-arg ACADEMY_OWNER=JdeRobot \
             --build-arg INFRA_OWNER=JdeRobot \
@@ -90,7 +90,7 @@ jobs:
           cd scripts/RADI
           docker build --no-cache -f Dockerfile.database \
             --build-arg IMAGE_TAG=${TAG}\
-            --build-arg ROBOTICS_ACADEMY=humble-devel\
+            --build-arg ROBOTICS_ACADEMY=lyrical-devel\
             --build-arg ROBOTICS_INFRASTRUCTURE=database \
             --build-arg ACADEMY_OWNER=JdeRobot \
             --build-arg INFRA_OWNER=JdeRobot \

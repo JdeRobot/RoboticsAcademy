@@ -1,5 +1,12 @@
-# Windows WSL2 + Rootless Podman + NVIDIA via CDI.
-# Exposes WSL2 libraries and /dev/dxg for the Mesa D3D12 backend.
+# Rootless Podman + NVIDIA via CDI. Run without sudo: sudo selects podman's
+# rootful container store.
+#
+# Needs a one-time host tweak, otherwise podman 4.x rejects the spec that
+# nvidia-ctk generates ('json: unknown field "additionalGids"'):
+#
+#   echo 'NVIDIA_CTK_CDI_GENERATE_FEATURE_FLAGS=no-additional-gids-for-device-nodes' \
+#     | sudo tee -a /etc/nvidia-container-toolkit/nvidia-cdi-refresh.env
+#   sudo systemctl restart nvidia-cdi-refresh.service
 
 services:
   my-postgres:
@@ -29,8 +36,9 @@ services:
     networks:
       - db_network
     command: "-s"
-    # CDI injects the NVIDIA GPU via /dev/dxg.
-    # The WSL2 D3D12 rendering path requires no /dev/dri or VirtualGL.
+    # CDI replaces the nvidia-container-runtime hook: no runtime: nvidia, no
+    # NVIDIA_VISIBLE_DEVICES. It injects /dev/dri too, though rootless access
+    # there still needs a logind seat ACL or the render and video groups.
     devices:
       - "nvidia.com/gpu=all"
     environment:
@@ -41,7 +49,6 @@ services:
     ports:
       - "127.0.0.1:7164:7164"
       - "127.0.0.1:7163:7163"
-      - "127.0.0.1:6080-6090:6080-6090"
     volumes:
       - type: bind
         source: ./
@@ -50,7 +57,6 @@ services:
         source: ./src
         target: /RoboticsApplicationManager
       - ./RoboticsInfrastructure/database/worlds.sql:/worlds.sql
-      - wsl_lib:/usr/lib/wsl/lib:ro
     tty: true
     stdin_open: true
     depends_on:
@@ -59,11 +65,3 @@ services:
 
 networks:
   db_network:
-
-volumes:
-  wsl_lib:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /usr/lib/wsl/lib

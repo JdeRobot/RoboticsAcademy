@@ -17,22 +17,22 @@ on:
             RA:
                 description: "Branch of RoboticsAcademy"
                 required: true
-                default: humble-devel
+                default: lyrical-devel
                 type: string
             RI:
                 description: "Branch of Robotics Infrastructure"
                 required: true
-                default: humble-devel
+                default: lyrical-devel
                 type: string
             RAM:
                 description: "Branch of Robotics Application Manager"
                 required: true
-                default: humble-devel
+                default: lyrical-devel
                 type: string
             ROS:
-                description: "ROS Distro (humble)"
+                description: "ROS Distro (lyrical)"
                 required: true
-                default: humble
+                default: lyrical
                 type: string
     workflow_dispatch:
         inputs:
@@ -49,22 +49,22 @@ on:
             RA:
                 description: "Branch of RoboticsAcademy"
                 required: true
-                default: humble-devel
+                default: lyrical-devel
                 type: string
             RI:
                 description: "Branch of Robotics Infrastructure"
                 required: true
-                default: humble-devel
+                default: lyrical-devel
                 type: string
             RAM:
                 description: "Branch of Robotics Application Manager"
                 required: true
-                default: humble-devel
+                default: lyrical-devel
                 type: string
             ROS:
-                description: "ROS Distro (humble)"
+                description: "ROS Distro (lyrical)"
                 required: true
-                default: humble
+                default: lyrical
                 type: string
 
 jobs:
@@ -102,8 +102,8 @@ jobs:
             - name: Build RADI
               run: |
                   cd scripts/RADI
-                  docker build --build-arg TARGETARCH=amd64 -f Dockerfile.dependencies_humble -t jderobot/robotics-applications:dependencies-humble .
-                  docker build --no-cache -f Dockerfile.humble \
+                  docker build --build-arg TARGETARCH=amd64 -f Dockerfile.dependencies_lyrical -t jderobot/robotics-applications:dependencies-lyrical .
+                  docker build --no-cache -f Dockerfile.lyrical \
                     --build-arg ROBOTICS_ACADEMY=${{ github.event.inputs.RA }}\
                     --build-arg ROBOTICS_INFRASTRUCTURE=${{ github.event.inputs.RI }} \
                     --build-arg RAM=${{ github.event.inputs.RAM }} \

@@ -3,8 +3,8 @@ services:
     image: jderobot/robotics-database:latest
     container_name: world_db
     environment:
-      POSTGRES_DB: academy_db
-      POSTGRES_USER: user-dev
+      POSTGRES_DB: academy_db 
+      POSTGRES_USER: user-dev 
       POSTGRES_PASSWORD: robotics-academy-dev
     ports:
       - "127.0.0.1:5432:5432"
@@ -17,15 +17,28 @@ services:
   robotics-academy:
     image: jderobot/robotics-academy:latest
     container_name: developer-container
-    command: "-s"
+    command:  "-s"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - LD_LIBRARY_PATH=/usr/lib/wsl/lib
+    runtime: nvidia
     devices:
-      - /dev/dri:/dev/dri
+      - /dev/dri
+    environment:
+      - LD_LIBRARY_PATH=/usr/lib/wsl/lib
     ports:
       - "127.0.0.1:7164:7164"
       - "127.0.0.1:7163:7163"
-      - "127.0.0.1:6080-6090:6080-6090"
+    volumes:
+      - /usr/lib/wsl:/usr/lib/wsl
     tty: true
     stdin_open: true
-    depends_on:
+    depends_on: 
       my-postgres:
         condition: service_healthy

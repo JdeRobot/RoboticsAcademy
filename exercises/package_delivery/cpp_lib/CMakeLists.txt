@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 project(PackageDeliveryLibs CXX)
 
-# Forzar el estándar C++17 para máxima compatibilidad con ROS 2 Humble
+# Forzar el estándar C++17 para máxima compatibilidad con ROS 2 Lyrical
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)

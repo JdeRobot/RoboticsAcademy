@@ -4,16 +4,16 @@
 
 # Developers info about repository architecture
 
-- [humble-devel branch](#humble-devel-branch)
+- [lyrical-devel branch](#lyrical-devel-branch)
 - [gh-pages branch](#gh-pages-branch)
 - [issues branches](#issues-branches)
 - [Other repositories](#Other-repositories)
 
-<a name="humble-devel-branch"></a>
+<a name="lyrical-devel-branch"></a>
 
-## Humble-devel branch
+## lyrical-devel branch
 
-[Humble-devel branch](https://github.com/JdeRobot/RoboticsAcademy/tree/humble-devel) of the RoboticsAcademy repository is divided in some folders that contains different types of codes. There are 4 main folders: docs, exercises, static and scripts.
+[lyrical-devel branch](https://github.com/JdeRobot/RoboticsAcademy/tree/lyrical-devel) of the RoboticsAcademy repository is divided in some folders that contains different types of codes. There are 4 main folders: docs, exercises, static and scripts.
 
 - **docs** folder holds all documentation about the repository and its architecture.
 - **react_frontend** folder contains all of the frontend code.

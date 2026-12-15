@@ -86,9 +86,6 @@ EXPOSE 7164
 # Manager websocket
 EXPOSE 7163
 
-# Tools ports
-EXPOSE 6080-6090
-
 #PostgreSQL Database
 EXPOSE 5432
 
