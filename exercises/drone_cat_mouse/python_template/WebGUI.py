@@ -8,12 +8,17 @@ import rclpy
 from rclpy.node import Node
 from rclpy.executors import MultiThreadedExecutor
 from sensor_msgs.msg import Image as RosImage
+from geometry_msgs.msg import PoseStamped
+from rclpy.qos import qos_profile_sensor_data
 from cv_bridge import CvBridge
 
 from gui_interfaces.general.measuring_threading_gui_harmonic import (
     MeasuringThreadingGUI,
 )
 from console_interfaces.general.console import start_console
+
+CAT_POSE_TOPIC = "/drone/self_localization/pose"
+MOUSE_POSE_TOPIC = "/drone_mouse/self_localization/pose"
 
 
 class ROS2BridgeNode(Node):
@@ -28,6 +33,16 @@ class ROS2BridgeNode(Node):
         self.create_subscription(
             RosImage, "/webgui/image_debug_left", self.image_left_callback, 10
         )
+        # Raw poses only, the browser works out the distance and the score
+        self.create_subscription(
+            PoseStamped, CAT_POSE_TOPIC, self.cat_pose_callback, qos_profile_sensor_data
+        )
+        self.create_subscription(
+            PoseStamped,
+            MOUSE_POSE_TOPIC,
+            self.mouse_pose_callback,
+            qos_profile_sensor_data,
+        )
 
     def image_right_callback(self, msg):
         cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="passthrough")
@@ -37,6 +52,14 @@ class ROS2BridgeNode(Node):
         cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding="passthrough")
         self.gui.setLeftImage(cv_image)
 
+    def cat_pose_callback(self, msg):
+        p = msg.pose.position
+        self.gui.setCatPose([p.x, p.y, p.z])
+
+    def mouse_pose_callback(self, msg):
+        p = msg.pose.position
+        self.gui.setMousePose([p.x, p.y, p.z])
+
 
 class WebGUI(MeasuringThreadingGUI):
     def __init__(self, host="ws://127.0.0.1:2303", freq=30.0):
@@ -44,7 +67,10 @@ class WebGUI(MeasuringThreadingGUI):
         self.right_image = None
         self.left_image = None
         self.image_lock = threading.Lock()
-        self.msg = {"image_right": "", "image_left": ""}
+        self.cat_pose = None
+        self.mouse_pose = None
+        self.pose_lock = threading.Lock()
+        self.msg = {"image_right": "", "image_left": "", "poses": ""}
 
         self.bridge_node = None
         self.executor = None
@@ -72,7 +98,11 @@ class WebGUI(MeasuringThreadingGUI):
             with self.ack_lock:
                 with self.image_lock:
                     if self.ack:
-                        if np.any(self.left_image) or np.any(self.right_image):
+                        if (
+                            np.any(self.left_image)
+                            or np.any(self.right_image)
+                            or self.cat_pose is not None
+                        ):
                             self.update_gui()
                             self.ack = False
 
@@ -103,6 +133,10 @@ class WebGUI(MeasuringThreadingGUI):
         self.msg["image_right"] = json.dumps(
             {"image_right": b64_right, "shape_right": shape_right}
         )
+        with self.pose_lock:
+            self.msg["poses"] = json.dumps(
+                {"cat": self.cat_pose, "mouse": self.mouse_pose}
+            )
         self.send_to_client(json.dumps(self.msg))
 
     def setLeftImage(self, image):
@@ -112,6 +146,14 @@ class WebGUI(MeasuringThreadingGUI):
     def setRightImage(self, image):
         with self.image_lock:
             self.right_image = image
+
+    def setCatPose(self, pose):
+        with self.pose_lock:
+            self.cat_pose = pose
+
+    def setMousePose(self, pose):
+        with self.pose_lock:
+            self.mouse_pose = pose
 
     def __del__(self):
         try:
