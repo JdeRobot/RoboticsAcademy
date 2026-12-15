@@ -38,6 +38,7 @@ RUN apt-get update && apt-get install -y \
 # Setup python env
 RUN python3.14 -m venv /.venv
 ENV PATH="/.venv/bin:$PATH"
+RUN echo 'source /.venv/bin/activate' >> /root/.bashrc
 
 # Configure Gazebo Jetty
 RUN apt-get update && apt-get install -y ros-${ROS_DISTRO}-ros-gz
@@ -72,6 +73,8 @@ RUN sed -i 's/#Port 22/Port 5901/' /etc/ssh/sshd_config
 RUN ssh-keygen -y -t rsa -f /etc/ssh/ssh_host_rsa_key -N ''
 RUN mkdir -p /run/sshd && chmod 755 /run/sshd
 RUN echo 'jderobot' | passwd --stdin root 
+RUN rm -r /etc/update-motd.d && touch /root/.hushlogin && echo 'cd /' >> /root/.bashrc
+RUN rm -r /home/ubuntu
 
 # Install LSPs
 COPY --from=lsp-base /tmp/app/dist /lsp/dist
@@ -100,7 +103,7 @@ RUN python3.14 -m pip install --no-cache-dir \
   colcon-lcov-result \
   PySimpleGUI-4-foss \
   colcon-cmake \
-  websockets "fastapi[standard]" uvicorn sh asyncssh python-lsp-server
+  websockets "fastapi[standard]" uvicorn sh asyncssh 'asyncssh[bcrypt,fido2,gssapi,ifaddr,pkcs11,pyOpenSSL]' python-lsp-server
 
 
 # websocket server dependency
