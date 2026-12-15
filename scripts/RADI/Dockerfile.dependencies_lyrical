@@ -94,7 +94,7 @@ RUN python3.14 -m pip install --no-cache-dir \
   matplotlib numpy nunavut packaging pkgconfig pyros-genmsg \
   pyulog pyyaml requests serial six toml psutil \
   onnxruntime-gpu Pillow opencv-python watchdog utm psycopg2 jedi pyapriltags black flake8 \
-  cmakelint chardet lark colcon-common-extensions \
+  cmakelint chardet lark colcon-common-extensions scipy\
   cpplint \
   transforms3d \
   colcon-lcov-result \
@@ -195,10 +195,6 @@ RUN apt-get update && \
 
 # RUN python3.14 -m pip install --no-cache-dir ompl
 
-## mocap4r2-msgs fix
-WORKDIR /home/ws/src/
-RUN git clone --depth=1 https://github.com/MOCAP4ROS2-Project/mocap4r2_msgs.git
-
 # Install BT Cpp
 RUN git clone --depth 1 https://github.com/BehaviorTree/BehaviorTree.CPP.git
 RUN cd BehaviorTree.CPP && mkdir build_release && cmake -S . -B build_release && cmake --build build_release --parallel
@@ -210,11 +206,15 @@ RUN rm -rf log
 RUN mkdir -p /home/drones_ws/src/
 
 WORKDIR /home/drones_ws/src/
+## mocap4r2-msgs fix
+RUN git clone --depth=1 https://github.com/MOCAP4ROS2-Project/mocap4r2_msgs.git
+
 RUN git clone --depth=1 https://github.com/aerostack2/aerostack2.git -b ros2-lyrical-support
 RUN touch aerostack2/as2_hardware_drivers/COLCON_IGNORE
 RUN touch aerostack2/as2_behavior_tree/COLCON_IGNORE
 RUN touch aerostack2/as2_map_server/COLCON_IGNORE
 RUN touch aerostack2/as2_behaviors/as2_behaviors_path_planning/COLCON_IGNORE
+RUN touch aerostack2/as2_behaviors/as2_behaviors_object_perception/COLCON_IGNORE
 RUN touch aerostack2/as2_utilities/as2_geozones/COLCON_IGNORE
 RUN touch aerostack2/as2_user_interfaces/as2_visualization/as2_rviz_plugins/COLCON_IGNORE
 
@@ -228,17 +228,15 @@ RUN . /opt/ros/$ROS_DISTRO/setup.sh && \
   if [ "$TARGETARCH" = "arm64" ]; then \
   colcon build \
   --symlink-install \
-  --continue-on-error \
   --executor sequential \
   --cmake-args \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF ; exit 0; \
+  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF; \
   else \
   colcon build \
   --symlink-install \
-  --continue-on-error \
   --cmake-args \
-  -DCMAKE_BUILD_TYPE=Release ; exit 0; \
+  -DCMAKE_BUILD_TYPE=Release ; \
   fi
 
 
