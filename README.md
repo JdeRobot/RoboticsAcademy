@@ -12,6 +12,7 @@ If you are a contributor, please note that we use GitHub Pages and a Jekyll them
 - Drones are still being worked on
 - Cpp solutions may not compile. Please report those issues
 - Follow person exercise does not work with simplified API because of [4204](https://github.com/JdeRobot/RoboticsAcademy/issues/4204).
+- No NVIDIA support yet and others GPU support has not been tested.
 
 ## Running RoboticsAcademy
 
