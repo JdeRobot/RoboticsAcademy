@@ -35,7 +35,6 @@ RUN mkdir -p /opt/jderobot /home/ws/src && \
     /opt/jderobot/deprecated_assets \
     /opt/jderobot/Docs \
     /opt/jderobot/scripts \
-    /opt/jderobot/test \
     /opt/jderobot/Universes \
     /opt/jderobot/utils \
     && rm -f /opt/jderobot/Scenes/*.glb

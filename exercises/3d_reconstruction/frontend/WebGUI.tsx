@@ -23,6 +23,8 @@ const WebGUI = () => {
     }
 
     if (update.reset) {
+      // Drop a batch that arrived just before the reset in the same render
+      setPointsToPaint(undefined);
       setReset(true);
       reset_all();
     }
