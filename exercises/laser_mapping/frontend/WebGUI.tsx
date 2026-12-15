@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import JSZip from "jszip";
 import FileDownloadRoundedIcon from "@mui/icons-material/FileDownloadRounded";
 import { contrastSelector } from "jderobot-ide-interface";
@@ -12,9 +12,6 @@ import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
 import { states } from "jderobot-commsmanager";
-import { addToPath, updatePath } from "./helpers/showImageVisual";
-import RobotBlue from "./resources/robot_blue.svg";
-import RobotGreen from "./resources/robot_green.svg";
 
 import warehouse from "./resources/map.png";
 import smallWarehouse from "./resources/small_map.png";
