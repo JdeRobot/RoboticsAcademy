@@ -50,11 +50,10 @@ target_include_directories(Frequency PUBLIC include)
 # --- libWebGUI.so ---
 add_library(WebGUI SHARED src/WebGUI.cpp)
 target_include_directories(WebGUI PUBLIC include ${COMMON_INTERFACES_INCLUDE} ${OpenCV_INCLUDE_DIRS})
-# ament_target_dependencies(WebGUI ${WEBGUI_ROS_DEPS})
 target_link_libraries(WebGUI ${WEBGUI_SYS_DEPS} ${COMMON_INTERFACES_LIB} ${OpenCV_LIBS} ${WEBGUI_ROS_DEPS})
 
 # --- libHAL.so ---
 add_library(HAL SHARED src/HAL.cpp)
 target_include_directories(HAL PUBLIC include ${COMMON_INTERFACES_INCLUDE} ${OpenCV_INCLUDE_DIRS})
-# ament_target_dependencies(HAL ${HAL_ROS_DEPS})
+# 
 target_link_libraries(HAL ${COMMON_INTERFACES_LIB} ${OpenCV_LIBS} yaml-cpp ${HAL_ROS_DEPS})

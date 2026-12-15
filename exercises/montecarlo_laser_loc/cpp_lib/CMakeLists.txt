@@ -42,11 +42,11 @@ add_library(WebGUI SHARED
     src/Map.cpp 
 )
 target_include_directories(WebGUI PUBLIC include ${COMMON_INTERFACES_INCLUDE} ${OpenCV_INCLUDE_DIRS})
-ament_target_dependencies(WebGUI ${WEBGUI_ROS_DEPS})
-target_link_libraries(WebGUI ${WEBGUI_SYS_DEPS} ${COMMON_INTERFACES_LIB})
+
+target_link_libraries(WebGUI ${WEBGUI_SYS_DEPS} ${WEBGUI_ROS_DEPS} ${COMMON_INTERFACES_LIB})
 
 # --- libHAL.so ---
 add_library(HAL SHARED src/HAL.cpp)
 target_include_directories(HAL PUBLIC include ${COMMON_INTERFACES_INCLUDE} ${OpenCV_INCLUDE_DIRS})
-ament_target_dependencies(HAL ${HAL_ROS_DEPS})
-target_link_libraries(HAL ${HAL_SYS_DEPS} ${COMMON_INTERFACES_LIB})
+
+target_link_libraries(HAL ${HAL_SYS_DEPS} ${COMMON_INTERFACES_LIB} ${HAL_ROS_DEPS})

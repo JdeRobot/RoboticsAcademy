@@ -38,5 +38,5 @@ target_include_directories(Frequency PUBLIC include)
 add_library(WebGUI SHARED src/WebGUI.cpp)
 target_include_directories(WebGUI PUBLIC include ${COMMON_INTERFACES_INCLUDE} ${OpenCV_INCLUDE_DIRS})
 
-ament_target_dependencies(WebGUI ${WEBGUI_ROS_DEPS})
-target_link_libraries(WebGUI ${WEBGUI_SYS_DEPS} ${COMMON_INTERFACES_LIB} ${OpenCV_LIBS})
+
+target_link_libraries(WebGUI ${WEBGUI_SYS_DEPS} ${WEBGUI_ROS_DEPS} ${COMMON_INTERFACES_LIB} ${OpenCV_LIBS})

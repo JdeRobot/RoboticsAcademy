@@ -53,13 +53,27 @@ include_directories(
 link_directories(${CMAKE_CURRENT_SOURCE_DIR}/libs)
 
 add_library(${PROJECT_NAME} SHARED academy.cpp)
-ament_target_dependencies(${PROJECT_NAME} ${dependencies})
 target_link_libraries(${PROJECT_NAME}
   nlohmann_json::nlohmann_json
+  rclcpp::rclcpp
+  rclcpp_action::rclcpp_action
+  ros2srrc_data::ros2srrc_data
+  control_msgs::control_msgs
+  trajectory_msgs::trajectory_msgs
+  builtin_interfaces::builtin_interfaces
+  geometry_msgs::geometry_msgs
+  nav_msgs::nav_msgs
+  sensor_msgs::sensor_msgs
+  std_msgs::std_msgs
+  rosgraph_msgs::rosgraph_msgs
+  tf2::tf2
+  tf2_ros::tf2_ros
+  tf2_geometry_msgs::tf2_geometry_msgs
+  cv_bridge::cv_bridge
+  common_interfaces_cpp::common_interfaces_cpp
 )
 
 add_executable(academyCode main.cpp)
-ament_target_dependencies(academyCode ${dependencies})
 target_link_libraries(academyCode
   ${PROJECT_NAME}
   HAL
@@ -68,6 +82,22 @@ target_link_libraries(academyCode
   nlohmann_json::nlohmann_json
   Boost::system
   Boost::thread
+  rclcpp::rclcpp
+  rclcpp_action::rclcpp_action
+  ros2srrc_data::ros2srrc_data
+  control_msgs::control_msgs
+  trajectory_msgs::trajectory_msgs
+  builtin_interfaces::builtin_interfaces
+  geometry_msgs::geometry_msgs
+  nav_msgs::nav_msgs
+  sensor_msgs::sensor_msgs
+  std_msgs::std_msgs
+  rosgraph_msgs::rosgraph_msgs
+  tf2::tf2
+  tf2_ros::tf2_ros
+  tf2_geometry_msgs::tf2_geometry_msgs
+  cv_bridge::cv_bridge
+  common_interfaces_cpp::common_interfaces_cpp
 )
 
 install(TARGETS

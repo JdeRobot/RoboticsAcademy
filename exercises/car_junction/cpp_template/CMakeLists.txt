@@ -33,13 +33,17 @@ include_directories(
 link_directories(${CMAKE_CURRENT_SOURCE_DIR}/libs)
 
 add_library(${PROJECT_NAME} SHARED academy.cpp)
-ament_target_dependencies(${PROJECT_NAME} ${dependencies})
 target_link_libraries(${PROJECT_NAME}
   nlohmann_json::nlohmann_json
+  rclcpp::rclcpp
+  geometry_msgs::geometry_msgs
+  sensor_msgs::sensor_msgs
+  std_msgs::std_msgs
+  nav_msgs::nav_msgs
+  common_interfaces_cpp::common_interfaces_cpp
 )
 
 add_executable(academyCode main.cpp)
-ament_target_dependencies(academyCode ${dependencies})
 target_link_libraries(academyCode
   ${PROJECT_NAME}
   HAL
@@ -48,6 +52,12 @@ target_link_libraries(academyCode
   nlohmann_json::nlohmann_json
   Boost::system
   Boost::thread
+  rclcpp::rclcpp
+  geometry_msgs::geometry_msgs
+  sensor_msgs::sensor_msgs
+  std_msgs::std_msgs
+  nav_msgs::nav_msgs
+  common_interfaces_cpp::common_interfaces_cpp
 )
 
 install(TARGETS
