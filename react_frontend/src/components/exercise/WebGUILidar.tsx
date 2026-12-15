@@ -52,7 +52,7 @@ const WebGUI3D = ({
     if (refreshPoints) {
       addPoints(new_points);
     } else {
-      addPoints(points.concat(new_points));
+      addPoints((prev) => prev.concat(new_points));
     }
   }, [toPaint]);
 

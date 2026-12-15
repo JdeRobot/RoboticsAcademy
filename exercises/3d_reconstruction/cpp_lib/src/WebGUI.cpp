@@ -125,23 +125,32 @@ public:
         matching_.push_back({ x1, y1, x2, y2 });
     }
 
+    // The reset is sent by update_gui so it never overtakes a batch already taken
     void do_clear() {
         {
             std::lock_guard<std::mutex> lk(points_mtx_);
             point_to_send_.clear();
+            needs_clear_ = true;
         }
         {
             std::lock_guard<std::mutex> lk(match_mtx_);
             matching_.clear();
         }
-        json reset;
-        reset["reset"] = true;
-        send_to_frontend(reset);
     }
 
 protected:
     json update_gui() override {
         gui_iterations_++;
+
+        {
+            std::lock_guard<std::mutex> lk(points_mtx_);
+            if (needs_clear_) {
+                needs_clear_ = false;
+                json reset;
+                reset["reset"] = true;
+                return reset;
+            }
+        }
 
         auto [img1_str, img2_str] = encode_images();
 
@@ -251,6 +260,7 @@ private:
 
     // 3D point cloud (deque for efficient front erasure during batching)
     std::deque<std::array<double, 6>> point_to_send_;
+    bool needs_clear_ = false;
     std::mutex points_mtx_;
 
     // Epipolar matching lines: [x1, y1, x2, y2]
