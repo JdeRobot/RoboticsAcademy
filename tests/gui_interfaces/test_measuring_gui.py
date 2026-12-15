@@ -1,115 +1,194 @@
-"""Tests for MeasuringThreadingGUI."""
+"""Tests for MeasuringThreadingGUI (harmonic and no_sim)."""
 
-import unittest
-from unittest.mock import MagicMock, patch
 import json
+import sys
+import unittest
+from datetime import datetime
+from unittest.mock import MagicMock, patch
+
+try:
+    import robotics_application_manager  # noqa: F401
+except ImportError:
+    sys.modules["robotics_application_manager"] = MagicMock()
+
 from gui_interfaces.general.measuring_threading_gui_harmonic import (
-    MeasuringThreadingGUI,
+    MeasuringThreadingGUI as HarmonicMeasuringGUI,
+)
+from gui_interfaces.general.measuring_threading_gui_no_sim import (
+    MeasuringThreadingGUI as NoSimMeasuringGUI,
 )
 
 
-class TestMeasuringThreadingGUI(unittest.TestCase):
-    """Test class for MeasuringThreadingGUI."""
+class TestMeasuringThreadingGUIHarmonic(unittest.TestCase):
+    """Test class for harmonic MeasuringThreadingGUI."""
 
-    @patch("rclpy.create_node")
-    @patch("rclpy.init")
-    @patch("websocket.WebSocketApp")
-    def setUp(self, mock_websocket, mock_init, mock_create_node):
+    def setUp(self):
         """Set up test environment before each test."""
-        # Mock ROS and websocket initialization
-        self.mock_websocket = mock_websocket
-        self.gui = MeasuringThreadingGUI(host="ws://test:2303", freq=10.0)
-
-        # Mock client to avoid actual websocket connection
+        self.gui = HarmonicMeasuringGUI(
+            host="ws://test:2303", freq=10.0, world_name="test_world"
+        )
         self.gui.client = MagicMock()
-
-        # Override the update_gui method for testing
+        self.gui.client.sock.connected = True
         self.gui.update_gui = MagicMock()
 
     def test_initialization(self):
-        """Test that the GUI initializes with correct parameters."""
-        # Test initialization parameters
+        """Test that the harmonic GUI initializes with correct parameters."""
         self.assertEqual(self.gui.host, "ws://test:2303")
-        self.assertEqual(self.gui.out_period, 0.1)  # 1/10Hz
-        self.assertEqual(self.gui.ideal_cycle, 80.0)  # in ms
+        self.assertEqual(self.gui.world_name, "test_world")
+        self.assertAlmostEqual(self.gui.out_period, 0.1)
+        self.assertEqual(self.gui.ideal_cycle, 80)
+        self.assertEqual(self.gui.real_time_factor, 0)
+        self.assertEqual(self.gui.iteration_counter, 0)
+        self.assertTrue(self.gui.running)
+
+    def test_rtf_callback_rounds_value(self):
+        """Test that rtf_callback stores real_time_factor rounded to 2 decimals."""
+        msg = MagicMock()
+        msg.real_time_factor = 0.98765
+        self.gui.rtf_callback(msg)
+        self.assertEqual(self.gui.real_time_factor, 0.99)
+
+    def test_measure_and_send_frequency(self):
+        """Test real measure_and_send_frequency calculation and client send."""
+        self.gui.iteration_counter = 10
+        self.gui.real_time_factor = 0.95
+
+        t0 = datetime(2026, 1, 1, 0, 0, 0)
+        t1 = datetime(2026, 1, 1, 0, 0, 1)
+
+        with (
+            patch(
+                "gui_interfaces.general.measuring_threading_gui_harmonic.datetime"
+            ) as mock_dt,
+            patch(
+                "gui_interfaces.general.measuring_threading_gui_harmonic.time.sleep",
+                side_effect=lambda _: setattr(self.gui, "running", False),
+            ),
+        ):
+            mock_dt.now.side_effect = [t0, t1]
+            self.gui.measure_and_send_frequency()
+
+        self.assertEqual(self.gui.iteration_counter, 0)
+        expected = {
+            "brain": 10.0,
+            "gui": 12.5,
+            "rtf": 0.95,
+            "fps": -1,
+            "lat": -1,
+        }
+        self.assertEqual(self.gui.frequency_message, expected)
+        self.gui.client.send.assert_called_once()
+        sent_payload = json.loads(self.gui.client.send.call_args[0][0])
+        self.assertEqual(sent_payload, expected)
+
+    def test_measure_and_send_frequency_zero_iterations(self):
+        """Test measure_and_send_frequency handles zero iterations safely."""
+        self.gui.iteration_counter = 0
+
+        t0 = datetime(2026, 1, 1, 0, 0, 0)
+        t1 = datetime(2026, 1, 1, 0, 0, 2)
+
+        with (
+            patch(
+                "gui_interfaces.general.measuring_threading_gui_harmonic.datetime"
+            ) as mock_dt,
+            patch(
+                "gui_interfaces.general.measuring_threading_gui_harmonic.time.sleep",
+                side_effect=lambda _: setattr(self.gui, "running", False),
+            ),
+        ):
+            mock_dt.now.side_effect = [t0, t1]
+            self.gui.measure_and_send_frequency()
+
+        self.assertEqual(self.gui.frequency_message["brain"], 0)
+        self.assertEqual(self.gui.frequency_message["gui"], 12.5)
+        self.gui.client.send.assert_called_once()
+
+    def test_gui_in_thread_messages(self):
+        """Test ack, start, and unsupported incoming messages."""
+        self.gui.ack = False
+        self.gui.gui_in_thread(None, "ack")
+        self.assertTrue(self.gui.ack)
+        self.assertFalse(self.gui.ack_frontend)
+
+        self.gui.gui_in_thread(None, "start")
+        self.assertTrue(self.gui.ack_frontend)
+
+        with patch(
+            "gui_interfaces.general.measuring_threading_gui_harmonic.LogManager.logger.error"
+        ) as mock_error:
+            self.gui.gui_in_thread(None, "unknown")
+            mock_error.assert_called_once_with("Unsupported msg")
+
+    def test_send_to_client_disconnected_does_not_send(self):
+        """Test send_to_client skips sending when socket is disconnected."""
+        self.gui.client.sock.connected = False
+        self.gui.send_to_client("hello")
+        self.gui.client.send.assert_not_called()
+
+
+class TestMeasuringThreadingGUINoSim(unittest.TestCase):
+    """Test class for no_sim MeasuringThreadingGUI."""
+
+    def setUp(self):
+        """Set up test environment before each test."""
+        self.gui = NoSimMeasuringGUI(host="ws://test:2303", freq=20.0)
+        self.gui.client = MagicMock()
+        self.gui.client.sock.connected = True
+        self.gui.update_gui = MagicMock()
+
+    def test_initialization(self):
+        """Test that the no_sim GUI initializes with correct defaults."""
+        self.assertEqual(self.gui.host, "ws://test:2303")
+        self.assertAlmostEqual(self.gui.out_period, 0.05)
+        self.assertEqual(self.gui.real_time_factor, -1)
+        self.assertEqual(self.gui.fps, 0)
+        self.assertEqual(self.gui.lat, 0)
         self.assertEqual(self.gui.iteration_counter, 0)
 
     def test_measure_and_send_frequency(self):
-        """Test frequency measurement functionality."""
-        # Create a simplified version of measure_and_send_frequency for testing
-        self.gui.iteration_counter = 10
+        """Test real measure_and_send_frequency in no_sim GUI."""
+        self.gui.iteration_counter = 20
 
-        # Add the real_freq attribute that our test expects
-        self.gui.real_freq = 0
+        t0 = datetime(2026, 1, 1, 0, 0, 0)
+        t1 = datetime(2026, 1, 1, 0, 0, 2)
 
-        # Mock datetime.now to control the time
-        with patch("datetime.datetime") as mock_datetime:
-            # Setup mock to return two different times
-            first_time = MagicMock()
-            second_time = MagicMock()
+        with (
+            patch(
+                "gui_interfaces.general.measuring_threading_gui_no_sim.datetime"
+            ) as mock_dt,
+            patch(
+                "gui_interfaces.general.measuring_threading_gui_no_sim.time.sleep",
+                side_effect=lambda _: setattr(self.gui, "running", False),
+            ),
+        ):
+            mock_dt.now.side_effect = [t0, t1]
+            self.gui.measure_and_send_frequency()
 
-            # Calculate a time difference of 1 second (1000ms)
-            dt_mock = MagicMock()
-            dt_mock.days = 0
-            dt_mock.seconds = 1
-            dt_mock.microseconds = 0
+        self.assertEqual(self.gui.iteration_counter, 0)
+        expected = {
+            "brain": 10.0,
+            "gui": 12.5,
+            "rtf": -1,
+            "fps": 0,
+            "lat": 0,
+        }
+        self.assertEqual(self.gui.frequency_message, expected)
+        self.gui.client.send.assert_called_once()
+        sent_payload = json.loads(self.gui.client.send.call_args[0][0])
+        self.assertEqual(sent_payload, expected)
 
-            # Setup the subtraction to return our dt_mock
-            second_time.__sub__.return_value = dt_mock
-            mock_datetime.now.side_effect = [first_time, second_time]
+    def test_gui_in_thread_messages(self):
+        """Test ack, start, and unsupported messages in no_sim GUI."""
+        self.gui.ack = False
+        self.gui.gui_in_thread(None, "ack")
+        self.assertTrue(self.gui.ack)
 
-            # Create a simplified version of the method that just does what we need
-            def simplified_measure():
-                previous_time = mock_datetime.now()
-                current_time = mock_datetime.now()
-                dt = current_time - previous_time
-                # Calculate milliseconds from time difference
-                ms = (
-                    dt.days * 24 * 60 * 60 + dt.seconds
-                ) * 1000 + dt.microseconds / 1000.0
-                # Calculate measured cycle time
-                measured_cycle = (
-                    ms / self.gui.iteration_counter
-                    if self.gui.iteration_counter > 0
-                    else 0
-                )
-                # Calculate frequency
-                brain_frequency = (
-                    round(1000 / measured_cycle, 1) if measured_cycle != 0 else 0
-                )
-                self.gui.real_freq = brain_frequency
-                self.gui.iteration_counter = 0
+        self.gui.gui_in_thread(None, "start")
+        self.assertTrue(self.gui.ack_frontend)
 
-            # Call our simplified function
-            simplified_measure()
-
-            # Verify frequency calculation (10 iterations in 1000ms = 10Hz)
-            self.assertEqual(self.gui.real_freq, 10.0)
-
-            # Reset counter for next measurement
-            self.assertEqual(self.gui.iteration_counter, 0)
-
-    def test_frequency_message(self):
-        """Test that frequency messages are correctly sent to clients."""
-        # Test sending frequency message to client
-        # Set the frequency values
-        self.gui.frequency_message["brain"] = 9.5  # Brain frequency
-        self.gui.ideal_cycle = 100  # 10Hz target (1000ms / 100ms)
-
-        # Format a message similar to what measure_and_send_frequency would send
-        message = json.dumps(self.gui.frequency_message)
-
-        # Call the send_to_client method directly
-        self.gui.send_to_client(message)
-
-        # Verify message was sent
-        self.gui.client.send.assert_called_once_with(message)
-
-        # Get the actual sent message
-        actual_message = self.gui.client.send.call_args[0][0]
-
-        # Verify it's valid JSON
-        actual_data = json.loads(actual_message)
-
-        # Check the brain frequency is correct
-        self.assertEqual(actual_data["brain"], 9.5)
+        with patch(
+            "gui_interfaces.general.measuring_threading_gui_no_sim.LogManager.logger.error"
+        ) as mock_error:
+            self.gui.gui_in_thread(None, "unknown")
+            mock_error.assert_called_once_with("Unsupported msg")
