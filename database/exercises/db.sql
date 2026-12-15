@@ -232,6 +232,7 @@ COPY public.exercises_worlds (id, exercise_id, world_id, is_default) FROM stdin;
 104	17	115	False
 105	14	116	False
 109	17	120	False
+110	6	121	False
 \.
 
 --
@@ -347,6 +348,7 @@ COPY public.exercises_tools (id, exercise_id, tool_id) FROM stdin;
 109	35	simulator
 110	35	web_gui
 111	2	rqt
+115	6	rviz
 \.
 
 --
