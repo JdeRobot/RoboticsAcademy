@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useContext, useState } from "react";
-import { Filters } from "Types/exercises";
+import { type Filters } from "Types/exercises";
 import React from "react";
 
 export interface HomepageContextType {

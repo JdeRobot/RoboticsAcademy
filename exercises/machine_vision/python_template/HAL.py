@@ -788,7 +788,7 @@ def MoveSingleJ(joint_number, relative_angle, speed, wait_time):
     ACTION.speed = float(speed)
 
     INPUT = Joint()
-    INPUT.joint = str(joint_number)
+    INPUT.joint = "joint" + str(joint_number)
     INPUT.value = float(relative_angle)
     ACTION.mover = INPUT
 

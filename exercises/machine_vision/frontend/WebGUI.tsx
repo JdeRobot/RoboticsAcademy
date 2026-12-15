@@ -1,14 +1,10 @@
-import React, { useState } from "react";
-import { useExercise } from "Contexts/ExerciseContext";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
 import WebGUIImage from "Components/exercise/WebGUIImage";
+import { useState } from "react";
 
 const WebGUI = () => {
-  const exerciseContext = useExercise();
-  const manager = exerciseContext.manager;
-
   const [image, setImage] = useState<string | undefined>(undefined);
 
   const updateCallback = (updateData: unknown) => {
@@ -25,7 +21,7 @@ const WebGUI = () => {
 
   const stateCallback = () => {};
 
-  connectApplication(manager, updateCallback, stateCallback);
+  connectApplication(updateCallback, stateCallback);
 
   return (
     <WebGUIContainer>

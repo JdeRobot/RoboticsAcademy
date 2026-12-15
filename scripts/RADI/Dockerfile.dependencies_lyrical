@@ -41,6 +41,7 @@ RUN apt-get update && apt-get install -y \
 # Setup python env
 RUN python3.14 -m venv /.venv
 ENV PATH="/.venv/bin:$PATH"
+RUN echo 'source /.venv/bin/activate' >> /root/.bashrc
 
 # Configure Gazebo Jetty
 RUN apt-get update && apt-get install -y ros-${ROS_DISTRO}-ros-gz
@@ -76,6 +77,8 @@ RUN sed -i 's/#Port 22/Port 5901/' /etc/ssh/sshd_config
 RUN ssh-keygen -y -t rsa -f /etc/ssh/ssh_host_rsa_key -N ''
 RUN mkdir -p /run/sshd && chmod 755 /run/sshd
 RUN echo 'jderobot' | passwd --stdin root 
+RUN rm -r /etc/update-motd.d && touch /root/.hushlogin && echo 'cd /' >> /root/.bashrc
+RUN rm -r /home/ubuntu
 
 # Install LSPs
 COPY --from=lsp-base /tmp/app/dist /lsp/dist
@@ -98,13 +101,13 @@ RUN python3.14 -m pip install --no-cache-dir \
   matplotlib numpy nunavut packaging pkgconfig pyros-genmsg \
   pyulog pyyaml requests serial six toml psutil \
   onnxruntime-gpu Pillow opencv-python watchdog utm psycopg2 jedi pyapriltags black flake8 \
-  cmakelint chardet lark colcon-common-extensions \
+  cmakelint chardet lark colcon-common-extensions scipy\
   cpplint \
   transforms3d \
   colcon-lcov-result \
   PySimpleGUI-4-foss \
   colcon-cmake \
-  websockets "fastapi[standard]" uvicorn sh asyncssh python-lsp-server
+  websockets "fastapi[standard]" uvicorn sh asyncssh 'asyncssh[bcrypt,fido2,gssapi,ifaddr,pkcs11,pyOpenSSL]' python-lsp-server
 
 
 # websocket server dependency
@@ -191,6 +194,9 @@ RUN apt-get update && \
   ros-${ROS_DISTRO}-ompl\
   ros-${ROS_DISTRO}-unique-identifier-msgs \
   ros-${ROS_DISTRO}-service-msgs \
+  ros-${ROS_DISTRO}-dynamixel-sdk \
+  ros-${ROS_DISTRO}-turtlebot3-msgs \
+  ros-${ROS_DISTRO}-topic-tools \
   libpoco-dev \
   libpcl-dev \
   libompl-dev \
@@ -200,12 +206,6 @@ RUN apt-get update && \
 # RUN python3.14 -m pip install --no-cache-dir ompl
 
 # Physical robot drivers not released for Lyrical, built from pinned ROBOTIS commits
-RUN apt-get update && apt-get install -y \
-  ros-${ROS_DISTRO}-dynamixel-sdk \
-  ros-${ROS_DISTRO}-turtlebot3-msgs \
-  ros-${ROS_DISTRO}-topic-tools \
-  && rm -rf /var/lib/apt/lists/*
-
 RUN mkdir -p /home/drivers_ws/src
 WORKDIR /home/drivers_ws/src
 RUN git clone https://github.com/ROBOTIS-GIT/turtlebot3.git && git -C turtlebot3 checkout fc817ce && \
@@ -226,12 +226,9 @@ WORKDIR /home/drivers_ws
 RUN . /opt/ros/$ROS_DISTRO/setup.sh && \
   colcon build --packages-up-to turtlebot3_node hls_lfcd_lds_driver ld08_driver --cmake-args -DCMAKE_BUILD_TYPE=Release && \
   rm -rf build log
-
-## mocap4r2-msgs fix
-WORKDIR /home/ws/src/
-RUN git clone --depth=1 https://github.com/MOCAP4ROS2-Project/mocap4r2_msgs.git
-
+ 
 # Install BT Cpp
+WORKDIR /home/ws
 RUN git clone --depth 1 https://github.com/BehaviorTree/BehaviorTree.CPP.git
 RUN cd BehaviorTree.CPP && mkdir build_release && cmake -S . -B build_release && cmake --build build_release --parallel
 
@@ -242,11 +239,15 @@ RUN rm -rf log
 RUN mkdir -p /home/drones_ws/src/
 
 WORKDIR /home/drones_ws/src/
-RUN git clone --depth=1 https://github.com/aerostack2/aerostack2.git -b robotics-academy-fix
+## mocap4r2-msgs fix
+RUN git clone --depth=1 https://github.com/MOCAP4ROS2-Project/mocap4r2_msgs.git
+
+RUN git clone --depth=1 https://github.com/aerostack2/aerostack2.git -b ros2-lyrical-support
 RUN touch aerostack2/as2_hardware_drivers/COLCON_IGNORE
 RUN touch aerostack2/as2_behavior_tree/COLCON_IGNORE
 RUN touch aerostack2/as2_map_server/COLCON_IGNORE
 RUN touch aerostack2/as2_behaviors/as2_behaviors_path_planning/COLCON_IGNORE
+RUN touch aerostack2/as2_behaviors/as2_behaviors_object_perception/COLCON_IGNORE
 RUN touch aerostack2/as2_utilities/as2_geozones/COLCON_IGNORE
 RUN touch aerostack2/as2_user_interfaces/as2_visualization/as2_rviz_plugins/COLCON_IGNORE
 
@@ -255,21 +256,21 @@ WORKDIR /home/drones_ws/
 # On arm64 (e.g. Apple Silicon), disable parallel colcon builds and LTO
 # to avoid GNU make jobserver failures under amd64 emulation.
 
-# ARG TARGETARCH
-# RUN . /opt/ros/$ROS_DISTRO/setup.sh && \
-#   if [ "$TARGETARCH" = "arm64" ]; then \
-#   colcon build \
-#   --symlink-install \
-#   --executor sequential \
-#   --cmake-args \
-#   -DCMAKE_BUILD_TYPE=Release \
-#   -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF ; \
-#   else \
-#   colcon build \
-#   --symlink-install \
-#   --cmake-args \
-#   -DCMAKE_BUILD_TYPE=Release ; \
-#   fi
+ARG TARGETARCH
+RUN . /opt/ros/$ROS_DISTRO/setup.sh && \
+  if [ "$TARGETARCH" = "arm64" ]; then \
+  colcon build \
+  --symlink-install \
+  --executor sequential \
+  --cmake-args \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF; \
+  else \
+  colcon build \
+  --symlink-install \
+  --cmake-args \
+  -DCMAKE_BUILD_TYPE=Release ; \
+  fi
 
 
 # Create workspace and add drone packages

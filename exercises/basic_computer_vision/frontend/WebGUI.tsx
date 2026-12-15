@@ -1,20 +1,12 @@
-import React, { useState, useEffect } from "react";
-import WebGUIImage from "Components/exercise/WebGUIImage";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
-import { useExercise } from "Contexts/ExerciseContext";
+import WebGUIImage from "Components/exercise/WebGUIImage";
 import { states } from "jderobot-commsmanager";
+import { useState } from "react";
 
 function WebGUI() {
-  const exerciseContext = useExercise();
   const [image, setImage] = useState<string | undefined>(undefined);
-  const [manager, setManager] = useState(exerciseContext.manager);
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
-
   const updateCallback = (updateData: unknown) => {
     const data = updateData as any;
     const update = data.update;
@@ -31,7 +23,7 @@ function WebGUI() {
     }
   };
 
-  connectApplication(manager, updateCallback, stateCallback);
+  connectApplication(updateCallback, stateCallback);
 
   return (
     <WebGUIContainer>

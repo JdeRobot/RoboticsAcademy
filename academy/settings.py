@@ -167,7 +167,6 @@ WEBPACK_LOADER = {
     }
 }
 
-
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:7164",
 ]

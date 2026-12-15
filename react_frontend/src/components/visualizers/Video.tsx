@@ -1,28 +1,27 @@
-import React, { useState, useRef, useEffect } from "react";
 import {
-  Box,
-  Typography,
-  IconButton,
-  Slider,
-  Select,
-  MenuItem,
-  Button,
-  Stack,
-  SelectChangeEvent,
-} from "@mui/material";
-import {
-  PlayArrow,
   Pause,
-  VolumeUp,
-  VolumeOff,
-  VolumeDown,
+  PlayArrow,
   UploadFile,
+  VolumeDown,
+  VolumeOff,
+  VolumeUp,
 } from "@mui/icons-material";
 import CloudUploadRoundedIcon from "@mui/icons-material/CloudUploadRounded";
-import { useExercise } from "Contexts/ExerciseContext";
+import {
+  Box,
+  Button,
+  IconButton,
+  MenuItem,
+  Select,
+  SelectChangeEvent,
+  Slider,
+  Stack,
+  Typography,
+} from "@mui/material";
 import WebGUIContainer from "Components/exercise/WebGUIContainer";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
-import { contrastSelector } from "jderobot-ide-interface";
+import { contrastSelector, useIDE } from "jderobot-ide-interface";
+import React, { useEffect, useRef, useState } from "react";
 import {
   StyledVideo,
   StyledVideoContainer,
@@ -35,8 +34,9 @@ const CANVAS_HEIGHT = 240;
 const CAPTURE_FPS = 20; // Capture at 20 frames per second
 const CAPTURE_INTERVAL_MS = 1000 / CAPTURE_FPS; // 10ms
 
-const Video = ({ visible }: { visible: boolean }) => {
+const Video = () => {
   const theme = useAcademyTheme();
+  const IDE = useIDE();
 
   const [videoFile, setVideoFile] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -173,11 +173,6 @@ const Video = ({ visible }: { visible: boolean }) => {
   }, [videoFile]);
 
   // Capture current video frame
-  const exerciseContext = useExercise();
-  const [manager, setManager] = useState(exerciseContext.manager);
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   const captureFrame = () => {
     if (videoRef.current && canvasRef.current) {
@@ -201,8 +196,8 @@ const Video = ({ visible }: { visible: boolean }) => {
           .padStart(CAPTURE_FPS, "0");
         // Codificamos en base64
         // Enviar la matriz por WebSocket
-        if (manager !== null) {
-          manager.send("gui", `pick${imageDataUrl}${time}`);
+        if (IDE.manager !== null) {
+          IDE.manager.send("gui", `pick${imageDataUrl}${time}`);
         }
       }
     }
@@ -232,7 +227,7 @@ const Video = ({ visible }: { visible: boolean }) => {
   }, [isPlaying, videoFile]);
 
   useEffect(() => {
-    if (!visible) {
+    if (!IDE.toolState.get("video")) {
       if (videoRef.current) {
         if (isPlaying) {
           videoRef.current.pause();
@@ -240,7 +235,7 @@ const Video = ({ visible }: { visible: boolean }) => {
         }
       }
     }
-  }, [visible]);
+  }, [IDE.toolState.get("video")]);
 
   return (
     <WebGUIContainer>

@@ -1,6 +1,5 @@
-import { useExercise } from "Contexts/ExerciseContext";
 import { states } from "jderobot-commsmanager";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   addToTrail,
   updatePath,
@@ -31,17 +30,11 @@ function WebGUI() {
   const [path, setPath] = useState<string>("");
   const [liftState, setLiftState] = useState<boolean>(false);
 
-  const exerciseContext = useExercise();
-  const [manager, setManager] = useState(exerciseContext.manager);
   const canvasRef = useRef<HTMLImageElement>(null);
 
   let base_path: number[][] = [];
   let base_trail: number[][] = [];
   let lastPose: number[] | undefined = undefined;
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   const resizeObserver = new ResizeObserver((entries) => {
     const img = entries[0].target;
@@ -140,13 +133,17 @@ function WebGUI() {
   };
 
   const stateCallback = (state: string) => {
-    if (manager === null) {
-      return;
-    }
-
     if (state === states.TOOLS_READY) {
-      const world = manager.getWorld();
+      base_path = [];
+      base_trail = [];
+      setPath("");
+      setTrail("");
+      setVehiclePose(undefined);
+      setTargetPose(undefined);
+    }
+  };
 
+  const worldCallback = (world: string) => {
       if (world.includes("Warehouse 2")) {
         setMap(Map2);
         setMapSize(Map2Size);
@@ -160,20 +157,12 @@ function WebGUI() {
       } else {
         setVehicleType(0);
       }
-
-      base_path = [];
-      base_trail = [];
-      setPath("");
-      setTrail("");
-      setVehiclePose(undefined);
-      setTargetPose(undefined);
-    }
   };
 
   connectApplication(
-    manager,
     updateCallback,
     stateCallback,
+    worldCallback,
     canvasRef,
     resizeObserver,
   );

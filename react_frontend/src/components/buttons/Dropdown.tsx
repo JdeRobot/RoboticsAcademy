@@ -6,7 +6,6 @@ import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { ReactNode, useRef, useState } from "react";
 import React from "react";
 
-
 export const Dropdown = ({
   id,
   title,
