@@ -6,6 +6,13 @@ JdeRobot Academy is an **open source** platform that provides a collection of ex
 
 If you are a contributor, please note that we use GitHub Pages and a Jekyll theme (MinimalMistakes) for the Academy web page. Feel free to install Jekyll locally so that you can test your changes before submitting your pull request.
 
+## New Lyrical version missing pieces:
+
+- Industrial exercises should work better than before, but there are some issues
+- Drones are still being worked on
+- Cpp solutions may not compile. Please report those issues
+- Follow person exercise does not work with simplified API because of [4204](https://github.com/JdeRobot/RoboticsAcademy/issues/4204).
+
 ## Running RoboticsAcademy
 
 ```
