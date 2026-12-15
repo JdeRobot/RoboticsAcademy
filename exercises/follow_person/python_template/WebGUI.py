@@ -38,25 +38,14 @@ class WebGUINode(Node):
 
 class WebGUI(MeasuringThreadingGUI):
     def __init__(self, host="ws://127.0.0.1:2303", freq=30.0):
+        super().__init__(host, freq)
+
         if not rclpy.ok():
             rclpy.init()
 
-        self.out_period = 1.0 / freq
         self.image = None
         self.image_lock = threading.Lock()
-        self.ack = True
-        self.ack_lock = threading.Lock()
-        self.running = True
-        self.host = host
         self.msg = {"image": ""}
-
-        self.iteration_counter = 0
-        self.last_time = time.time()
-        self.ideal_cycle = 80
-        self.real_time_factor = 0
-        self.frequency_message = {"brain": "", "gui": "", "rtf": ""}
-        self.fps = -1
-        self.lat = -1
         self.keys_received = 0
 
         self.ros_node = WebGUINode(self)
