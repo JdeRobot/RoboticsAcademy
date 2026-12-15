@@ -9,6 +9,7 @@ RUN npm install --force && npm run prepare
 FROM ros:lyrical-ros-core-resolute
 
 # Make all NVIDIA GPUS visible
+ARG TARGETARCH
 ARG NVIDIA_VISIBLE_DEVICES=all
 ENV NVIDIA_DRIVER_CAPABILITIES=all
 ENV VIRTUALGL_VERSION=3.1.5
@@ -66,7 +67,6 @@ RUN wget -q -O- https://packagecloud.io/dcommander/turbovnc/gpgkey | gpg --dearm
   && apt-get update && apt-get install -y turbovnc
 
 # Install Traefik
-ARG TARGETARCH
 RUN wget https://github.com/traefik/traefik/releases/download/v3.7.14/traefik_v3.7.14_linux_${TARGETARCH}.tar.gz && tar -xzf traefik_*.tar.gz && mv traefik /usr/bin/
 RUN mkdir /etc/traefik
 
@@ -256,7 +256,6 @@ WORKDIR /home/drones_ws/
 # On arm64 (e.g. Apple Silicon), disable parallel colcon builds and LTO
 # to avoid GNU make jobserver failures under amd64 emulation.
 
-ARG TARGETARCH
 RUN . /opt/ros/$ROS_DISTRO/setup.sh && \
   if [ "$TARGETARCH" = "arm64" ]; then \
   colcon build \
