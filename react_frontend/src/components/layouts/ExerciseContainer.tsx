@@ -1,23 +1,41 @@
-import React from "react";
-import { useState, useEffect, useRef, JSX } from "react";
-import { CommsManager, states } from "jderobot-commsmanager";
+/* eslint-disable react/react-in-jsx-scope */
+import { type ReactNode } from "react";
 
+import {
+  getFile,
+  getFileList,
+  getHelperFileList,
+  getRoboticsBackendWorld,
+  listWorlds,
+  saveFile,
+} from "Api";
+import { ExerciseHeader } from "Components/headers";
+import Frequencies from "Components/statusBar/Frequencies";
+import { getHalGuiMethods } from "Helpers/editor";
+import { fileExplorer } from "Helpers/explorer";
+import { zipCodeFiles, zipHelperFiles } from "Helpers/utils";
 import IdeInterface, {
   Entry,
   ExtraApi,
   ExtraSnippets,
+  IdeProvider,
   StatusBarComponents,
   useError,
 } from "jderobot-ide-interface";
-import { ExerciseProvider } from "Contexts/ExerciseContext";
-import { ExerciseHeader } from "Components/headers";
-import { getFile, getRoboticsBackendWorld, listWorlds, saveFile } from "Api";
-import Frequencies from "Components/statusBar/Frequencies";
+import JSZip from "jszip";
 import { StyledExerciseContainer } from "Styles/layouts/ExerciseContainer.styles";
-import { getHalGuiMethods } from "Helpers/editor";
-import { clearTimeouts, subscribe, unsubscribe } from "Helpers/utils";
-import { fileExplorer } from "Helpers/explorer";
-import getTools from "Helpers/tools";
+import commons from "../../common.zip";
+
+import { SSHConsole, VncViewer } from "jderobot-ide-interface";
+
+import CameraAltRoundedIcon from "@mui/icons-material/CameraAltRounded";
+import ImportantDevicesRoundedIcon from "@mui/icons-material/ImportantDevicesRounded";
+import OndemandVideoRoundedIcon from "@mui/icons-material/OndemandVideoRounded";
+import PrecisionManufacturingRoundedIcon from "@mui/icons-material/PrecisionManufacturingRounded";
+import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
+import VideoCameraBackRoundedIcon from "@mui/icons-material/VideoCameraBackRounded";
+import Camera from "Components/visualizers/Camera";
+import Video from "Components/visualizers/Video";
 
 const base_file = {
   name: `academy.py`,
@@ -32,106 +50,56 @@ const ExerciseContainer = ({
   project,
   name,
   multiLanguage,
-  tools,
   url,
-  children,
   additionalEntrypoints,
+  children,
 }: {
   project: string;
   name: string;
-  tools: string[];
   url?: string;
   multiLanguage: boolean;
-  children: JSX.Element;
   additionalEntrypoints: string[];
+  children: ReactNode;
 }) => {
   const { warning } = useError();
-  const hasTriedToConnect = useRef(false);
-  const timeoutRef = useRef<number | null>(null);
-  const connectTimeoutRef = useRef<number | null>(null);
-  const [manager, setManager] = useState<CommsManager | null>(null);
-  const [worlds, setWorlds] = useState<string[] | undefined>(undefined);
-  const toolsList = getTools(manager, tools, children);
-  const [layout, setLayout] = useState<"only-editor" | "only-viewers" | "both">(
-    "both",
-  );
-  const userRef = useRef<string | undefined>(undefined);
-  const addressRef = useRef<string>(`ws://127.0.0.1:7163`);
 
-  const getWorldList = async (project: string) => {
-    const list = await listWorlds(project);
-    if (list.length === 0) {
-      list.push("");
-    }
+  async function loadFiles(files: Entry[], user?: string) {
+    const zip = new JSZip();
+    await zipCodeFiles(zip, files, project, user);
+    return zip;
+  }
 
-    setWorlds(list);
+  const getUserZip = async (id: string, entrypoint: Entry, user?: string) => {
+    const files = await getFileList(id, user);
+    const jsonFiles = JSON.parse(files);
+    const zip = await loadFiles(jsonFiles, user);
+    return zip;
   };
 
-  const resetWorld = (e: unknown) => {
-    const T = CustomEvent<{ detail: unknown }>;
-    if (e instanceof T) {
-      if (e.detail.state == states.IDLE) {
-        setWorlds(undefined);
-      }
-    }
-  };
-
-  useEffect(() => {
-    subscribe("CommsManagerStateChange", resetWorld);
-
-    return () => {
-      unsubscribe("CommsManagerStateChange", resetWorld);
-
-      if (hasTriedToConnect.current) {
-        const currManager = CommsManager.getInstance();
-        if (currManager) {
-          currManager.disconnect();
-          CommsManager.deleteInstance();
-          setManager(null);
-        }
-      }
-
-      clearTimeouts([timeoutRef, connectTimeoutRef]);
-    };
-  }, []);
-
-  const connectWithRetry = async (
-    desiredState?: string,
-    callback?: () => void,
+  const getExtraZip = async (
+    id: string,
+    entrypoint: Entry,
+    language?: string,
   ) => {
-    try {
-      const currManager = CommsManager.getInstance(addressRef.current);
-      hasTriedToConnect.current = true;
-      await currManager.connect();
-      getWorldList(project);
-      console.log("Connected!", currManager.getState());
-      setManager(currManager);
-      if (callback) {
-        waitManagerState(desiredState ? desiredState : "connected", callback);
-      }
-    } catch {
-      console.log("Connection failed, trying again!");
-      timeoutRef.current = window.setTimeout(
-        connectWithRetry,
-        2000,
-        desiredState,
-        callback,
-      );
-    }
-  };
+    const helperZip = new JSZip();
 
-  const waitManagerState = async (state: string, callback: () => void) => {
-    const currManager = CommsManager.getInstance(addressRef.current);
-    if (currManager?.getState() === state) {
-      callback();
-    } else {
-      connectTimeoutRef.current = window.setTimeout(
-        waitManagerState,
-        100,
-        state,
-        callback,
-      );
+    const extension = entrypoint.path.split(".").pop();
+
+    if (extension === "py") {
+      await helperZip.loadAsync(commons);
     }
+
+    const helper_files = await getHelperFileList(id, language ?? "python");
+
+    await zipHelperFiles(
+      helperZip,
+      helper_files,
+      id,
+      language ?? "python",
+      entrypoint,
+    );
+
+    return helperZip;
   };
 
   const editorApi: ExtraApi = {
@@ -155,7 +123,7 @@ const ExerciseContainer = ({
   };
 
   const statusBar: StatusBarComponents = {
-    extras: [<Frequencies key="freq-statusBar" manager={manager} />],
+    extras: [<Frequencies key="freq-statusBar" />],
   };
 
   const extraSnippets: ExtraSnippets = {
@@ -165,37 +133,118 @@ const ExerciseContainer = ({
     },
   };
 
+  const getWorldConfig = async (id: string, world: string) => {
+    const worldConfig = await getRoboticsBackendWorld(id, world);
+
+    const tools = worldConfig.tools;
+    const drivers = worldConfig.drivers.concat(tools);
+    const scene_config = worldConfig.scene;
+    const robot_config = worldConfig.robot;
+
+    return {
+      world: {
+        name: world,
+        scene: scene_config,
+        robot: robot_config,
+      },
+      tools: tools,
+      tools_config: worldConfig.tools_config,
+      drivers: drivers,
+    };
+  };
+
+  const supportedTools = [
+    {
+      component: children,
+      icon: <ImportantDevicesRoundedIcon />,
+      name: "Web Gui",
+      id: "web_gui",
+      group: "debug-interface",
+      active: true,
+      order: 1,
+    },
+    {
+      component: <Camera />,
+      icon: <CameraAltRoundedIcon />,
+      name: "WebCam",
+      id: "webcam",
+      group: "video-input",
+      active: true,
+      order: 3,
+    },
+    {
+      component: <Video />,
+      icon: <OndemandVideoRoundedIcon />,
+      name: "Local video",
+      id: "video",
+      group: "video-input",
+      active: true,
+      order: 3,
+    },
+    {
+      component: (
+        <VncViewer
+          route={"sim"}
+          message={"Click Play to connect to the Robotics Backend"}
+        />
+      ),
+      icon: <VideoCameraBackRoundedIcon />,
+      name: "Gazebo",
+      id: "simulator",
+      active: true,
+      order: 98,
+    },
+    {
+      component: (
+        <VncViewer
+          route={"rviz"}
+          message={"Click Play to connect to the Robotics Backend"}
+        />
+      ),
+      icon: <PrecisionManufacturingRoundedIcon />,
+      name: "Rviz",
+      id: "rviz",
+      active: true,
+      order: 10,
+    },
+    {
+      component: <SSHConsole />,
+      icon: <TerminalRoundedIcon />,
+      name: "Terminal",
+      id: "console",
+      active: true,
+      order: 99,
+    },
+  ];
+
   return (
     <StyledExerciseContainer>
-      <ExerciseProvider manager={manager}>
-        <ExerciseHeader
-          project={project}
-          name={name}
-          supportedLanguages={multiLanguage ? ["python", "cpp"] : ["python"]}
-          url={url}
-          setLayout={setLayout}
-          commsManager={manager}
-          connectManager={connectWithRetry}
-          userRef={userRef}
-          additionalEntrypoints={additionalEntrypoints}
-          baseWorld={worlds ? worlds[0] : undefined}
-          tools={toolsList}
-        />
+      <IdeProvider
+        id={project}
+        name={name}
+        managerAddress={`ws://127.0.0.1:7163/manager`}
+        supportedLangEntrypoints={
+          multiLanguage ? ["python", "cpp"] : ["python"]
+        }
+        extraEntrypoints={additionalEntrypoints}
+        supportedTools={supportedTools}
+        listWorlds={listWorlds}
+        connectExtra={() => {}}
+        getUserZip={getUserZip}
+        getExtraZip={getExtraZip}
+        getWorldConfig={getWorldConfig}
+      >
+        <ExerciseHeader url={url} />
         <IdeInterface
-          commsManager={manager}
-          project={project}
           api={editorApi}
-          viewers={toolsList}
           options={[]}
-          layout={layout}
           statusBarComponents={statusBar}
           explorers={[fileExplorer(warning)]}
           extraEditors={[]}
           baseFile={base_file}
-          baseWorld={worlds ? worlds[0] : undefined}
           extraSnippets={extraSnippets}
         />
-      </ExerciseProvider>
+      </IdeProvider>
     </StyledExerciseContainer>
   );
 };

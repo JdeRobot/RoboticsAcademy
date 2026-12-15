@@ -1,29 +1,22 @@
-import React, { useState, useEffect, useRef } from "react";
-import { updatePath, addToPath } from "./helpers/VacuumCleanerHelper";
-import houseMapDirty from "./resources/mapgrannyannie_dirty.png";
-import Vacuum from "./resources/vacuum.svg";
-import WebGUIImage from "Components/exercise/WebGUIImage";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
+import WebGUIImage from "Components/exercise/WebGUIImage";
 import { states } from "jderobot-commsmanager";
-import { useExercise } from "Contexts/ExerciseContext";
+import { useRef, useState } from "react";
+import { addToPath, updatePath } from "./helpers/VacuumCleanerHelper";
+import houseMapDirty from "./resources/mapgrannyannie_dirty.png";
+import Vacuum from "./resources/vacuum.svg";
 
 import "./css/GUICanvas.css";
 
 const WebGUI = () => {
-  const exerciseContext = useExercise();
   const [vacuumPose, setVacuumPose] = useState<number[] | undefined>(undefined);
   const [path, setPath] = useState<string>("");
-  const [manager, setManager] = useState(exerciseContext.manager);
   let lastPose: number[] | undefined = undefined;
   const canvasRef = useRef<HTMLImageElement>(null);
   const vacuumSize = 40;
   let trail: number[][] = [];
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   const resizeObserver = new ResizeObserver((entries) => {
     const img = entries[0].target;
@@ -92,9 +85,9 @@ const WebGUI = () => {
   };
 
   connectApplication(
-    manager,
     updateCallback,
     stateCallback,
+    () => {},
     canvasRef,
     resizeObserver
   );

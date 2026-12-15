@@ -1,8 +1,13 @@
 /* eslint-disable react/react-in-jsx-scope */
 /* eslint-disable react/no-unknown-property */
-import { Points, ThreeDimensionalCanvas, ThreeDimensionalControls, type PointBaseProps } from '@arizeai/point-cloud';
+import {
+  Points,
+  ThreeDimensionalCanvas,
+  ThreeDimensionalControls,
+  type PointBaseProps,
+} from "@arizeai/point-cloud";
 import { Grid } from "@react-three/drei";
-import { Color } from "@react-three/fiber";
+import { type Color } from "@react-three/fiber";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { useEffect, useState } from "react";
 
@@ -41,12 +46,11 @@ const WebGUI3D = ({
     const new_points: PointBaseProps[] = [];
 
     for (let i = 0; i < toPaint.length; i++) {
-      const color: Color = [
-        toPaint[i][3],
-        toPaint[i][4],
-        toPaint[i][5],
-      ];
-      new_points.push({ position: [toPaint[i][0], toPaint[i][1], toPaint[i][2]], metaData: {color:color} });
+      const color: Color = [toPaint[i][3], toPaint[i][4], toPaint[i][5]];
+      new_points.push({
+        position: [toPaint[i][0], toPaint[i][1], toPaint[i][2]],
+        metaData: { color: color },
+      });
     }
 
     if (refreshPoints) {
@@ -68,7 +72,12 @@ const WebGUI3D = ({
         <ambientLight color={0xffffff} intensity={0.75} />
         <Grid infiniteGrid sectionColor={theme.viewer3d?.grid} />
         <ThreeDimensionalControls />
-        <Points data={points} pointProps={{ color: colorByFn,radius:0.75, size:0.75 }} opacity={0.75} pointShape={shape}/>
+        <Points
+          data={points}
+          pointProps={{ color: colorByFn, radius: 0.75, size: 0.75 }}
+          opacity={0.75}
+          pointShape={shape}
+        />
       </ThreeDimensionalCanvas>
     </div>
   );

@@ -1,45 +1,28 @@
-import React, { useState, useEffect } from "react";
-import "./css/GUICanvas.css";
-import { getCarPose } from "./helpers/showCarPositionFollowLine";
-import { displayLapTime } from "./helpers/showLapTimeFollowLine";
-import { states } from "jderobot-commsmanager";
-import { useExercise } from "Contexts/ExerciseContext";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
 import WebGUIImage from "Components/exercise/WebGUIImage";
+import { states } from "jderobot-commsmanager";
+import { useState } from "react";
+import "./css/GUICanvas.css";
+import { getCarPose } from "./helpers/showCarPositionFollowLine";
+import { displayLapTime } from "./helpers/showLapTimeFollowLine";
 
 import defaultCircuit from "./resources/default_circuit.png";
+import monacoCircuit from "./resources/monaco_circuit.png";
 import montmeloCircuit from "./resources/montmelo_circuit.png";
 import montrealCircuit from "./resources/montreal_circuit.png";
 import ngbCircuit from "./resources/ngb_circuit.png";
-import monacoCircuit from "./resources/monaco_circuit.png";
 
 const WebGUI = () => {
-  const exerciseContext = useExercise();
   const [image, setImage] = useState<string | undefined>(undefined);
   const [lapTime, setLapTime] = useState<string | undefined>(undefined);
   const [carPose, setCarPose] = useState<number[] | undefined>(undefined);
   const [circuitImg, setCircuitImg] = useState<string | undefined>(undefined);
-  const [manager, setManager] = useState(exerciseContext.manager);
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   let circuitName = "simple";
 
-  useEffect(() => {
-    if (manager) {
-      updateCircuit(manager.getWorld());
-    }
-  }, []);
-
-  const updateCircuit = (world: string) => {
-    if (world === undefined) {
-      return;
-    }
-
+  const worldCallback = (world: string) => {
     if (world.includes("Simple")) {
       circuitName = "default";
       setCircuitImg(defaultCircuit);
@@ -74,18 +57,14 @@ const WebGUI = () => {
   };
 
   const stateCallback = (state: string) => {
-    if (manager === null) {
-      return;
-    }
     if (state === states.TOOLS_READY) {
       setCarPose(undefined);
       setLapTime(undefined);
       setImage(undefined);
-      updateCircuit(manager.getWorld());
     }
   };
 
-  connectApplication(manager, updateCallback, stateCallback);
+  connectApplication(updateCallback, stateCallback, worldCallback);
 
   return (
     <WebGUIContainer>

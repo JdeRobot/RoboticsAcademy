@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ExerciseCard } from "./../ExerciseCard";
 import { useHomepage } from "Contexts/HomepageContext";
-import { Exercise, Filters } from "Types/exercises";
+import { type Exercise, type Filters } from "Types/exercises";
 import {
   StyledAcademyContainer,
   StyledAcademyLoadingMsg,

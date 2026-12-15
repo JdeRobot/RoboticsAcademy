@@ -143,7 +143,7 @@ class WebGUI(MeasuringThreadingGUI):
             self.bridge_node.noisy_pose.yaw,
         )
 
-    def update_gui(self):
+    async def update_gui(self):
         pos_message = self.map.getRobotCoordinates()
         self.payload["real_pose"] = str(pos_message)
 
@@ -173,7 +173,7 @@ class WebGUI(MeasuringThreadingGUI):
             self.payload["map_file"] = ""
 
         message = json.dumps(self.payload)
-        self.send_to_client(message)
+        await self.send_to_client(message)
 
     def gui_in_thread(self, ws, message):
         if "download_map" in message:

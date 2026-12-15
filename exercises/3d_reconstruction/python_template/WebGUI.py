@@ -3,7 +3,7 @@ import cv2
 import base64
 import threading
 import numpy as np
-
+import asyncio
 import rclpy
 from rclpy.node import Node
 from rclpy.executors import SingleThreadedExecutor
@@ -105,7 +105,7 @@ class WebGUI(MeasuringThreadingGUI):
 
         self.start()
 
-    def update_gui(self):
+    async def update_gui(self):
         self.executor.spin_once(timeout_sec=0)
 
         # Sent from here, after the frontend handshake, so it never races its start requests
@@ -132,7 +132,7 @@ class WebGUI(MeasuringThreadingGUI):
         self.payload["p_match"] = self.paint_matching
 
         message = json.dumps(self.payload)
-        self.send_to_client(message)
+        await self.send_to_client(message)
 
     def payloadImage(self):
         with self.image_show_lock:

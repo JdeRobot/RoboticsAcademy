@@ -12,7 +12,7 @@ import { alpha, styled } from "@mui/material/styles";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { useHomepage } from "Contexts/HomepageContext";
 import React, { useEffect, useState } from "react";
-import { Filters } from "Types/exercises";
+import { type Filters } from "Types/exercises";
 
 // SessionStorage keys
 const FILTER_STORAGE_KEY = "ra_home_filters_v1";

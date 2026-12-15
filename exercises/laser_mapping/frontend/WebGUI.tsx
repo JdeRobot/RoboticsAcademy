@@ -1,9 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
-import { states } from "jderobot-commsmanager";
+import React, { useState, useRef } from "react";
 import JSZip from "jszip";
 import FileDownloadRoundedIcon from "@mui/icons-material/FileDownloadRounded";
 import { contrastSelector } from "jderobot-ide-interface";
-import { useExercise } from "Contexts/ExerciseContext";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { updatePath, addToPath } from "./helpers/showImageVisual";
 import RobotRed from "./resources/robot_red.svg";
@@ -13,6 +11,7 @@ import WebGUIImage from "Components/exercise/WebGUIImage";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
+import { states } from "jderobot-commsmanager";
 
 import warehouse from "./resources/map.png";
 import smallWarehouse from "./resources/small_map.png";
@@ -48,13 +47,6 @@ function WebGUI() {
   const [running, setRunning] = useState<boolean>(false);
   const [downloadHover, setDownloadHover] = useState<boolean>(false);
   const canvasRef = useRef<HTMLImageElement>(null);
-
-  const exerciseContext = useExercise();
-  const [manager, setManager] = useState(exerciseContext.manager);
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   let realTrail: number[][] = [];
   let noisyTrail: number[][] = [];
@@ -152,10 +144,6 @@ function WebGUI() {
     // The backend that exports the map only answers while the code runs
     setRunning(state === states.RUNNING);
 
-    if (manager === null) {
-      return;
-    }
-
     if (state === states.TOOLS_READY) {
       setRealPose(undefined);
       setNoisyPose(undefined);
@@ -164,21 +152,23 @@ function WebGUI() {
       realTrail = [];
       noisyTrail = [];
       setUserImage(undefined);
-
-      if (manager.getWorld().startsWith("Small")) {
-        setMapImg(smallWarehouse);
-      } else {
-        setMapImg(warehouse);
-      }
     }
 
     valuesUntilValid = 0;
   };
 
+  const worldCallback = (world: string) => {
+    if (world.startsWith("Small")) {
+        setMapImg(smallWarehouse);
+      } else {
+        setMapImg(warehouse);
+      }
+  };
+
   connectApplication(
-    manager,
     updateCallback,
     stateCallback,
+    worldCallback,
     canvasRef,
     resizeObserver,
   );

@@ -12,4 +12,3 @@ export { default as WorldButton } from "./SwitchWorld";
 export { default as TerminateUniverseButton } from "./TerminateUniverse";
 export { default as ThemeButton } from "./Theme";
 export { default as TheoryButton } from "./Theory";
-

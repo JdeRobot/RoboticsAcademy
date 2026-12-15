@@ -1,40 +1,35 @@
-import React, { useState, useEffect } from "react";
-import WebGUIImage from "Components/exercise/WebGUIImage";
 import WebGUIContainer, { connectApplication } from "Components/exercise/WebGUIContainer";
-import { useExercise } from "Contexts/ExerciseContext";
+import WebGUIImage from "Components/exercise/WebGUIImage";
 import { states } from "jderobot-commsmanager";
+import { useIDE } from "jderobot-ide-interface";
+import { useEffect, useState } from "react";
 
 function WebGUI() {
-  const exerciseContext = useExercise();
+  const IDE = useIDE();
   const [image, setImage] = useState<string | undefined>(undefined);
-  const [manager, setManager] = useState(exerciseContext.manager);
 
   useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
-
-  useEffect(() => {
-    if (!manager) return;
+    if (!IDE.manager) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       switch (event.code) {
         case "KeyW":
-          manager.send("gui", "key_w");
+          IDE.manager.send("gui", "key_w");
           break;
         case "KeyS":
-          manager.send("gui", "key_s");
+          IDE.manager.send("gui", "key_s");
           break;
         case "KeyA":
-          manager.send("gui", "key_a");
+          IDE.manager.send("gui", "key_a");
           break;
         case "KeyD":
-          manager.send("gui", "key_d");
+          IDE.manager.send("gui", "key_d");
           break;
         case "KeyX":
-          manager.send("gui", "key_x");
+          IDE.manager.send("gui", "key_x");
           break;
         case "KeyU":
-          manager.send("gui", "auto");
+          IDE.manager.send("gui", "auto");
           break;
       }
     };
@@ -42,22 +37,22 @@ function WebGUI() {
     const handleKeyUp = (event: KeyboardEvent) => {
       switch (event.code) {
         case "KeyW":
-          manager.send("gui", "key_w_up");
+          IDE.manager.send("gui", "key_w_up");
           break;
         case "KeyS":
-          manager.send("gui", "key_s_up");
+          IDE.manager.send("gui", "key_s_up");
           break;
         case "KeyA":
-          manager.send("gui", "key_a_up");
+          IDE.manager.send("gui", "key_a_up");
           break;
         case "KeyD":
-          manager.send("gui", "key_d_up");
+          IDE.manager.send("gui", "key_d_up");
           break;
         case "KeyX":
-          manager.send("gui", "key_x_up");
+          IDE.manager.send("gui", "key_x_up");
           break;
         case "KeyU":
-          manager.send("gui", "auto_up");
+          IDE.manager.send("gui", "auto_up");
           break;
       }
     };
@@ -69,7 +64,7 @@ function WebGUI() {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [manager]);
+  }, [IDE.manager]);
 
   const updateCallback = (updateData: unknown) => {
     const data = updateData as any;
@@ -87,7 +82,7 @@ function WebGUI() {
     }
   };
 
-  connectApplication(manager, updateCallback, stateCallback);
+  connectApplication(updateCallback, stateCallback);
 
   return (
     <WebGUIContainer>

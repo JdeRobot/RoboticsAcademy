@@ -1,6 +1,6 @@
 import { ThemeProvider } from "jderobot-ide-interface";
 import { createContext, ReactNode, useContext, useState } from "react";
-import { AcademyTheme } from "Types/index";
+import { type AcademyTheme } from "Types/index";
 import { flushSync } from "react-dom";
 import React from "react";
 
@@ -113,7 +113,7 @@ export const AcademyThemeProvider = ({
       ? window.localStorage.getItem("themeType") === "light"
         ? lightTheme
         : darkTheme
-      : darkTheme
+      : darkTheme,
   );
 
   const themeSwitchHandler = (themeType: string) => {

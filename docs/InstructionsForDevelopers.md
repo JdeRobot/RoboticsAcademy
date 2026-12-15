@@ -641,11 +641,9 @@ import WebGUIImage from "Components/exercise/WebGUIImage";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
-import { useExercise } from "Contexts/ExerciseContext";
 import { states } from "jderobot-commsmanager";
 
 function WebGUI() {
-  const exerciseContext = useExercise();
   const [image, setImage] = useState<string | undefined>(undefined);
   const [manager, setManager] = useState(exerciseContext.manager);
 
@@ -669,7 +667,11 @@ function WebGUI() {
     }
   };
 
-  connectApplication(manager, updateCallback, stateCallback);
+  const worldCallback = (world: string) => {
+    
+  };
+
+  connectApplication(updateCallback, stateCallback, worldCallback);
 
   return (
     <WebGUIContainer>

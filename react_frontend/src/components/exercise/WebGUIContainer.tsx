@@ -1,12 +1,9 @@
+/* eslint-disable react/react-in-jsx-scope */
 import { Box } from "@mui/system";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
-import {
-  CommsManager,
-  events,
-  ManagerMsg,
-  states,
-} from "jderobot-commsmanager";
-import React, { RefObject, ReactNode, useEffect, useRef } from "react";
+import { events, ManagerMsg, states } from "jderobot-commsmanager";
+import { useIDE } from "jderobot-ide-interface";
+import { ReactNode, RefObject, useEffect, useRef } from "react";
 
 const WebGUIContainer = ({
   id = "webgui-container",
@@ -38,36 +35,43 @@ const WebGUIContainer = ({
 };
 
 export const connectApplication = (
-  manager: CommsManager | null,
   updateCallback: (data: unknown) => void,
   stateCallback?: (state: string) => void,
+  worldCallback?: (world: string) => void,
   resizeRef?: RefObject<HTMLImageElement | null>,
   resizeObserver?: ResizeObserver,
 ) => {
+  const IDE = useIDE();
   const intRef = useRef<number | null>(null);
 
   const onStateChange = (message: ManagerMsg) => {
     const state = message.data.state as string;
+
+    if (IDE.manager === null) {
+      return;
+    }
+
     if (state === states.TOOLS_READY || state === states.RUNNING) {
       start();
     }
+
     if (stateCallback !== undefined) {
       stateCallback(state);
     }
   };
 
   const onUpdate = (message: ManagerMsg) => {
-    if (manager === null) {
+    if (IDE.manager === null) {
       return;
     }
 
     end();
     updateCallback(message.data);
-    manager.send("gui", "ack"); // Send the ACK of the msg
+    IDE.manager.send("gui", "ack"); // Send the ACK of the msg
   };
 
   useEffect(() => {
-    if (manager === null) {
+    if (IDE.manager === null) {
       return;
     }
 
@@ -75,28 +79,36 @@ export const connectApplication = (
       resizeObserver.observe(resizeRef.current);
     }
 
-    manager.subscribe(events.UPDATE, onUpdate);
-    manager.subscribe(events.STATE_CHANGED, onStateChange);
+    IDE.manager.subscribe(events.UPDATE, onUpdate);
+    IDE.manager.subscribe(events.STATE_CHANGED, onStateChange);
 
     return () => {
-      manager.unsubscribe(events.UPDATE, onUpdate);
-      manager.unsubscribe(events.STATE_CHANGED, onStateChange);
+      IDE.manager.unsubscribe(events.UPDATE, onUpdate);
+      IDE.manager.unsubscribe(events.STATE_CHANGED, onStateChange);
     };
-  }, [manager]);
+  }, [IDE.manager]);
+
+  useEffect(() => {
+    if (IDE.world.resource) {
+      if (worldCallback !== undefined) {
+        worldCallback(IDE.world.resource);
+      }
+    }
+  }, [IDE.world.resource]);
 
   const start = () => {
-    if (manager === null) {
+    if (IDE.manager === null) {
       return;
     }
 
     end();
 
-    if (manager.ws.readyState !== WebSocket.OPEN) {
+    if (IDE.manager.ws.readyState !== WebSocket.OPEN) {
       return;
     }
 
     const timer = window.setInterval(async () => {
-      const state = manager.getState();
+      const state = IDE.manager.getState();
       if (
         state === states.IDLE ||
         state === states.CONNECTED ||
@@ -105,7 +117,7 @@ export const connectApplication = (
         window.clearInterval(timer);
       } else {
         try {
-          await manager.send("gui", "start");
+          await IDE.manager.send("gui", "start");
         } catch {
           window.clearInterval(timer);
         }

@@ -1,6 +1,6 @@
 import axios, { AxiosError } from "axios";
 import { Entry } from "jderobot-ide-interface";
-import { Exercise, ExerciseData } from "Types/exercises";
+import { type Exercise, type ExerciseData } from "Types/exercises";
 
 const getCookie = (name: string) => {
   const value = `; ${document.cookie}`;
@@ -104,6 +104,7 @@ const getRoboticsBackendWorld = async (project: string, world: string) => {
     return {
       scene: response.data.world.scene,
       robot: response.data.world.robot,
+      drivers: response.data.world.drivers,
       tools: response.data.world.tools,
       tools_config: response.data.world.tools_config,
     };
@@ -396,7 +397,11 @@ const sendExecutionProbe = async (project: string, eventType: string) => {
   }
 };
 
-const sendTypingProbe = async (project: string, eventType: string, lastEditTimestamp?: string) => {
+const sendTypingProbe = async (
+  project: string,
+  eventType: string,
+  lastEditTimestamp?: string,
+) => {
   const apiUrl = "/academy/register_typing_probe/";
   const params = {
     project_id: project,
@@ -460,26 +465,24 @@ const deleteFolder = async (projectId: string, path: string, user?: string) => {
   }
 };
 
-
-
 export {
-  getProjectData,
-  getHelperFileList,
-  getHelperFile,
-  getExerciseList,
-  getRoboticsBackendWorld,
-  listWorlds,
-  getFile,
-  saveFile,
-  getFileList,
   createFile,
-  renameFile,
-  deleteFile,
-  uploadFile,
   createFolder,
-  renameFolder,
+  deleteFile,
   deleteFolder,
   exitProject,
+  getExerciseList,
+  getFile,
+  getFileList,
+  getHelperFile,
+  getHelperFileList,
+  getProjectData,
+  getRoboticsBackendWorld,
+  listWorlds,
+  renameFile,
+  renameFolder,
+  saveFile,
   sendExecutionProbe,
   sendTypingProbe,
+  uploadFile,
 };
