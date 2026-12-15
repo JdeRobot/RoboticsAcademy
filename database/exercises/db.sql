@@ -296,7 +296,7 @@ COPY public.exercises_tools (id, exercise_id, tool_id) FROM stdin;
 108	10	rviz
 109	35	console
 110	35	simulator
-112	35	web_gui
+111	35	web_gui
 112	2	rqt
 \.
 

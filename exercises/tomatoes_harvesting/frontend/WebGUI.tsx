@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
-import { states } from "jderobot-commsmanager";
-import { useExercise } from "Contexts/ExerciseContext";
-import WebGUIImage from "Components/exercise/WebGUIImage";
 import WebGUIContainer, {
   connectApplication,
 } from "Components/exercise/WebGUIContainer";
+import WebGUIImage from "Components/exercise/WebGUIImage";
+import { states } from "jderobot-commsmanager";
+import { useState } from "react";
 
 const parseImage = (raw: string): string | undefined => {
   if (!raw) {
@@ -67,15 +66,9 @@ const ScoreBoard = ({ score }: { score: Score }) => {
 };
 
 const WebGUI = () => {
-  const exerciseContext = useExercise();
   const [leftImage, setLeftImage] = useState<string | undefined>(undefined);
   const [rightImage, setRightImage] = useState<string | undefined>(undefined);
   const [score, setScore] = useState<Score | undefined>(undefined);
-  const [manager, setManager] = useState(exerciseContext.manager);
-
-  useEffect(() => {
-    setManager(exerciseContext.manager);
-  }, [exerciseContext]);
 
   const updateCallback = (updateData: unknown) => {
     const update = (updateData as any).update;
@@ -104,7 +97,7 @@ const WebGUI = () => {
     }
   };
 
-  connectApplication(manager, updateCallback, stateCallback);
+  connectApplication(updateCallback, stateCallback);
 
   return (
     <WebGUIContainer>
