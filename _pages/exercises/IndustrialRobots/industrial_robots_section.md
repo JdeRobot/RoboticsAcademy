@@ -41,6 +41,14 @@ feature_row:
     status: "prototype"
     order: 2;
 
+  - image_path: /assets/images/exercises/sausage_packaging/sausage_packaging_teaser.png
+    alt: "Sausage Packaging"
+    title: "Sausage Packaging"
+    excerpt: "Pick and pack the sausages of a conveyor belt with a UR3 arm"
+    url: "/exercises/IndustrialRobots/conveyor_exercise"
+    status: "prototype"
+    order: 2;
+
 --- 
 
 
