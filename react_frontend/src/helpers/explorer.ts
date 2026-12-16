@@ -14,52 +14,82 @@ import { CreateFile, type newTemplate } from "Components/fileCreator";
 export const fileExplorer = (warning: (msg: string) => void) => {
   return {
     name: "Code",
-    list: (project: string) => {
-      return getFileList(project);
+    list: (project: string, user?: string) => {
+      return getFileList(project, user);
     },
     file: {
-      create: (project: string, location: string, name: string) => {
-        return createFile(project, name, location);
+      create: (
+        project: string,
+        location: string,
+        name: string,
+        user?: string,
+      ) => {
+        return createFile(project, name, location, user);
       },
-      get: (project: string, path: string) => {
-        return getFile(project, path);
+      get: (project: string, path: string, user?: string) => {
+        return getFile(project, path, user);
       },
-      rename: (project: string, oldPath: string, newPath: string) => {
-        return renameFile(project, oldPath, newPath);
+      rename: (
+        project: string,
+        oldPath: string,
+        newPath: string,
+        user?: string,
+      ) => {
+        return renameFile(project, oldPath, newPath, user);
       },
-      delete: (project: string, path: string) => {
-        return deleteFile(project, path);
+      delete: (project: string, path: string, user?: string) => {
+        return deleteFile(project, path, user);
       },
       upload: (
         project: string,
         path: string,
         name: string,
         content: string,
+        user?: string,
       ) => {
-        return uploadFile(project, name, path, content);
+        return uploadFile(project, name, path, content, user);
       },
     },
     folder: {
-      create: (project: string, location: string, name: string) => {
-        return createFolder(project, name, location);
+      create: (
+        project: string,
+        location: string,
+        name: string,
+        user?: string,
+      ) => {
+        return createFolder(project, name, location, user);
       },
-      rename: (project: string, oldPath: string, newPath: string) => {
-        return renameFolder(project, oldPath, newPath);
+      rename: (
+        project: string,
+        oldPath: string,
+        newPath: string,
+        user?: string,
+      ) => {
+        return renameFolder(project, oldPath, newPath, user);
       },
-      delete: (project: string, path: string) => {
-        return deleteFolder(project, path);
+      delete: (project: string, path: string, user?: string) => {
+        return deleteFolder(project, path, user);
       },
     },
     modals: {
       createFile: {
         component: CreateFile,
-        onCreate: (project: string, location: string, data: newTemplate) => {
+        onCreate: (
+          project: string,
+          location: string,
+          user?: string,
+          data?: newTemplate,
+        ) => {
+          if (data === undefined) {
+            return;
+          }
           return createFile(
             project,
             data.fileName,
             location,
             data.templateType,
             warning,
+            user,
           );
         },
       },
