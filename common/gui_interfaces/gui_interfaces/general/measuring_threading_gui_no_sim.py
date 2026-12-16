@@ -117,7 +117,7 @@ class MeasuringThreadingGUI:
         else:
             LogManager.logger.error("Unsupported msg")
 
-    def update_gui(self):
+    async def update_gui(self):
         """Prepares the data and calls the following method at the end to send it:\n
         · send_to_client(data)
         """

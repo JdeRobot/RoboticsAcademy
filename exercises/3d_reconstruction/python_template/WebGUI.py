@@ -113,7 +113,7 @@ class WebGUI(MeasuringThreadingGUI):
             needs_clear = self.needs_clear
             self.needs_clear = False
         if needs_clear:
-            self.send_to_client(json.dumps({"reset": True}))
+            await self.send_to_client(json.dumps({"reset": True}))
             return
 
         payload1, payload2 = self.payloadImage()

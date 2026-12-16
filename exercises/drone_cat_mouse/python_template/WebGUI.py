@@ -64,7 +64,7 @@ class WebGUI(MeasuringThreadingGUI):
         )
         self.executor_thread.start()
 
-    def update_gui(self):
+    async def update_gui(self):
         if np.any(self.left_image):
             _, encoded_left = cv2.imencode(".JPEG", self.left_image)
             b64_left = base64.b64encode(encoded_left).decode("utf-8")
@@ -87,7 +87,7 @@ class WebGUI(MeasuringThreadingGUI):
         self.msg["image_right"] = json.dumps(
             {"image_right": b64_right, "shape_right": shape_right}
         )
-        self.send_to_client(json.dumps(self.msg))
+        await self.send_to_client(json.dumps(self.msg))
 
     def setLeftImage(self, image):
         with self.image_lock:

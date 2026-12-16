@@ -76,7 +76,7 @@ class WebGUI(MeasuringThreadingGUI):
         with self.lock:
             self.score = msg.data
 
-    def update_gui(self):
+    async def update_gui(self):
         with self.lock:
             images, self.images = self.images, {"left": None, "right": None}
             score = self.score
@@ -85,7 +85,7 @@ class WebGUI(MeasuringThreadingGUI):
             "image_right": encode_image(images["right"]),
             "score": score,
         }
-        self.send_to_client(json.dumps(payload))
+        await self.send_to_client(json.dumps(payload))
 
     def showImage(self, image):
         with self.lock:
