@@ -1,0 +1,32 @@
+#real-pos {
+  position: absolute;
+  z-index: 3;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  transition:
+    left 0.1s ease-out,
+    top 0.1s ease-out;
+  left: 0;
+}
+
+#user-pos {
+  position: absolute;
+  z-index: 4;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  transition:
+    left 0.1s ease-out,
+    top 0.1s ease-out;
+  left: 0;
+}
+
+.particle {
+  position: absolute;
+  z-index: 3;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: rgb(0, 160, 0);
+}

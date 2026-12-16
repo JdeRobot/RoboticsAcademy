@@ -1524,6 +1524,73 @@ export const guiAndHalAutoCompleteObj: SnippetCollection = {
       },
     ],
   },
+  _laser_slam: {
+    hal: [
+      {
+        type: "method",
+        label: "setV()",
+        code: "setV()",
+        docstring: "Set the linear speed.",
+      },
+      {
+        type: "method",
+        label: "setW()",
+        code: "setW()",
+        docstring: "Set the angular velocity.",
+      },
+      {
+        type: "method",
+        label: "getOdom()",
+        code: "getOdom()",
+        docstring: "Obtain the noisy odometry of the robot (x, y, yaw).",
+      },
+      {
+        type: "method",
+        label: "getLaserData()",
+        code: "getLaserData()",
+        docstring:
+          "Obtain the laser readings, 360 values counterclockwise from the front.",
+      },
+    ],
+    webgui: [
+      {
+        type: "method",
+        label: "setUserMap(image)",
+        code: "setUserMap(image)",
+        docstring: "Shows the 590 x 590 map built by the user.",
+      },
+      {
+        type: "method",
+        label: "setUserMapPoints(points)",
+        code: "setUserMapPoints(points)",
+        docstring: "Shows your map as a list of [x, y] points in meters.",
+      },
+      {
+        type: "method",
+        label: "showPosition(x, y, yaw)",
+        code: "showPosition(x, y, yaw)",
+        docstring: "Shows the estimated position on your map.",
+      },
+      {
+        type: "method",
+        label: "showParticles(particles)",
+        code: "showParticles(particles)",
+        docstring: "Shows the particles [x, y, yaw] on your map.",
+      },
+      {
+        type: "method",
+        label: "poseToMap(x, y, yaw)",
+        code: "poseToMap(x, y, yaw)",
+        docstring: "Converts a world pose to map coordinates [x, y, yaw].",
+      },
+      {
+        type: "method",
+        label: "mapToPose(x, y, yaw)",
+        code: "mapToPose(x, y, yaw)",
+        docstring: "Converts map coordinates [x, y, yaw] to a world pose.",
+      },
+    ],
+  },
   _laser_mapping: {
     hal: [
       {
