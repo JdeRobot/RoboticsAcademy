@@ -104,20 +104,12 @@ const ExerciseContainer = ({
 
   const editorApi: ExtraApi = {
     file: {
-      get: (project: string, file: Entry) => {
+      get: (project: string, file: Entry, user?: string) => {
         //TODO: allow binary support
-        return getFile(project, file.path);
+        return getFile(project, file.path, user);
       },
-      save: (project: string, file: Entry, content: string) => {
-        return saveFile(project, file.path, content);
-      },
-    },
-    worlds: {
-      list: (project: string) => {
-        return listWorlds(project);
-      },
-      get_config: async (project: string, world: string) => {
-        return getRoboticsBackendWorld(project, world);
+      save: (project: string, file: Entry, content: string, user?: string) => {
+        return saveFile(project, file.path, content, user);
       },
     },
   };
@@ -229,7 +221,7 @@ const ExerciseContainer = ({
         extraEntrypoints={additionalEntrypoints}
         supportedTools={supportedTools}
         listWorlds={listWorlds}
-        connectExtra={() => {}}
+        connectExtra={async () => {}}
         getUserZip={getUserZip}
         getExtraZip={getExtraZip}
         getWorldConfig={getWorldConfig}

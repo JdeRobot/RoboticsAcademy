@@ -1,22 +1,21 @@
 /* eslint-disable @typescript-eslint/no-unsafe-function-type */
-import React from "react";
-import { useState, useEffect, useRef } from "react";
 import {
+  Entry,
   Modal,
   ModalInputBox,
   ModalInputSelectIcon,
+  ModalInputSelectIconEntry,
   ModalRow,
   ModalTitlebar,
-  Entry,
-  ModalInputSelectIconEntry,
   contrastSelector,
   useIDE,
 } from "jderobot-ide-interface";
+import React, { useEffect, useRef, useState } from "react";
 
 import LoopRoundedIcon from "@mui/icons-material/LoopRounded";
 import NotInterestedRoundedIcon from "@mui/icons-material/NotInterestedRounded";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
-import { PythonIcon, CppIcon, RosIcon } from "Icons/index";
+import { CppIcon, PythonIcon, RosIcon } from "Icons/index";
 import { StyledTemplatesTitle } from "Styles/fileCreator/fileCreator.styles";
 
 export interface newTemplate {
@@ -149,7 +148,7 @@ const CreateAction = ({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    onSubmit(IDE.project, location, formState);
+    onSubmit(IDE.id, location, formState);
     setFormState(initialNewFileModalData);
     onClose();
   };
