@@ -9,7 +9,7 @@ If you are a contributor, please note that we use GitHub Pages and a Jekyll them
 ## New Lyrical version missing pieces:
 
 - Industrial exercises should work better than before, but there are some issues
-- Drones are still being worked on
+- Drones are still being worked on. (Already working if you build a custom RADI with the latest branches or wait until 7.0.1) 
 - Cpp solutions may not compile. Please report those issues
 - Follow person exercise does not work with simplified API because of [4204](https://github.com/JdeRobot/RoboticsAcademy/issues/4204).
 - No NVIDIA support yet and others GPU support has not been tested.
