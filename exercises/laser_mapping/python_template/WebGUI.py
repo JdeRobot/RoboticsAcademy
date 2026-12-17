@@ -175,11 +175,11 @@ class WebGUI(MeasuringThreadingGUI):
         message = json.dumps(self.payload)
         await self.send_to_client(message)
 
-    def gui_in_thread(self, ws, message):
+    async def gui_in_thread(self, ws, message):
         if "download_map" in message:
             self.map_requested = True
         else:
-            super().gui_in_thread(ws, message)
+            await super().gui_in_thread(ws, message)
 
     # Builds the map in the Nav2 map_server format cropped to the area the user mapped
     def export_map(self):
