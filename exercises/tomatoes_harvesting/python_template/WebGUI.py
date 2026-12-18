@@ -8,8 +8,8 @@ import rclpy
 from cv_bridge import CvBridge
 from rclpy.node import Node
 from sensor_msgs.msg import Image
-from gz.msgs10.stringmsg_pb2 import StringMsg
-from gz.transport13 import Node as GzNode
+from gz.msgs.stringmsg_pb2 import StringMsg
+from gz.transport import Node as GzNode
 
 from console_interfaces.general.console import start_console
 from gui_interfaces.general.measuring_threading_gui_harmonic import (
