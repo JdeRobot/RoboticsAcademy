@@ -191,6 +191,8 @@ RUN apt-get update && \
   ros-${ROS_DISTRO}-tf-transformations \
   ros-${ROS_DISTRO}-pcl-conversions \
   ros-${ROS_DISTRO}-pcl-msgs \
+  ros-${ROS_DISTRO}-navigation2 \
+  ros-${ROS_DISTRO}-nav2-bringup \
   ros-${ROS_DISTRO}-ompl\
   ros-${ROS_DISTRO}-unique-identifier-msgs \
   ros-${ROS_DISTRO}-service-msgs \
