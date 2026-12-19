@@ -37,15 +37,16 @@ find_library(ONNXRUNTIME_LIB NAMES onnxruntime)
 include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}
   ${CMAKE_CURRENT_SOURCE_DIR}/libs/include
-  ${ONNXRUNTIME_INCLUDE_DIR}
 )
+if(ONNXRUNTIME_INCLUDE_DIR)
+  include_directories(${ONNXRUNTIME_INCLUDE_DIR})
+endif()
 
 link_directories(${CMAKE_CURRENT_SOURCE_DIR}/libs)
 
 add_library(${PROJECT_NAME} SHARED academy.cpp)
 target_link_libraries(${PROJECT_NAME}
   nlohmann_json::nlohmann_json
-  ${ONNXRUNTIME_LIB}
   rclcpp::rclcpp
   sensor_msgs::sensor_msgs
   nav_msgs::nav_msgs
@@ -56,6 +57,9 @@ target_link_libraries(${PROJECT_NAME}
   tf2_geometry_msgs::tf2_geometry_msgs
   common_interfaces_cpp::common_interfaces_cpp
 )
+if(ONNXRUNTIME_LIB)
+  target_link_libraries(${PROJECT_NAME} ${ONNXRUNTIME_LIB})
+endif()
 
 add_executable(academyCode main.cpp)
 target_link_libraries(academyCode
@@ -65,7 +69,6 @@ target_link_libraries(academyCode
   nlohmann_json::nlohmann_json
   
   Boost::thread
-  ${ONNXRUNTIME_LIB}
   rclcpp::rclcpp
   sensor_msgs::sensor_msgs
   nav_msgs::nav_msgs
@@ -76,6 +79,9 @@ target_link_libraries(academyCode
   tf2_geometry_msgs::tf2_geometry_msgs
   common_interfaces_cpp::common_interfaces_cpp
 )
+if(ONNXRUNTIME_LIB)
+  target_link_libraries(academyCode ${ONNXRUNTIME_LIB})
+endif()
 
 install(TARGETS
   academyCode

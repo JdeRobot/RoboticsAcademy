@@ -114,6 +114,15 @@ RUN python3.14 -m pip install --no-cache-dir \
   websockets "fastapi[standard]" uvicorn sh asyncssh 'asyncssh[bcrypt,fido2,gssapi,ifaddr,pkcs11,pyOpenSSL]' python-lsp-server
 
 
+# Install ONNX Runtime C++ API
+RUN ORT_ARCH=$([ "$TARGETARCH" = "arm64" ] && echo "aarch64" || echo "x64") && \
+  wget -q "https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-linux-${ORT_ARCH}-1.22.0.tgz" -O /tmp/onnxruntime.tgz && \
+  tar -zxf /tmp/onnxruntime.tgz -C /tmp && \
+  cp -r /tmp/onnxruntime-linux-${ORT_ARCH}-1.22.0/include/* /usr/local/include/ && \
+  cp -r /tmp/onnxruntime-linux-${ORT_ARCH}-1.22.0/lib/* /usr/local/lib/ && \
+  ldconfig && \
+  rm -rf /tmp/onnxruntime*
+
 # websocket server dependency
 RUN python3.14 -m pip install --no-cache-dir websocket_server posix-ipc django djangorestframework \
   django-webpack-loader django-cors-headers asyncio
