@@ -280,6 +280,14 @@ feature_row:
       status: "running"
       order: 0;
 
+    - image_path: /assets/images/exercises/laser_slam/laser_slam_teaser.png
+      alt: "Laser SLAM"
+      title: "Laser SLAM"
+      excerpt: "Build a map while localizing the robot on it."
+      url: "/exercises/MobileRobots/laser_slam"
+      status: "running"
+      order: 0;
+
     - image_path: /assets/images/exercises/visibility_graph/visibility_graph_teaser.png
       alt: "Visibility Graph Navigation"
       title: "Visibility Graph Navigation"
