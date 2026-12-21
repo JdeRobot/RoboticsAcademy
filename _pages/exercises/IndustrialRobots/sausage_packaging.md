@@ -199,7 +199,9 @@ Use standard ROS 2 topics, services and actions for direct communication with th
 
 - `/hand_camera/image` and `/base_camera/image` - Subscribe to these topics to receive the images of the hand and base cameras. Message type: `sensor_msgs/msg/Image`
 
-- `/servo_node/start_servo` and `/servo_node/stop_servo` - Services to start and stop MoveIt Servo (only in the Sausage exercise servo world). Service type: `std_srvs/srv/Trigger`
+- `/servo_node/switch_command_type` - Service to choose the command MoveIt Servo follows, call it with `command_type` `1` (twist) before sending velocities (only in the Sausage exercise servo world). Service type: `moveit_msgs/srv/ServoCommandType`
+
+- `/servo_node/pause_servo` - Service to pause (`data` `true`) or resume (`data` `false`) MoveIt Servo (only in the Sausage exercise servo world). Service type: `std_srvs/srv/SetBool`
 
 - `/servo_node/delta_twist_cmds` - Publish to this topic the TCP velocity for MoveIt Servo, with `frame_id` `base_link`. Message type: `geometry_msgs/msg/TwistStamped`
 
