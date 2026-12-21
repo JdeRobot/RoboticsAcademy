@@ -39,7 +39,7 @@ set(COMMON_INTERFACES_LIB "/home/ws/install/common_interfaces_cpp/lib/libcommon_
 
 set(WEBGUI_ROS_DEPS  rclcpp::rclcpp std_msgs::std_msgs sensor_msgs::sensor_msgs cv_bridge::cv_bridge)
 set(WEBGUI_SYS_DEPS  Frequency  nlohmann_json::nlohmann_json ${OpenCV_LIBS})
-set(HAL_ROS_DEPS     ${ROS2_PACKAGES})
+set(HAL_ROS_DEPS     rclcpp::rclcpp rclcpp_action::rclcpp_action ros2srrc_data::ros2srrc_data control_msgs::control_msgs trajectory_msgs::trajectory_msgs builtin_interfaces::builtin_interfaces geometry_msgs::geometry_msgs nav_msgs::nav_msgs sensor_msgs::sensor_msgs std_msgs::std_msgs cv_bridge::cv_bridge)
 
 
 # --- libFrequency.so ---
