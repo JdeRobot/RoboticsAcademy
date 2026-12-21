@@ -43,9 +43,6 @@ RUN mkdir -p /opt/jderobot /home/ws/src && \
   /opt/jderobot/utils \
   && rm -f /opt/jderobot/Scenes/*.glb
 
-COPY entrypoint.sh /
-RUN chmod +x /entrypoint.sh
-
 ARG IMAGE_TAG
 ENV IMAGE_TAG=${IMAGE_TAG}
 
@@ -77,8 +74,6 @@ COPY --from=ra-base /tmp/app/react_frontend/webpack-stats.json /RoboticsAcademy/
 # Compiling and sourcing the workspace
 WORKDIR /home/ws
 RUN /bin/bash -c "source /opt/ros/lyrical/setup.bash; colcon build --symlink-install --continue-on-error; exit 0"
-RUN mv /usr/share/xsessions/LXDE.desktop /usr/share/xsessions/startlxde.desktop
-RUN python3.14 -m pip install --no-cache-dir websockets
 
 # Django server
 EXPOSE 7164
