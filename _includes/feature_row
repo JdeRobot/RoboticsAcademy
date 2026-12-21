@@ -106,9 +106,20 @@ assign feature_row = page.feature_row %} {% endif %}
   {% assign sorted = feature_row | sort: 'order' %} {% for f in sorted %} {% if
   f.url contains "://" %} {% capture f_url %}{{ f.url }}{% endcapture %} {% else
   %} {% capture f_url %}{{ f.url | relative_url }}{% endcapture %} {% endif %}
+  {% assign url_parts = f.url | split: "/" %}
+  {% assign f_category = "" %}
+  {% for part in url_parts %}
+    {% if part == "exercises" %}
+      {% assign f_category = url_parts[forloop.index] | default: "" %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
   <a
     class="exercise-card"
     href="{{ f_url }}"
+    data-title="{{ f.title | default: '' | escape }}"
+    data-category="{{ f_category | escape }}"
+    data-keywords="{{ f.alt | default: '' | escape }} {{ f.excerpt | default: '' | strip_html | escape }} {{ f.status | default: '' | escape }}"
     style='border-color: {% if f.status == "running" %}green{% elsif f.status == "prototype" %}orange{% else %}red{% endif %};'
   >
     <div class="exercise-item">

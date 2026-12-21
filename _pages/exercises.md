@@ -377,4 +377,173 @@ feature_row:
       order: 0;
 ---
 
+<style>
+.exercise-search-container {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.exercise-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 520px;
+  width: 100%;
+}
+
+.exercise-search-input {
+  width: 100%;
+  padding: 0.6rem 2.25rem 0.6rem 0.9rem;
+  font-size: 0.95rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.exercise-search-input:focus {
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+}
+
+.exercise-search-clear {
+  position: absolute;
+  right: 0.5rem;
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: #64748b;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  display: none;
+}
+
+.exercise-search-clear:hover {
+  color: #0f172a;
+}
+
+.exercise-search-count {
+  font-size: 0.9rem;
+  color: #475569;
+  margin: 0;
+}
+
+.exercise-no-results {
+  display: none;
+  margin: 1.5rem 0;
+  font-size: 1rem;
+  color: #64748b;
+}
+</style>
+
+<div class="exercise-search-container">
+  <div class="exercise-search-box">
+    <input
+      type="search"
+      id="exercise-search-input"
+      class="exercise-search-input"
+      placeholder="Search exercises by name, category, or keywords..."
+      aria-label="Search exercises"
+      autocomplete="off"
+    />
+    <button
+      type="button"
+      id="exercise-search-clear"
+      class="exercise-search-clear"
+      aria-label="Clear search"
+    >&times;</button>
+  </div>
+  <p id="exercise-search-count" class="exercise-search-count" aria-live="polite"></p>
+</div>
+
 {% include feature_row %}
+
+<p id="exercise-no-results" class="exercise-no-results">
+  No exercises found matching your search.
+</p>
+
+<script>
+(function () {
+  var input = document.getElementById("exercise-search-input");
+  var clearBtn = document.getElementById("exercise-search-clear");
+  var countEl = document.getElementById("exercise-search-count");
+  var noResultsEl = document.getElementById("exercise-no-results");
+  var cards = Array.prototype.slice.call(
+    document.querySelectorAll(".exercise-card")
+  );
+  var total = cards.length;
+
+  function formatCategory(raw) {
+    return (raw || "")
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/[_-]+/g, " ")
+      .toLowerCase();
+  }
+
+  var searchable = cards.map(function (card) {
+    var title = (card.getAttribute("data-title") || "").toLowerCase();
+    var categoryRaw = (card.getAttribute("data-category") || "").toLowerCase();
+    var categorySpaced = formatCategory(card.getAttribute("data-category"));
+    var keywords = (card.getAttribute("data-keywords") || "").toLowerCase();
+    return {
+      card: card,
+      text: [title, categoryRaw, categorySpaced, keywords].join(" ")
+    };
+  });
+
+  function updateCount(visible, query) {
+    if (!query) {
+      countEl.textContent =
+        "Showing " + total + " " + (total === 1 ? "exercise" : "exercises");
+      return;
+    }
+    countEl.textContent =
+      "Showing " +
+      visible +
+      " of " +
+      total +
+      " matching " +
+      (visible === 1 ? "exercise" : "exercises");
+  }
+
+  function filterExercises() {
+    var query = input.value.trim().toLowerCase();
+    var terms = query ? query.split(/\s+/) : [];
+    var visible = 0;
+
+    clearBtn.style.display = query ? "block" : "none";
+
+    searchable.forEach(function (item) {
+      var match = terms.every(function (term) {
+        return item.text.indexOf(term) !== -1;
+      });
+      item.card.style.display = match ? "" : "none";
+      if (match) {
+        visible += 1;
+      }
+    });
+
+    noResultsEl.style.display = visible === 0 ? "block" : "none";
+    updateCount(visible, query);
+  }
+
+  input.addEventListener("input", filterExercises);
+  input.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && input.value) {
+      input.value = "";
+      filterExercises();
+    }
+  });
+  clearBtn.addEventListener("click", function () {
+    input.value = "";
+    filterExercises();
+    input.focus();
+  });
+
+  filterExercises();
+})();
+</script>
+
