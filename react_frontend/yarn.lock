@@ -5868,10 +5868,10 @@ jderobot-commsmanager@1.1.4:
     uuid "^14.0.1"
     websocket-ts "^2.3.0"
 
-jderobot-ide-interface@0.4.97:
-  version "0.4.97"
-  resolved "https://registry.yarnpkg.com/jderobot-ide-interface/-/jderobot-ide-interface-0.4.97.tgz#1e6ca6a286a16b27a321ee1104f0bc1e20cf223d"
-  integrity sha512-eS+cfn+/V29APcr3N30HxKm01MqK44F0J2pkhZ8an5ZAX/HRScR4VX96vBLtogVQHvCPhi6Q5UY3SMuEuYG5iw==
+jderobot-ide-interface@0.4.99:
+  version "0.4.99"
+  resolved "https://registry.yarnpkg.com/jderobot-ide-interface/-/jderobot-ide-interface-0.4.99.tgz#d7725104223d45022c472a7c21922af92f756ff1"
+  integrity sha512-wFFrIz8zcySa9MjdBIOad21qHI3o8ewu/JdOhdxGwv91ijim00YhjG/1413KDZG+W0NMnTd39qt6yYlncdMICw==
   dependencies:
     "@arizeai/point-cloud" "^4.1.0"
     "@codemirror/lang-cpp" "^6.0.3"
