@@ -546,3 +546,7 @@ class TemplateTests(TestCase):
         result = select_template("cpp-ros2")
         self.assertIn("rclcpp", result)
         self.assertIn("Node", result)
+        self.assertIn("#include <chrono>", result)
+        self.assertIn("#include <functional>", result)
+        self.assertIn("std::chrono_literals", result)
+        self.assertIn("rclcpp::TimerBase::SharedPtr timer_;", result)

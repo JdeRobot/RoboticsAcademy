@@ -79,6 +79,9 @@ def cpp_ros():
     return """#ifndef USER_NODE
 #define USER_NODE
 
+#include <chrono>
+#include <functional>
+
 #include "rclcpp/rclcpp.hpp"
 
 class UserNode : public rclcpp::Node {
@@ -87,6 +90,8 @@ class UserNode : public rclcpp::Node {
 public:
     UserNode() : Node("user_node")
     {
+        using namespace std::chrono_literals;
+
         // Change to control the frequency
         timer_ = create_wall_timer(100ms, std::bind(&UserNode::control_cycle, this));
 
@@ -99,6 +104,8 @@ public:
         // Your function
     };
 
+private:
+    rclcpp::TimerBase::SharedPtr timer_;
 };
 
 
