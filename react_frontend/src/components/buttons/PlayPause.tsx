@@ -7,6 +7,7 @@ import { states } from "jderobot-commsmanager";
 import { useIDE } from "jderobot-ide-interface";
 import { StyledHeaderButton } from "Styles/headers/HeaderMenu.styles";
 
+/** Show Pause while the app is running and Run when it can start. */
 const PlayPauseButton = () => {
   const theme = useAcademyTheme();
   const IDE = useIDE();

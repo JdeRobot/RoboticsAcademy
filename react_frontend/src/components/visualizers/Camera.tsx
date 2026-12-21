@@ -60,7 +60,11 @@ const reducer = (state: CameraState, action: CameraAction): CameraState => {
 // time frame size
 const timeFrameSize = 20;
 
-// camera
+/**
+ * Send timestamped 320 by 240 webcam frames as JPEGs. While running, each
+ * image acknowledgement triggers the next capture and provides a timestamp for
+ * measuring latency.
+ */
 const Camera = () => {
   const IDE = useIDE();
   const theme = useAcademyTheme();
@@ -145,7 +149,7 @@ const Camera = () => {
     }
   };
 
-  // handle and udpate camera state, depending on RAM state
+  // Follow the application state and send the next frame on acknowledgement.
   useEffect(() => {
     if (IDE.manager === null) {
       return;
@@ -189,11 +193,10 @@ const Camera = () => {
         });
 
         const elapsedTime = currTime - startTime;
-        // udpate after 1s
+        // Report frame rate and latency once per second.
         if (elapsedTime >= 1000) {
           const fps = Math.ceil(countFrames / (elapsedTime / 1000)).toFixed(0);
 
-          // udpate fps
           IDE.manager.send("gui", `introspection:${fps}/${latency.toFixed(0)}`);
 
           // reset count frames

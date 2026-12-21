@@ -5,8 +5,10 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { ErrorStudio, Home, projectLoader, Studio } from "Routes";
 
-// Clear stored state on app startup to ensure fresh state on every launch
-// This removes theme preferences, search filters, and other cached UI state
+/**
+ * Reset the theme and catalog search before the first render. Route changes
+ * within the app keep these preferences.
+ */
 const clearStoredState = () => {
   // Clear localStorage items (theme preferences)
   window.localStorage.removeItem("themeType");

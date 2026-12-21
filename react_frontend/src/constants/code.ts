@@ -1,3 +1,4 @@
+/** Python loop with a Frequency tick after each iteration. */
 export const defaultPythonCode = `import WebGUI
 import HAL
 import Frequency
@@ -8,6 +9,7 @@ while True:
     Frequency.tick()
 `;
 
+/** C++ exercise loop paced by a local Frequency instance. */
 export const defaultCppCode = `#include "HAL.hpp"
 #include "WebGUI.hpp"
 #include "Frequency.hpp"

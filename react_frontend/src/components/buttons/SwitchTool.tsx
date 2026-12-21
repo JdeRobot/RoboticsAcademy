@@ -4,6 +4,7 @@ import { useIDE } from "jderobot-ide-interface";
 import { Dropdown } from "./Dropdown";
 import React from "react";
 
+/** Select an IDE tool and hide the menu when there are no tools to switch. */
 const TerminateUniverseButton = () => {
   const theme = useAcademyTheme();
   const IDE = useIDE();

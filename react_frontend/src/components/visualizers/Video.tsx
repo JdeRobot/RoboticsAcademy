@@ -32,8 +32,12 @@ import {
 const CANVAS_WIDTH = 320;
 const CANVAS_HEIGHT = 240;
 const CAPTURE_FPS = 20; // Capture at 20 frames per second
-const CAPTURE_INTERVAL_MS = 1000 / CAPTURE_FPS; // 10ms
+const CAPTURE_INTERVAL_MS = 1000 / CAPTURE_FPS;
 
+/**
+ * Play a local video and send 320 by 240 JPEG frames to the GUI at a target of
+ * 20 frames per second. Pausing playback stops capture.
+ */
 const Video = () => {
   const theme = useAcademyTheme();
   const IDE = useIDE();
@@ -188,7 +192,7 @@ const Video = () => {
         const imageDataUrl = canvas.toDataURL("image/jpeg");
         // setCapturedFrame(imageDataUrl);
 
-        // Here you can send the imageDataUrl via WebSocket or any other method
+        // Append the capture time to the frame sent to the GUI.
         const performance_t = performance.now();
         const time = performance_t
           .toFixed(5)

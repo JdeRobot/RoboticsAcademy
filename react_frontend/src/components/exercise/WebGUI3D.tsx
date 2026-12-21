@@ -10,6 +10,11 @@ interface WebGUIPoint {
   color: Color;
 }
 
+/**
+ * Draw [x, y, z, r, g, b] points, scaling RGB channels from 0-255 to 0-1. New
+ * batches accumulate unless refreshPoints is set. A reset clears the points
+ * and calls setReset(false).
+ */
 const WebGUI3D = ({
   id,
   style,
@@ -103,6 +108,7 @@ const WebGUI3D = ({
   );
 };
 
+/** Render each frame with the current theme background. */
 function Scene() {
   const { scene, camera, gl } = useThree();
   const theme = useAcademyTheme();

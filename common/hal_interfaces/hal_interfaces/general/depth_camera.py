@@ -1,10 +1,17 @@
+"""Read depth images and camera calibration from separate ROS 2 topics."""
+
 from rclpy.node import Node
 import sensor_msgs.msg
 import cv_bridge
 
 
 class DepthCameraNode(Node):
-    """Depth of an RGBD camera as raw float32 meters, plus its camera intrinsics."""
+    """Keep the latest depth frame and camera intrinsics.
+
+    The depth array keeps the source encoding and units. Its frame_id comes
+    from the image header. The calibration matrix k arrives independently
+    in CameraInfo. Each field is None until its own message arrives.
+    """
 
     def __init__(self, image_topic, info_topic, node_name="hal_depth_camera_node"):
         super().__init__(node_name)

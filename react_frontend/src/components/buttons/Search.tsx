@@ -102,6 +102,7 @@ const DEFAULT_FILTER_STATE: FilterState = {
   status: false,
 };
 
+/** Include the name in every search, then add the checked fields. */
 const filtersFromState = (state: FilterState): Filters[] => {
   const list: Filters[] = ["name"]; // name is always active
   if (state.tags) list.push("tags");
@@ -110,6 +111,7 @@ const filtersFromState = (state: FilterState): Filters[] => {
   return list;
 };
 
+/** Restore and save the optional search fields for the current session. */
 const FilterMenu = () => {
   const { appendFilterItem, setFilterItemsList } = useHomepage();
   const theme = useAcademyTheme();
@@ -244,6 +246,7 @@ const FilterMenu = () => {
   );
 };
 
+/** Display the original input and pass lowercase text to the catalog. */
 const SearchBar = () => {
   const { setSearchBarText } = useHomepage();
   const theme = useAcademyTheme();

@@ -3,6 +3,7 @@ import { StyledHeaderConnectButton } from "Styles/headers/HeaderMenu.styles";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { useIDE } from "jderobot-ide-interface";
 
+/** Start a backend connection and disable the button while the IDE loads. */
 const ConnectButton = () => {
   const theme = useAcademyTheme();
   const IDE = useIDE();

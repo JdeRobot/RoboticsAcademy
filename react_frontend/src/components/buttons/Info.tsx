@@ -3,6 +3,7 @@ import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import InfoIcon from "@mui/icons-material/InfoRounded";
 import React from "react";
 
+/** Open the Robotics Academy user guide in a new tab. */
 const InfoButton = () => {
   const theme = useAcademyTheme();
   const url = "https://jderobot.github.io/RoboticsAcademy/user_guide/";

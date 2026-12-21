@@ -5,6 +5,7 @@ import StopCircleRoundedIcon from "@mui/icons-material/StopCircleRounded";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import SyncRoundedIcon from "@mui/icons-material/SyncRounded";
 
+/** Stop the running world through the IDE execution manager. */
 const TerminateUniverseButton = () => {
   const theme = useAcademyTheme();
   const IDE = useIDE();

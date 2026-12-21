@@ -1,4 +1,4 @@
-# File Abstraction Layer
+"""Validate file operations and store exercise files on the local filesystem."""
 
 from abc import ABC, abstractmethod
 import os
@@ -13,12 +13,11 @@ from .exceptions import (
 
 
 class FAL(ABC):
-    """
-    Abstract base class defining the File Abstraction Layer (FAL) interface.
+    """File operations shared by the project API and its storage backends.
 
-    Provides a unified API for file and directory operations used by
-    RoboticsAcademy exercises. Concrete implementations handle different
-    storage backends (local filesystem, remote, etc.).
+    Implementations call the base methods to validate paths before doing
+    any I/O. InvalidPath signals a rejected path, ResourceNotExists a missing
+    source and ResourceAlreadyExists a destination that is already in use.
     """
 
     def __init__(self, academy="", helper=""):
@@ -44,7 +43,7 @@ class FAL(ABC):
         return self.path_join(self.helper, exercise_id)
 
     def exercise_helper_path(self, project_id, language) -> str:
-        """Return the path to the language-specific template directory for an exercise."""
+        """Return the template directory for the project and language."""
         return self.path_join(self.helpers_path(project_id), f"{language}_template/")
 
     @abstractmethod
@@ -54,7 +53,7 @@ class FAL(ABC):
 
     @abstractmethod
     def exists(self, path: str) -> bool:
-        """Return file size if exists, 0 if directory, -1 if not found."""
+        """Return the file size in bytes, zero for directories or -1 if missing."""
         pass
 
     @abstractmethod
@@ -69,7 +68,7 @@ class FAL(ABC):
 
     @abstractmethod
     def create(self, path: str, content):
-        """Create a new text file at path with given content. Raises InvalidPath or ResourceAlreadyExists."""
+        """Create a text file at an unused path that does not contain ".."."""
         if ".." in path:
             raise InvalidPath(path)
 
@@ -78,7 +77,7 @@ class FAL(ABC):
 
     @abstractmethod
     def create_binary(self, path: str, content):
-        """Create a new binary file at path with given content. Raises InvalidPath or ResourceAlreadyExists."""
+        """Create a binary file at an unused path that does not contain ".."."""
         if ".." in path:
             raise InvalidPath(path)
 
@@ -87,21 +86,21 @@ class FAL(ABC):
 
     @abstractmethod
     def write(self, path: str, content):
-        """Overwrite an existing text file at path. Raises ResourceNotExists if missing."""
+        """Replace the text of an existing file, even if the new text is empty."""
         size = self.exists(path)
         if size < 0:
             raise ResourceNotExists(path)
 
     @abstractmethod
     def write_binary(self, path: str, content):
-        """Overwrite an existing binary file at path. Raises ResourceNotExists if missing."""
+        """Replace the contents of an existing file with bytes."""
         size = self.exists(path)
         if size < 0:
             raise ResourceNotExists(path)
 
     @abstractmethod
     def read(self, path: str):
-        """Read and return text content of file at path. Raises InvalidPath or ResourceNotExists."""
+        """Read text from an existing path that does not contain ".."."""
         if ".." in path:
             raise InvalidPath(path)
 
@@ -110,7 +109,7 @@ class FAL(ABC):
 
     @abstractmethod
     def read_binary(self, path: str):
-        """Read and return binary content of file at path. Raises InvalidPath or ResourceNotExists."""
+        """Read bytes from an existing path that does not contain ".."."""
         if ".." in path:
             raise InvalidPath(path)
 
@@ -119,7 +118,7 @@ class FAL(ABC):
 
     @abstractmethod
     def listdirs(self, path: str):
-        """Return list of subdirectory names at path. Raises InvalidPath or ResourceNotExists."""
+        """Return the names of immediate subdirectories."""
         if ".." in path:
             raise InvalidPath(path)
 
@@ -131,7 +130,7 @@ class FAL(ABC):
 
     @abstractmethod
     def listfiles(self, path: str):
-        """Return list of file names at path. Raises InvalidPath or ResourceNotExists."""
+        """Return the names of files directly inside a directory."""
         if ".." in path:
             raise InvalidPath(path)
 
@@ -143,7 +142,7 @@ class FAL(ABC):
 
     @abstractmethod
     def list_formatted(self, path: str, base_group: str):
-        """Return formatted directory listing for the file explorer UI."""
+        """Build a directory tree for the explorer under the given group."""
         if ".." in path:
             raise InvalidPath(path)
 
@@ -155,7 +154,7 @@ class FAL(ABC):
 
     @abstractmethod
     def mkdir(self, path: str):
-        """Create a new directory at path. Raises InvalidPath or ResourceAlreadyExists."""
+        """Create a directory at an unused path that does not contain ".."."""
         if ".." in path:
             raise InvalidPath(path)
 
@@ -164,7 +163,7 @@ class FAL(ABC):
 
     @abstractmethod
     def renamefile(self, old_path: str, new_path: str):
-        """Rename a file from old_path to new_path. Raises InvalidPath, ResourceNotExists, or ResourceAlreadyExists."""
+        """Move an existing file to an unused path that does not contain ".."."""
         if ".." in new_path:
             raise InvalidPath(new_path)
 
@@ -176,7 +175,7 @@ class FAL(ABC):
 
     @abstractmethod
     def renamedir(self, old_path: str, new_path: str):
-        """Rename a directory from old_path to new_path. Raises InvalidPath, ResourceNotExists, or ResourceAlreadyExists."""
+        """Move a directory to an unused path that does not contain ".."."""
         if ".." in new_path:
             raise InvalidPath(new_path)
 
@@ -188,7 +187,7 @@ class FAL(ABC):
 
     @abstractmethod
     def removefile(self, path: str):
-        """Delete a file at path. Raises InvalidPath or ResourceNotExists."""
+        """Delete a file, raising ResourceNotExists for a directory."""
         if ".." in path:
             raise InvalidPath(path)
 
@@ -201,7 +200,7 @@ class FAL(ABC):
 
     @abstractmethod
     def removedir(self, path: str):
-        """Delete a directory and all its contents. Raises InvalidPath or ResourceNotExists."""
+        """Delete a directory and all its contents."""
         if ".." in path:
             raise InvalidPath(path)
 
@@ -213,7 +212,7 @@ class FAL(ABC):
 
     @abstractmethod
     def dir_size(self, path):
-        """Return total size in bytes of all files under path. Raises InvalidPath or ResourceNotExists."""
+        """Return the total size in bytes of the files under a directory."""
         if ".." in path:
             raise InvalidPath(path)
 
@@ -242,14 +241,21 @@ class FAL_RA(FAL):
         FAL.__init__(self, base, helper)
 
     def academy_path(self) -> str:
+        """Return the filesystem directory under the academy root."""
         return self.path_join(self.academy, "filesystem")
 
     def path_join(self, a: str, b: str) -> str:
+        """Join the paths, rejecting a second path that starts with a slash."""
         if b.startswith("/"):
             raise InvalidPath(b)
         return os.path.join(a, b)
 
     def exists(self, path: str) -> bool:
+        """Return the file size in bytes or -1 if the path is missing.
+
+        Directories and empty files both return zero. Use isdir to tell
+        them apart.
+        """
         if not os.path.exists(path):
             return -1
 
@@ -259,12 +265,15 @@ class FAL_RA(FAL):
         return os.path.getsize(path)
 
     def isdir(self, path: str) -> bool:
+        """Check whether the local path points to a directory."""
         return os.path.isdir(path)
 
     def isfile(self, path: str) -> bool:
+        """Check whether the local path points to a regular file."""
         return os.path.isfile(path)
 
     def create(self, path: str, content):
+        """Create a text file at an unused path and set its mode to 0o777."""
         super().create(path, content)
 
         with open(path, "w") as f:
@@ -272,6 +281,7 @@ class FAL_RA(FAL):
         os.chmod(path, 0o777)
 
     def create_binary(self, path: str, content):
+        """Write bytes to a new file and set its mode to 0o777."""
         super().create_binary(path, content)
 
         with open(path, "wb") as f:
@@ -279,6 +289,7 @@ class FAL_RA(FAL):
         os.chmod(path, 0o777)
 
     def write(self, path: str, content):
+        """Replace the text in an existing file and reset its mode to 0o777."""
         super().write(path, content)
 
         with open(path, "w") as f:
@@ -286,6 +297,7 @@ class FAL_RA(FAL):
         os.chmod(path, 0o777)
 
     def write_binary(self, path: str, content):
+        """Replace the bytes in an existing file and reset its mode to 0o777."""
         super().write_binary(path, content)
 
         with open(path, "wb") as f:
@@ -293,6 +305,7 @@ class FAL_RA(FAL):
         os.chmod(path, 0o777)
 
     def read(self, path: str) -> str:
+        """Read text, reporting open or read errors as BinaryNotSupported."""
         super().read(path)
 
         try:
@@ -302,53 +315,63 @@ class FAL_RA(FAL):
             raise BinaryNotSupported(path)
 
     def read_binary(self, path: str) -> bytes:
+        """Return the file bytes without decoding them."""
         super().read_binary(path)
 
         with open(path, "rb") as f:
             return f.read()
 
     def listdirs(self, path: str):
+        """List immediate subdirectory names in filesystem order."""
         super().listdirs(path)
 
         return [d for d in os.listdir(path) if self.isdir(self.path_join(path, d))]
 
     def listfiles(self, path: str):
+        """List file names in filesystem order without descending into folders."""
         super().listfiles(path)
 
         return [d for d in os.listdir(path) if self.isfile(self.path_join(path, d))]
 
     def list_formatted(self, path: str, base_group: str):
+        """Build the explorer tree with paths relative to the given directory."""
         super().list_formatted(path, base_group)
 
         return list_dir(path, path, base_group=base_group)
 
     def mkdir(self, path: str):
+        """Create missing parents and set the new directory mode to 0o777."""
         super().mkdir(path)
 
         os.makedirs(path)
         os.chmod(path, mode=0o777)
 
     def renamefile(self, old_path: str, new_path: str):
+        """Move a file to an unused path on the same filesystem."""
         super().renamefile(old_path, new_path)
 
         os.rename(old_path, new_path)
 
     def renamedir(self, old_path: str, new_path: str):
+        """Move a directory and its contents to an unused path."""
         super().renamedir(old_path, new_path)
 
         os.rename(old_path, new_path)
 
     def removefile(self, path: str):
+        """Delete one local file, leaving its parent directory in place."""
         super().removefile(path)
 
         os.remove(path)
 
     def removedir(self, path: str):
+        """Remove the directory and its contents recursively."""
         super().removedir(path)
 
         shutil.rmtree(path)
 
     def dir_size(self, path):
+        """Sum file sizes in bytes below the directory, skipping symbolic links."""
         super().dir_size(path)
 
         total_size = 0

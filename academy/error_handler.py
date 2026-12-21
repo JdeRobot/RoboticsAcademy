@@ -39,7 +39,13 @@ logger = logging.getLogger(__name__)
 
 
 def error_wrapper(type: str, param: list[str | tuple] = []):
-    """Decorator for API views with parameter validation and error handling."""
+    """Wrap an API view with request validation and JSON error responses.
+
+    The view receives a copy of the file access object and the request.
+    POST parameters come from the body. Other methods use the query string.
+    Known errors supply their own status codes. Decode errors return 422
+    and unexpected exceptions return 500.
+    """
 
     def decorated(func):
         @wraps(func)
@@ -72,8 +78,12 @@ def error_wrapper(type: str, param: list[str | tuple] = []):
 
 
 def check_parameters(request, param: list[str | tuple]):
-    """Validate required request parameters."""
+    """Require each named parameter and check the length of its value.
 
+    A name alone requires a nonempty value. A pair (name, limit) requires
+    a length strictly greater than limit. Use -1 to allow an empty value
+    while still rejecting a missing key or None.
+    """
     for p in param:
         min_len = 0
         if type(p) is tuple:

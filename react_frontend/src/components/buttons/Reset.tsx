@@ -5,6 +5,7 @@ import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { StyledHeaderButton } from "Styles/headers/HeaderMenu.styles";
 import { useIDE } from "jderobot-ide-interface";
 
+/** Reset the application without selecting another world. */
 const ResetButton = () => {
   const theme = useAcademyTheme();
   const IDE = useIDE();

@@ -3,7 +3,10 @@ import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import VideocamOffOutlinedIcon from "@mui/icons-material/VideocamOffOutlined";
 import { StyledImageContainer } from "Styles/exercise/WebGUIImage.styles";
 
-// camera
+/**
+ * Show the image or a placeholder if src is empty. Set fit to keep the entire
+ * image visible at its original aspect ratio.
+ */
 const WebGUIImage = ({
   style,
   id,

@@ -1,3 +1,5 @@
+"""Read ROS 2 camera frames and convert them to BGR images."""
+
 from rclpy.node import Node
 import sensor_msgs.msg
 from math import pi as PI
@@ -52,7 +54,6 @@ def imageMsg2Image(img, bridge):
     Returns:
         Image object with BGR data, or None if the message is empty.
     """
-
     if len(img.data) == 0:
         return None
 

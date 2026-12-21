@@ -18,6 +18,7 @@ import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { CppIcon, PythonIcon, RosIcon } from "Icons/index";
 import { StyledTemplatesTitle } from "Styles/fileCreator/fileCreator.styles";
 
+/** New file form values, including the template ID sent to the server. */
 export interface newTemplate {
   fileType: string;
   fileName: string;
@@ -30,6 +31,10 @@ const initialNewFileModalData: newTemplate = {
   templateType: "empty",
 };
 
+/**
+ * Collect the new file name and template. Python and C++ selections require
+ * the corresponding .py or .cpp extension.
+ */
 const CreateAction = ({
   onSubmit,
   isOpen,

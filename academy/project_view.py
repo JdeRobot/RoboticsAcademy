@@ -59,7 +59,7 @@ def is_binary_mimetype(file_path):
         file_path: Path or filename to check.
 
     Returns:
-        True if binary, False otherwise.
+        True for unknown types and for application, image, video or audio files.
     """
     mime_type, _ = mimetypes.guess_type(file_path)
     return mime_type is None or mime_type.startswith(
@@ -77,7 +77,7 @@ def list_dir(base_dir, directory, access_old=True, base_group=""):
         base_group: Group label for children.
 
     Returns:
-        A list of Entry objects.
+        Entries sorted by name, ignoring case and listing directories first.
     """
     entries = os.listdir(directory)
     values = []
@@ -112,7 +112,7 @@ def list_dir(base_dir, directory, access_old=True, base_group=""):
 
 
 def check_exist(fal, path, file_list, folder):
-    """Recursively searches the directory tree for the file.
+    """Search the tree for a file or directory with the given relative path.
 
     Args:
         fal: File Abstraction Layer instance.

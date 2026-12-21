@@ -1,3 +1,5 @@
+"""Publish linear and angular velocity together in a ROS 2 Twist."""
+
 from geometry_msgs.msg import Twist
 from rclpy.node import Node
 import rclpy
@@ -8,7 +10,11 @@ if not rclpy.ok():
 
 ### HAL INTERFACE ###
 class MotorsNode(Node):
-    """ROS2 node that publishes linear and angular velocity commands to a robot."""
+    """Publish velocity commands while keeping the last value on the other axis.
+
+    Both velocities start at zero. The node accepts maxV and maxW but sends
+    the supplied values without applying these limits.
+    """
 
     def __init__(self, topic, maxV, maxW):
 

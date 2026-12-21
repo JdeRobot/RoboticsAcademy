@@ -46,6 +46,10 @@ const base_file = {
   files: [],
 };
 
+/**
+ * Connect the studio IDE to project files, world settings, the editor and the
+ * available viewers.
+ */
 const ExerciseContainer = ({
   project,
   name,
@@ -69,6 +73,7 @@ const ExerciseContainer = ({
     return zip;
   }
 
+  /** Build the run archive from the saved project tree. */
   const getUserZip = async (id: string, entrypoint: Entry, user?: string) => {
     const files = await getFileList(id, user);
     const jsonFiles = JSON.parse(files);
@@ -76,6 +81,10 @@ const ExerciseContainer = ({
     return zip;
   };
 
+  /**
+   * Package the language helpers separately. Python entry points also need the
+   * shared interfaces from common.zip.
+   */
   const getExtraZip = async (
     id: string,
     entrypoint: Entry,
@@ -125,6 +134,10 @@ const ExerciseContainer = ({
     },
   };
 
+  /**
+   * Adapt the launch settings for the IDE, which also includes the selected
+   * tools in its driver list.
+   */
   const getWorldConfig = async (id: string, world: string) => {
     const worldConfig = await getRoboticsBackendWorld(id, world);
 

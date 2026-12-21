@@ -1,3 +1,5 @@
+"""Detect objects with the SSD Inception model bundled in /resources/models."""
+
 import cv2
 import os
 
@@ -193,6 +195,12 @@ LABEL_MAP = {
 
 
 class BoundingBox:
+    """One detection in the original image's pixel coordinates.
+
+    The id is the numeric class index. The class_id field holds its label
+    from LABEL_MAP. The score is the model's confidence in that class.
+    """
+
     def __init__(self, identifier, class_id, score, xmin, ymin, xmax, ymax):
         self.id = identifier
         self.class_id = class_id
@@ -216,10 +224,18 @@ class BoundingBox:
 
 
 class NeuralNetwork:
+    """OpenCV detector loaded from the frozen TensorFlow graph and its config."""
+
     def __init__(self):
         self.net = cv2.dnn.readNetFromTensorflow(FROZEN_GRAPH, PB_TXT)
 
     def detect(self, img):
+        """Run the detector on a BGR image and return the raw detection rows.
+
+        The network takes a normalized 300 by 300 RGB image. Each output row
+        contains the image index, class index, confidence and normalized box
+        coordinates in xmin, ymin, xmax, ymax order.
+        """
         self.net.setInput(
             cv2.dnn.blobFromImage(
                 img,
@@ -234,8 +250,12 @@ class NeuralNetwork:
 
         return cvOut[0, 0, :, :]
 
-    # Get bounding boxes function
     def getBoundingBoxes(self, img):
+        """Return a BoundingBox for each detection, in model output order.
+
+        Scale x by the original image width and y by its height. Callers can
+        filter the boxes by score if they need a confidence threshold.
+        """
         rows = img.shape[0]
         cols = img.shape[1]
         detections = self.detect(img)

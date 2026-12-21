@@ -3,6 +3,7 @@ import { Entry } from "jderobot-ide-interface";
 import JSZip from "jszip";
 import { RefObject } from "react";
 
+/** Download the source as a .cpp file for cpp or a .py file otherwise. */
 export const saveCode = (
   fileName: string,
   python_code: string,
@@ -25,19 +26,26 @@ export const saveCode = (
   }, 0);
 };
 
+/** Listen for an event on document until the same listener is removed. */
 export function subscribe(eventName: string, listener: (e: unknown) => void) {
   document.addEventListener(eventName, listener);
 }
 
+/** Remove the listener passed to subscribe for this event name. */
 export function unsubscribe(eventName: string, listener: (e: unknown) => void) {
   document.removeEventListener(eventName, listener);
 }
 
+/** Dispatch a document event with the supplied value in event.detail. */
 export function publish(eventName: string, extra?: unknown) {
   const event = new CustomEvent(eventName, { detail: extra });
   document.dispatchEvent(event);
 }
 
+/**
+ * Add the language template tree to the run archive, preserving folders and
+ * adapting C++ helpers to the selected entry point.
+ */
 export const zipHelperFiles = async (
   zip: JSZip,
   files: Entry[],
@@ -61,6 +69,10 @@ export const zipHelperFiles = async (
   }
 };
 
+/**
+ * Copy a helper into the archive. In C++ text files, replace the first
+ * academy.cpp reference with the entry point path.
+ */
 const zipHelperFile = async (
   zip: JSZip,
   file_path: string,
@@ -84,6 +96,7 @@ const zipHelperFile = async (
   zip.file(file_name, content);
 };
 
+/** Copy a helper directory recursively, using the binary flag on each file. */
 const zipHelperFolder = async (
   zip: JSZip,
   file: Entry,
@@ -115,6 +128,10 @@ const zipHelperFolder = async (
   }
 };
 
+/**
+ * Fetch project files into the supplied archive, preserving the directory tree
+ * and binary content.
+ */
 export const zipCodeFiles = async (
   zip: JSZip,
   files: Entry[],
@@ -130,6 +147,7 @@ export const zipCodeFiles = async (
   }
 };
 
+/** Fetch a project file by path and store it by name in the current folder. */
 const zipCodeFile = async (
   zip: JSZip,
   file: Entry,
@@ -140,6 +158,7 @@ const zipCodeFile = async (
   zip.file(file.name, content, { binary: file.binary });
 };
 
+/** Recreate a project directory and its children in the archive. */
 const zipCodeFolder = async (
   zip: JSZip,
   file: Entry,
@@ -162,6 +181,7 @@ const zipCodeFolder = async (
   }
 };
 
+/** Cancel pending browser timers using their React refs. */
 export const clearTimeouts = (timeoutsRef: RefObject<number | null>[]) => {
   for (const element of timeoutsRef) {
     if (element.current) {

@@ -102,8 +102,13 @@ const lightTheme: AcademyTheme = {
 };
 
 const AcademyThemeContext = createContext(darkTheme);
+/** Read the active palette, viewer colors and theme switcher. */
 export const useAcademyTheme = () => useContext(AcademyThemeContext);
 
+/**
+ * Provide a custom academy theme if supplied. Otherwise, save light and dark
+ * mode changes in local storage and apply them with a view transition.
+ */
 export const AcademyThemeProvider = ({
   theme,
   children,

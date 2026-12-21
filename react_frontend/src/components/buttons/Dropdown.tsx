@@ -6,6 +6,10 @@ import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { ReactNode, useRef, useState } from "react";
 import React from "react";
 
+/**
+ * Pass the selected value to the setter and close the menu on selection or an
+ * outside click.
+ */
 export const Dropdown = ({
   id,
   title,

@@ -4,6 +4,7 @@ import { AcademyHeader } from "Components/headers";
 import { StyledStubBackground } from "Styles/pages/Project.styles";
 import { HomepageProvider } from "Contexts/HomepageContext";
 
+/** Share search filters between the header and the lazy-loaded catalog. */
 const App = () => {
   const theme = useAcademyTheme();
   const AcademyContainer = lazy(

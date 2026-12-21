@@ -1,15 +1,17 @@
 import { Snippet } from "jderobot-ide-interface";
 
+/** HAL and WebGUI completions available in one exercise. */
 export interface SnippetGroup {
   hal: Snippet[];
   webgui: Snippet[];
 }
 
+/** Snippet groups keyed by an underscore followed by the exercise ID. */
 export interface SnippetCollection {
   [key: string]: SnippetGroup;
 }
 
-// HAL & GUI Auto Complete Objects
+/** Look up method completions by exercise ID and module. */
 export const guiAndHalAutoCompleteObj: SnippetCollection = {
   _follow_line: {
     hal: [
@@ -1850,6 +1852,7 @@ export const guiAndHalAutoCompleteObj: SnippetCollection = {
   },
 };
 
+/** Frequency completions shared by exercises in the snippet collection. */
 export const frequencyAutoCompleteObj: Snippet[] = [
   {
     type: "method",

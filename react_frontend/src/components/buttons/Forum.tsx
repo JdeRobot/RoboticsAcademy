@@ -3,6 +3,7 @@ import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import ForumRoundedIcon from "@mui/icons-material/ForumRounded";
 import React from "react";
 
+/** Open Robotics Academy discussions in a new tab. */
 const ForumButton = () => {
   const theme = useAcademyTheme();
 

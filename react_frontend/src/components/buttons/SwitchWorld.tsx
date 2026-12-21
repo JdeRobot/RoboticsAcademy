@@ -4,6 +4,7 @@ import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { useIDE } from "jderobot-ide-interface";
 import { Dropdown } from "./Dropdown";
 
+/** Select a project world and hide the menu when the list is empty. */
 const TerminateUniverseButton = () => {
   const theme = useAcademyTheme();
   const IDE = useIDE();

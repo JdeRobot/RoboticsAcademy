@@ -10,6 +10,7 @@ import {
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { getExerciseList } from "Api";
 
+/** Filter the catalog by any selected field, ignoring case. */
 const AcademyContainer = () => {
   const { getSearchBarText, getFilterItemsList } = useHomepage();
   const theme = useAcademyTheme();

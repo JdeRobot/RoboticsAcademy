@@ -27,6 +27,7 @@ import {
 } from "Components/buttons";
 import { states } from "jderobot-commsmanager";
 import { useIDE } from "jderobot-ide-interface";
+/** Show project controls and an optional link to the exercise page. */
 const ExerciseHeader = ({ url }: { url?: string }) => {
   const theme = useAcademyTheme();
   const IDE = useIDE();
@@ -67,6 +68,7 @@ const ExerciseHeader = ({ url }: { url?: string }) => {
   );
 };
 
+/** Show Connect while idle and the world, tool and run controls otherwise. */
 const ExecutionControl = () => {
   const IDE = useIDE();
 

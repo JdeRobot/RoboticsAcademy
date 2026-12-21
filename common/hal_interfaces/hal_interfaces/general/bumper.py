@@ -1,3 +1,5 @@
+"""Combine the three Gazebo contact topics into one bumper reading."""
+
 from rclpy.node import Node
 from ros_gz_interfaces.msg import Contacts
 import rclpy

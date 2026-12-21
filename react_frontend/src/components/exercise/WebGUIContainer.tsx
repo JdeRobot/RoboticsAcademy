@@ -5,6 +5,7 @@ import { events, ManagerMsg, states } from "jderobot-commsmanager";
 import { useIDE } from "jderobot-ide-interface";
 import { ReactNode, RefObject, useEffect, useRef } from "react";
 
+/** Center the exercise view in a themed panel with an optional DOM ID. */
 const WebGUIContainer = ({
   id = "webgui-container",
   children,
@@ -34,6 +35,13 @@ const WebGUIContainer = ({
   );
 };
 
+/**
+ * Subscribe to manager and world changes at the top level of a component.
+ *
+ * When the tools are ready or the app is running, request the first frame once
+ * a second until an update arrives. Each update goes to updateCallback before
+ * the GUI sends its acknowledgement.
+ */
 export const connectApplication = (
   updateCallback: (data: unknown) => void,
   stateCallback?: (state: string) => void,

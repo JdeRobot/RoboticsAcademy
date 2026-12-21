@@ -1,3 +1,5 @@
+"""Expose ROS 2 laser scans using the JdeRobot angle convention."""
+
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 import sensor_msgs.msg
@@ -45,11 +47,10 @@ class LaserData:
 
 
 def laserScan2LaserData(scan):
-    """
-    Translates from ROS LaserScan to JderobotTypes LaserData.
-    @param scan: ROS LaserScan to translate
-    @type scan: LaserScan
-    @return a LaserData translated from scan
+    """Convert a LaserScan to LaserData without reordering the ranges.
+
+    Add pi/2 to both angle limits so that forward is pi/2 radians.
+    Keep distances in meters and convert the header timestamp to seconds.
     """
     laser = LaserData()
     laser.values = scan.ranges

@@ -69,6 +69,9 @@ class Robot(models.Model):
     Attributes:
         name: Unique name identifying the robot.
         launch_file_path: Path to the ROS launch file for this robot.
+        entity: Entity name used when spawning the robot.
+        extra_config: Additional settings passed to the robot launcher.
+        model_path: Path to the robot model.
     """
 
     name = models.CharField(max_length=100, blank=False, unique=True)
@@ -91,10 +94,10 @@ class Scene(models.Model):
     Attributes:
         name: Unique name identifying the scene.
         launch_file_path: Path to the ROS launch file for this scene.
-        tools_config: JSON string with tool configuration overrides.
         ros_version: ROS version used (ROS or ROS2).
-        type: Simulator type (none, gz, physical).
-        start_pose: List of starting poses for robots in this scene.
+        type: Environment type (none, gazebo, gz or physical).
+        tools_supported: Tools available in this scene via SceneSupportedTools.
+        model_path: Path to the scene model.
     """
 
     name = models.CharField(max_length=100, blank=False, unique=True)
@@ -122,7 +125,8 @@ class World(models.Model):
     Attributes:
         name: Unique name identifying the world.
         scene: Associated Scene instance.
-        robots: Associated Robots instances.
+        robots: Robot models and their starting poses via WorldRobots.
+        drivers_supported: Drivers available via WorldSupportedDrivers.
     """
 
     name = models.CharField(max_length=100, blank=False, unique=True)
@@ -152,11 +156,12 @@ class Exercise(models.Model):
         exercise_id: Unique string identifier for the exercise.
         name: Human-readable name of the exercise.
         description: Short description of the exercise goals.
-        tags: JSON-encoded list of tags (e.g. MULTILANGUAGE).
-        entrypoints: JSON-encoded list of additional entrypoints.
+        tags: List of tags such as MULTILANGUAGE, stored as a Python literal.
+        entrypoints: Additional entry points stored as a Python literal.
         status: Lifecycle status (ACTIVE, INACTIVE, PROTOTYPE).
-        worlds: Associated Universe instances via ExerciseWorlds.
-        tools: Associated Tool instances.
+        worlds: Worlds available to this exercise via ExerciseWorlds.
+        tools: Tools requested by the exercise.
+        drivers: Drivers requested by the exercise.
         url: Optional URL for additional exercise resources.
     """
 
@@ -199,13 +204,10 @@ class ExerciseWorlds(models.Model):
 
 
 class WorldRobots(models.Model):
-    """
-    Through model linking World and Robot with the number of instances of said robot.
+    """Starting poses for a robot in a world.
 
-    Attributes:
-        world: Related World instance.
-        robot: Related Robot instance.
-        instances: Number of instances of the robot in a world (defaults to 1).
+    The launcher gets one robot entry for each item in poses. Multiple
+    poses let a world use several instances of the same robot model.
     """
 
     world = models.ForeignKey(World, on_delete=models.CASCADE)
@@ -223,14 +225,7 @@ class WorldRobots(models.Model):
 
 
 class WorldSupportedDrivers(models.Model):
-    """
-    Through model linking World and Robot with the number of instances of said robot.
-
-    Attributes:
-        world: Related World instance.
-        driver: Related Driver instance.
-        instances: Number of instances of the robot in a world (defaults to 1).
-    """
+    """A driver available in a world and its world-specific configuration."""
 
     world = models.ForeignKey(World, on_delete=models.CASCADE)
     driver = models.ForeignKey(Driver, on_delete=models.CASCADE)
@@ -244,13 +239,10 @@ class WorldSupportedDrivers(models.Model):
 
 
 class SceneSupportedTools(models.Model):
-    """
-    Through model linking World and Robot with the number of instances of said robot.
+    """Tool settings for a particular scene.
 
-    Attributes:
-        world: Related World instance.
-        robot: Related Robot instance.
-        instances: Number of instances of the robot in a world (defaults to 1).
+    When building the launch settings, a scene's config overrides the
+    tool's base_config unless config is null or the string "None".
     """
 
     scene = models.ForeignKey(Scene, on_delete=models.CASCADE)

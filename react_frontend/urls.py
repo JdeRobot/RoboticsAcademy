@@ -1,3 +1,5 @@
+"""Route both the catalog and direct studio links to the React entry page."""
+
 from django.urls import path
 
 from react_frontend import views

@@ -2,13 +2,15 @@ import axios, { AxiosError } from "axios";
 import { Entry } from "jderobot-ide-interface";
 import { type Exercise, type ExerciseData } from "Types/exercises";
 
+/** Read a cookie by name, returning undefined if there is no unique match. */
 const getCookie = (name: string) => {
   const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`); //to get CSRF token among all the cookies in 'value'
+  const parts = value.split(`; ${name}=`);
   if (parts.length === 2) return parts.pop()?.split(";").shift();
   return undefined;
 };
 
+/** Set the Django CSRF header for requests that change project data. */
 const axiosExtra = () => ({
   headers: {
     "X-CSRFToken": getCookie("csrftoken"),
@@ -17,6 +19,10 @@ const axiosExtra = () => ({
 
 type ApiError = AxiosError<Record<string, string>, Record<string, unknown>>;
 
+/**
+ * Open a project session and add its ID to the editor settings. Load the world
+ * list separately with listWorlds.
+ */
 const getProjectData = async (
   projectId?: string,
 ): Promise<Omit<ExerciseData, "worlds">> => {
@@ -36,6 +42,10 @@ const getProjectData = async (
   }
 };
 
+/**
+ * Start a keepalive request to release the session when the page closes. The
+ * returned promise resolves without waiting for the server.
+ */
 const exitProject = async () => {
   const apiUrl = `/academy/exit_exercise/`;
 
@@ -64,6 +74,7 @@ const exitProject = async () => {
   // }
 };
 
+/** Fetch the catalog, including inactive exercises and prototypes. */
 const getExerciseList = async (): Promise<Exercise[]> => {
   const apiUrl = `/academy/get_exercise_list/`;
 
@@ -76,6 +87,7 @@ const getExerciseList = async (): Promise<Exercise[]> => {
   }
 };
 
+/** Return the available world names with the defaults first. */
 const listWorlds = async (project: string) => {
   if (!project) throw new Error("Current Project id is not set");
 
@@ -92,6 +104,10 @@ const listWorlds = async (project: string) => {
   }
 };
 
+/**
+ * Fetch the scene, robot instances, drivers and tool settings used to launch
+ * the selected world. Projects without worlds may omit drivers.
+ */
 const getRoboticsBackendWorld = async (project: string, world: string) => {
   if (!project) throw new Error("Current Project id is not set");
 
@@ -114,6 +130,10 @@ const getRoboticsBackendWorld = async (project: string, world: string) => {
   }
 };
 
+/**
+ * Read a file from the selected language template. In binary mode, decode the
+ * base64 response into a binary string.
+ */
 const getHelperFile = async (
   project: string,
   language: string,
@@ -144,6 +164,7 @@ const getHelperFile = async (
   }
 };
 
+/** Parse the helper file tree for one language into explorer entries. */
 const getHelperFileList = async (
   project: string,
   language: string,
@@ -164,6 +185,10 @@ const getHelperFileList = async (
   }
 };
 
+/**
+ * Return the project tree as a JSON string. Call JSON.parse before walking the
+ * entries.
+ */
 const getFileList = async (project: string, user?: string) => {
   if (!project) throw new Error("Current Project id is not set");
 
@@ -182,6 +207,10 @@ const getFileList = async (project: string, user?: string) => {
   }
 };
 
+/**
+ * Read a project-relative path as text or, in binary mode, a binary string
+ * decoded with atob.
+ */
 const getFile = async (
   project: string,
   fileName: string,
@@ -210,6 +239,7 @@ const getFile = async (
   }
 };
 
+/** Replace the text of an existing file. An empty string clears the file. */
 const saveFile = async (
   project: string,
   fileName: string,
@@ -237,6 +267,13 @@ const saveFile = async (
   }
 };
 
+/**
+ * Create a file with optional starter code. Pass an empty location for the
+ * project root.
+ *
+ * If the file shadows a helper, the server returns 412 after creating it. The
+ * optional warning callback runs before the promise rejects.
+ */
 const createFile = async (
   projectId: string,
   fileName: string,
@@ -276,6 +313,10 @@ const createFile = async (
   }
 };
 
+/**
+ * Move a file between project-relative paths, including the file name in both
+ * paths.
+ */
 const renameFile = async (
   projectId: string,
   path: string,
@@ -304,6 +345,7 @@ const renameFile = async (
   }
 };
 
+/** Delete a single file by its path relative to the project root. */
 const deleteFile = async (projectId: string, path: string, user?: string) => {
   if (!projectId) throw new Error("Current Project name is not set");
   if (!path) throw new Error("Path is not set");
@@ -325,6 +367,10 @@ const deleteFile = async (projectId: string, path: string, user?: string) => {
   }
 };
 
+/**
+ * Create a file from nonempty base64 content. Pass an empty location to upload
+ * to the project root.
+ */
 const uploadFile = async (
   projectId: string,
   fileName: string,
@@ -355,6 +401,7 @@ const uploadFile = async (
   }
 };
 
+/** Create a folder under location. A matching helper folder blocks creation. */
 const createFolder = async (
   projectId: string,
   location: string,
@@ -383,6 +430,10 @@ const createFolder = async (
   }
 };
 
+/**
+ * Report an execution event and log request failures without interrupting the
+ * run.
+ */
 const sendExecutionProbe = async (project: string, eventType: string) => {
   const apiUrl = "/academy/register_execution_probe/";
   const params = {
@@ -397,6 +448,10 @@ const sendExecutionProbe = async (project: string, eventType: string) => {
   }
 };
 
+/**
+ * Report an editor event with an optional last edit timestamp. Request
+ * failures only go to the console.
+ */
 const sendTypingProbe = async (
   project: string,
   eventType: string,
@@ -416,6 +471,7 @@ const sendTypingProbe = async (
   }
 };
 
+/** Move a folder and its contents to a new path within the project. */
 const renameFolder = async (
   projectId: string,
   path: string,
@@ -444,6 +500,7 @@ const renameFolder = async (
   }
 };
 
+/** Delete the selected project folder and all its contents. */
 const deleteFolder = async (projectId: string, path: string, user?: string) => {
   if (!projectId) throw new Error("Current Project name is not set");
   if (!path) throw new Error("Path is not set");

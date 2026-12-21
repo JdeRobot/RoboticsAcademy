@@ -1,3 +1,5 @@
+"""Publish bumper contacts from a laser when the Gazebo bumper plugin fails."""
+
 from rclpy.node import Node
 from ros_gz_interfaces.msg import Contacts, Contact
 import sensor_msgs.msg

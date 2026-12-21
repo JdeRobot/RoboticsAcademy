@@ -12,6 +12,10 @@ type FrequenciesData = {
   lat: number;
 };
 
+/**
+ * Show application frequency from manager updates. Negative values hide the
+ * real-time factor, frame rate or latency.
+ */
 const Frequencies = () => {
   const theme = useAcademyTheme();
   const IDE = useIDE();

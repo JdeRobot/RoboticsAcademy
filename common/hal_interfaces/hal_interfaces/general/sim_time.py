@@ -1,3 +1,5 @@
+"""Read simulation time from the ROS 2 clock."""
+
 from rclpy.node import Node
 from rclpy.qos import ReliabilityPolicy, QoSProfile, HistoryPolicy
 import rosgraph_msgs.msg
@@ -25,12 +27,7 @@ class SimTimeData:
 
 
 def simTime2SimTimeData(clock):
-    """
-    Translates from ROS Clock to JderobotTypes SimTimeData.
-    @param clock: ROS Clock to translate
-    @type clock: Clock
-    @return a SimTimeData translated from clock
-    """
+    """Copy the seconds and nanoseconds from a Clock message into SimTimeData."""
     clockData = SimTimeData()
     clockData.seconds = clock.clock.sec
     clockData.nanoseconds = clock.clock.nanosec

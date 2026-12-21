@@ -1,4 +1,12 @@
+"""Build the starter code that the editor puts in a new project file."""
+
+
 def select_template(template):
+    """Return the source text for a template ID.
+
+    The editor sends py-reactive, py-ros2, cpp-reactive or cpp-ros2.
+    An unknown ID returns an empty string so the new file starts empty.
+    """
     if template == "py-reactive":
         return python_reactive()
     elif template == "py-ros2":
@@ -11,6 +19,7 @@ def select_template(template):
 
 
 def python_reactive():
+    """Return a Python loop that calls Frequency.tick() on each pass."""
     return """import WebGUI
 import HAL
 import Frequency
@@ -25,6 +34,7 @@ while True:
 
 
 def python_ros():
+    """Return a Python node with ROS 2 startup, spin and shutdown code."""
     return """import rclpy
 from rclpy.node import Node
 import WebGUI
@@ -56,6 +66,7 @@ if __name__ == '__main__':
 
 
 def cpp_reactive():
+    """Return a C++ exercise loop with a Frequency object to pace it."""
     return """#include "HAL.hpp"
 #include "WebGUI.hpp"
 #include "Frequency.hpp"
@@ -76,6 +87,7 @@ void exercise() {
 
 
 def cpp_ros():
+    """Return a C++ ROS 2 node skeleton with a 100 ms control timer."""
     return """#ifndef USER_NODE
 #define USER_NODE
 

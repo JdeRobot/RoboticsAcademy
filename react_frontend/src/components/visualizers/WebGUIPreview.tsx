@@ -4,7 +4,7 @@ import { StyledWebGUIError } from "Styles/visualizers/WebGUIPreview.styles";
 import WebGUIContainer from "Components/exercise/WebGUIContainer";
 import React from "react";
 
-// camera
+/** Show the WebGUI import error inside the viewer so the editor stays open. */
 const WebGUIPreview = () => {
   const theme = useAcademyTheme();
 

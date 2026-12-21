@@ -4,6 +4,7 @@ import React from "react";
 import { useIDE } from "jderobot-ide-interface";
 import { Dropdown } from "./Dropdown";
 
+/** Switch between the editor, the viewers and the combined layout. */
 const LayoutButton = () => {
   const theme = useAcademyTheme();
   const IDE = useIDE();

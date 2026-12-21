@@ -1,3 +1,5 @@
+"""Stream GUI frames and Gazebo timing data over a WebSocket."""
+
 from datetime import datetime
 import json
 import threading
@@ -16,10 +18,10 @@ from robotics_application_manager import LogManager
 
 
 class MeasuringThreadingGUI:
-    """GUI interface using threading and measuring RTF data:
+    """Send GUI updates and report the real-time factor from Gazebo.
 
-    self.start() needs to be called at the end of the init method\n
-    The update_gui(self) method needs to be implemented
+    Implement the async update_gui method in a subclass. Call start once
+    at the end of its constructor, after all frame data is ready.
     """
 
     def __init__(self, host="ws://127.0.0.1:2303", freq=30.0, world_name="default"):
@@ -51,17 +53,17 @@ class MeasuringThreadingGUI:
         self.client = None
 
     def start(self):
-        # Initialize and start the WebSocket client thread
+        """Start the WebSocket and Gazebo statistics threads."""
         threading.Thread(
             target=self.launch_websocket, name="websocket_thread", daemon=True
         ).start()
 
-        # Initialize and start the RTF thread
         threading.Thread(
             target=self.get_real_time_factor, name="rtf_thread", daemon=True
         ).start()
 
     async def task_start(self):
+        """Run frame updates, frequency reports and message handling concurrently."""
         task1 = asyncio.create_task(self.gui_out_thread())
         task2 = asyncio.create_task(self.measure_and_send_frequency())
         task3 = asyncio.create_task(self.run_websocket())
@@ -70,13 +72,16 @@ class MeasuringThreadingGUI:
         await asyncio.gather(task1, task2, task3)
 
     def rtf_callback(self, msg: WorldStatistics):
+        """Store the latest Gazebo real-time factor rounded to two decimals."""
         with self.rtf_lock:
             self.real_time_factor = round(msg.real_time_factor, 2)
 
     def launch_websocket(self):
+        """Run the GUI tasks in a new event loop on the WebSocket thread."""
         asyncio.run(self.task_start())
 
     async def run_websocket(self):
+        """Handle incoming messages and clear the client when the connection ends."""
         try:
             async with connect(self.host) as websocket:
                 self.client = websocket
@@ -89,8 +94,7 @@ class MeasuringThreadingGUI:
             self.client = None
 
     def get_real_time_factor(self):
-        """Continuously calculates the real-time factor."""
-
+        """Subscribe to /world/<world_name>/stats and keep the subscriber alive."""
         node = Node()
         node.subscribe(
             WorldStatistics, f"/world/{self.world_name}/stats", self.rtf_callback
@@ -100,7 +104,11 @@ class MeasuringThreadingGUI:
             time.sleep(0.001)
 
     async def measure_and_send_frequency(self):
-        """Measures and sends the frequency of GUI updates and brain cycles."""
+        """Send timing statistics every two seconds.
+
+        The brain rate counts loop iterations, including those waiting for
+        an acknowledgement. The GUI rate comes from ideal_cycle in milliseconds.
+        """
         previous_time = datetime.now()
         while True:
             await asyncio.sleep(2)
@@ -129,10 +137,8 @@ class MeasuringThreadingGUI:
 
             await self.send_to_client(message)
 
-    # Process incoming messages to the GUI
     async def gui_in_thread(self, ws, message):
-
-        # In this case, incoming msgs can only be acks
+        """Allow the first frame on start and the next frame on each ack."""
         if "ack" in message:
             with self.ack_lock:
                 self.ack = True
@@ -143,13 +149,15 @@ class MeasuringThreadingGUI:
             LogManager.logger.error("Unsupported msg")
 
     async def update_gui(self):
-        """Prepares the data and calls the following method at the end to send it:\n
-        · send_to_client(data)
-        """
+        """Prepare one frame in a subclass and await self.send_to_client(data)."""
         pass
 
-    # Process outcoming messages from the GUI
     async def gui_out_thread(self):
+        """Run the output loop at the requested frequency in Hz.
+
+        Wait for the frontend to send start before the first update. After
+        each update, wait for an ack before sending another frame.
+        """
         while True:
             start_time = time.time()
             self.iteration_counter += 1
@@ -166,6 +174,7 @@ class MeasuringThreadingGUI:
             await asyncio.sleep(sleep_time)
 
     async def send_to_client(self, msg):
+        """Send a message on the active WebSocket and log send failures."""
         if self.client:
             try:
                 await self.client.send(msg)

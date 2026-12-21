@@ -13,6 +13,7 @@ import {
   StyledErrorMessage,
 } from "Styles/pages/Project.styles";
 
+/** Open the exercise named by the studio URL before rendering the editor. */
 export const loader = async ({
   params,
 }: {
@@ -21,6 +22,10 @@ export const loader = async ({
   return await getProjectData(params.proj_id);
 };
 
+/**
+ * Load the exercise WebGUI with a fallback if the import fails. Release the
+ * project session on pagehide or when leaving the route.
+ */
 const Exercise = () => {
   const hasRender = useRef(false);
   const data = useLoaderData<Omit<ExerciseData, "worlds">>();
@@ -68,6 +73,7 @@ const Exercise = () => {
   );
 };
 
+/** Show the single-session warning when the studio route fails to load. */
 export const ErrorBoundary = () => {
   const theme = useAcademyTheme();
 

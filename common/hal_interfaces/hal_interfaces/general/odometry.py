@@ -1,3 +1,5 @@
+"""Read the robot pose from ROS 2 odometry messages."""
+
 from rclpy.node import Node
 from math import asin, atan2, pi
 import nav_msgs.msg
@@ -47,26 +49,18 @@ class Pose3d:
 
 
 def quat2Yaw(qw, qx, qy, qz):
-    """
-    Translates from Quaternion to Yaw.
-    @param qw,qx,qy,qz: Quaternion values
-    @type qw,qx,qy,qz: float
-    @return Yaw value translated from Quaternion
-    """
-
+    """Return yaw in radians for a quaternion in (w, x, y, z) order."""
     rotateZa0 = 2.0 * (qx * qy + qw * qz)
     rotateZa1 = qw * qw + qx * qx - qy * qy - qz * qz
     return atan2(rotateZa0, rotateZa1)
 
 
 def quat2Pitch(qw, qx, qy, qz):
-    """
-    Translates from Quaternion to Pitch.
-    @param qw,qx,qy,qz: Quaternion values
-    @type qw,qx,qy,qz: float
-    @return Pitch value translated from Quaternion
-    """
+    """Return pitch in radians for a quaternion in (w, x, y, z) order.
 
+    Clamp the result to plus or minus pi/2 when rounding puts the sine
+    outside the range accepted by asin.
+    """
     rotateYa0 = -2.0 * (qx * qz - qw * qy)
     rotateY = 0.0
     if rotateYa0 >= 1.0:
@@ -80,24 +74,17 @@ def quat2Pitch(qw, qx, qy, qz):
 
 
 def quat2Roll(qw, qx, qy, qz):
-    """
-    Translates from Quaternion to Roll.
-    @param qw,qx,qy,qz: Quaternion values
-    @type qw,qx,qy,qz: float
-    @return Roll value translated from Quaternion
-    """
+    """Return roll in radians for a quaternion in (w, x, y, z) order."""
     rotateXa0 = 2.0 * (qy * qz + qw * qx)
     rotateXa1 = qw * qw - qx * qx - qy * qy + qz * qz
     return atan2(rotateXa0, rotateXa1)
 
 
 def odometry2Pose3D(odom):
-    """
-    Translates from ROS Odometry to JderobotTypes Pose3d.
-    @param odom: ROS Odometry to translate
-    @type odom: Odometry
-    @return a Pose3d translated from odom
+    """Convert ROS odometry to a Pose3d with the header timestamp in seconds.
 
+    Keep position in meters and store the orientation both as [w, x, y, z]
+    and as yaw, pitch and roll in radians.
     """
     pose = Pose3d()
     ori = odom.pose.pose.orientation
@@ -117,6 +104,8 @@ def odometry2Pose3D(odom):
 
 ### HAL INTERFACE ###
 class OdometryNode(Node):
+    """ROS 2 subscriber that keeps the most recent odometry message."""
+
     def __init__(self, topic, node_name="odometry_node"):
         super().__init__(node_name)
         self.sub = self.create_subscription(
@@ -129,10 +118,5 @@ class OdometryNode(Node):
         self.last_pose_ = msg
 
     def getPose3d(self):
-        """
-        Return the latest pose as a Pose3d object.
-
-        Returns:
-            Pose3d with position, orientation, and timestamp fields populated.
-        """
+        """Return the latest pose, using a default Odometry until a message arrives."""
         return odometry2Pose3D(self.last_pose_)

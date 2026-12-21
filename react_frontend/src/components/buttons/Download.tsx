@@ -4,6 +4,7 @@ import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { useIDE } from "jderobot-ide-interface";
 import { StyledHeaderButton } from "Styles/headers/HeaderMenu.styles";
 
+/** Ask the IDE to download the current project code. */
 const DownloadButton = () => {
   const theme = useAcademyTheme();
   const IDE = useIDE();

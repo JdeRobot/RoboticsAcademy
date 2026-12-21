@@ -1,10 +1,15 @@
-# Functions to start and close console
+"""Connect the Python process streams to the exercise console."""
+
 import os
 import sys
 
 
 def start_console():
-    # Get all the file descriptors and choose the latest one
+    """Redirect stdin, stdout and stderr to the selected pseudo-terminal.
+
+    The console uses the highest numbered entry in /dev/pts after skipping
+    the last directory entry. All three streams are opened for writing.
+    """
     fds = os.listdir("/dev/pts/")
     console_fd = str(max(map(int, fds[:-1])))
 
@@ -14,6 +19,7 @@ def start_console():
 
 
 def close_console():
+    """Close all three streams without restoring the original streams."""
     sys.stderr.close()
     sys.stdout.close()
     sys.stdin.close()

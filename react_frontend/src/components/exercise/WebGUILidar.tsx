@@ -11,6 +11,10 @@ import { type Color } from "@react-three/fiber";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import { useEffect, useState } from "react";
 
+/**
+ * Display LiDAR samples as [x, y, z, r, g, b] with the selected point shape.
+ * Set refreshPoints to replace the previous scan or reset to clear the cloud.
+ */
 const WebGUI3D = ({
   id,
   style,

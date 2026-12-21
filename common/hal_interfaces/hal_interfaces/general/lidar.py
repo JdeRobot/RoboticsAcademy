@@ -1,3 +1,5 @@
+"""Read ROS 2 point clouds and expose their coordinates and intensities."""
+
 from rclpy.node import Node
 import sensor_msgs.msg
 from math import pi as PI

@@ -2,6 +2,7 @@ import { createContext, ReactNode, useContext, useState } from "react";
 import { type Filters } from "Types/exercises";
 import React from "react";
 
+/** Search text and field selection shared by the catalog and its header. */
 export interface HomepageContextType {
   getSearchBarText: () => string;
   setSearchBarText: (text: string) => void;
@@ -18,8 +19,13 @@ const HomepageContext = createContext<HomepageContextType>({
   setFilterItemsList: () => {},
 });
 
+/** Read the catalog search controls from the nearest HomepageProvider. */
 export const useHomepage = () => useContext(HomepageContext);
 
+/**
+ * Search names and tags by default. Calling appendFilterItem toggles a field
+ * in the current selection.
+ */
 export function HomepageProvider({ children }: { children?: ReactNode }) {
   const [inputText, setInputText] = useState("");
   const [filterItemsList, setFilterItemsList] = useState<Filters[]>([

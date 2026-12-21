@@ -4,6 +4,7 @@ import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import { Link } from "react-router";
 import React from "react";
 
+/** Return to the parent academy route using client-side navigation. */
 const HomeButton = () => {
   const theme = useAcademyTheme();
 

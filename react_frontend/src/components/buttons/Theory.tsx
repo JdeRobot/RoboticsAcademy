@@ -3,6 +3,7 @@ import { useAcademyTheme } from "Contexts/AcademyThemeContext";
 import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import React from "react";
 
+/** Open the exercise page in a new tab when the project supplies a URL. */
 const TheoryButton = ({ url }: { url?: string }) => {
   const theme = useAcademyTheme();
 

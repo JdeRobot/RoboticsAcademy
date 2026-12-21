@@ -15,6 +15,7 @@ import {
 } from "Components/buttons";
 import React from "react";
 
+/** Show the catalog search and links to the user guide and forum. */
 const AcademyHeader = () => {
   const theme = useAcademyTheme();
 

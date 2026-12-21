@@ -12,6 +12,10 @@ import {
 import { type Exercise } from "Types/exercises";
 import FALLBACK_IMAGE from "../images/default_card.svg";
 
+/**
+ * Link to the studio using the exercise ID and fall back to the default image
+ * if the teaser fails to load.
+ */
 const ExerciseCard = ({
   exercise_id,
   name,

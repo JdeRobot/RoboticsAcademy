@@ -5,6 +5,7 @@ import DarkModeRoundedIcon from "@mui/icons-material/DarkModeRounded";
 import { useState } from "react";
 import React from "react";
 
+/** Toggle light and dark mode and show the icon for the next theme. */
 const ThemeButton = () => {
   const theme = useAcademyTheme();
   const [isDarkTheme, showDarkTheme] = useState<boolean>(

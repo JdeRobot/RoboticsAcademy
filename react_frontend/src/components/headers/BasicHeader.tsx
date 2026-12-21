@@ -9,6 +9,7 @@ import { ForumButton } from "Components/buttons";
 import { HomeButton, ThemeButton } from "Components/buttons";
 import { Link } from "react-router";
 
+/** Provide navigation on the error page without needing an active IDE. */
 const BasicHeader = () => {
   const theme = useAcademyTheme();
   return (

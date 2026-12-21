@@ -1,3 +1,6 @@
+"""Define file and parameter errors with the HTTP status used by error_wrapper."""
+
+
 class InvalidPath(Exception):
     """Exception raised when a path is not valid."""
 
@@ -35,7 +38,7 @@ class ResourceAlreadyExists(Exception):
 
 
 class ResourceAlreadyExistsHelpers(Exception):
-    """Exception raised for finding a resource that already exists in the helpers."""
+    """A project path conflicts with a helper in a language template (412)."""
 
     def __init__(self, msg):
         self.message = f"{msg} already exists in the helpers"
@@ -59,7 +62,7 @@ class ResourceNotExists(Exception):
 
 
 class BinaryNotSupported(Exception):
-    """Exception raised for trying to read a binary file."""
+    """The text reader could not open or decode the file (415)."""
 
     def __init__(self, msg):
         self.message = f"Reading {msg} is not supported"

@@ -11,6 +11,10 @@ import {
 } from "Api";
 import { CreateFile, type newTemplate } from "Components/fileCreator";
 
+/**
+ * Connect the Code explorer to the project API. The new file dialog passes its
+ * template choice and the helper conflict warning to createFile.
+ */
 export const fileExplorer = (warning: (msg: string) => void) => {
   return {
     name: "Code",
