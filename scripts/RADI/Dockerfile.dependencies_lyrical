@@ -164,6 +164,7 @@ RUN apt-get update && \
   ros-${ROS_DISTRO}-geometry-msgs \
   ros-${ROS_DISTRO}-image-transport \
   ros-${ROS_DISTRO}-nav-msgs \
+  ros-${ROS_DISTRO}-onnxruntime-vendor \
   ros-${ROS_DISTRO}-pluginlib \
   ros-${ROS_DISTRO}-rclcpp \
   ros-${ROS_DISTRO}-rclcpp-action \
