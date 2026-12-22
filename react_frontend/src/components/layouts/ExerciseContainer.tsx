@@ -214,14 +214,13 @@ const ExerciseContainer = ({
       <IdeProvider
         id={project}
         name={name}
-        managerAddress={`ws://127.0.0.1:7163/manager`}
         supportedLangEntrypoints={
           multiLanguage ? ["python", "cpp"] : ["python"]
         }
         extraEntrypoints={additionalEntrypoints}
         supportedTools={supportedTools}
         listWorlds={listWorlds}
-        connectExtra={async () => {}}
+        setManagerAddress={async () => {}}
         getUserZip={getUserZip}
         getExtraZip={getExtraZip}
         getWorldConfig={getWorldConfig}

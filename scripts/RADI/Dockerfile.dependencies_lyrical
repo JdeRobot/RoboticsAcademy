@@ -15,6 +15,10 @@ ENV NVIDIA_DRIVER_CAPABILITIES=all
 ENV VIRTUALGL_VERSION=3.1.5
 ENV TURBOVNC_VERSION=3.3.1
 
+# The NVIDIA runtime mounts libEGL_nvidia but not its glvnd vendor file, so without this EGL only tries Mesa
+RUN mkdir -p /usr/share/glvnd/egl_vendor.d && \
+  echo '{"file_format_version" : "1.0.0", "ICD" : {"library_path" : "libEGL_nvidia.so.0"}}' > /usr/share/glvnd/egl_vendor.d/10_nvidia.json
+
 # Install common tools
 RUN apt-get update && apt-get install -y \
   software-properties-common \
@@ -160,6 +164,7 @@ RUN apt-get update && \
   ros-${ROS_DISTRO}-geometry-msgs \
   ros-${ROS_DISTRO}-image-transport \
   ros-${ROS_DISTRO}-nav-msgs \
+  ros-${ROS_DISTRO}-onnxruntime-vendor \
   ros-${ROS_DISTRO}-pluginlib \
   ros-${ROS_DISTRO}-rclcpp \
   ros-${ROS_DISTRO}-rclcpp-action \
@@ -191,6 +196,8 @@ RUN apt-get update && \
   ros-${ROS_DISTRO}-tf-transformations \
   ros-${ROS_DISTRO}-pcl-conversions \
   ros-${ROS_DISTRO}-pcl-msgs \
+  ros-${ROS_DISTRO}-navigation2 \
+  ros-${ROS_DISTRO}-nav2-bringup \
   ros-${ROS_DISTRO}-ompl\
   ros-${ROS_DISTRO}-unique-identifier-msgs \
   ros-${ROS_DISTRO}-service-msgs \

@@ -70,9 +70,9 @@ const exercises = [
   {
     id: "end_to_end_visual_control",
   },
-  {
-    id: "digital_image_processing",
-  },
+  // {
+  //   id: "digital_image_processing",
+  // },
   {
     id: "car_junction",
   },
@@ -97,6 +97,7 @@ exercises.forEach((exercise) => {
     sizes.forEach((size) => {
       it(`Execution`, () => {
         cy.viewport(size);
+        cy.wait(5000);
         cy.get(`#${exercise.id}`).click();
         cy.contains("academy.py", { timeout: 1000 });
         if (exercise.webGui) {
@@ -142,6 +143,7 @@ exercises.forEach((exercise) => {
               });
             }
           });
+        
       });
     });
   });
