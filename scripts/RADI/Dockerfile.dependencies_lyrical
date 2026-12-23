@@ -204,6 +204,8 @@ RUN apt-get update && \
   ros-${ROS_DISTRO}-dynamixel-sdk \
   ros-${ROS_DISTRO}-turtlebot3-msgs \
   ros-${ROS_DISTRO}-topic-tools \
+  ros-${ROS_DISTRO}-rqt-common-plugins \
+  ros-${ROS_DISTRO}-rqt-tf-tree \
   libpoco-dev \
   libpcl-dev \
   libompl-dev \
