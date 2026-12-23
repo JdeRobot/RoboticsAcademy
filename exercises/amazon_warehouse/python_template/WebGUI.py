@@ -30,6 +30,10 @@ blue = [255, 0, 0]
 indigo = [130, 0, 75]
 violet = [211, 0, 148]
 
+# Odometry topics of the robots used in this exercise: the logistic robots
+# (holonomic and ackermann) and the MiR100 (see HAL_mir100.py)
+ODOM_TOPICS = ("/logistic_robot/odom", "/mir100/odom")
+
 
 def quat_to_yaw(qw, qx, qy, qz):
     rotate_za0 = 2.0 * (qx * qy + qw * qz)
@@ -55,12 +59,15 @@ class GUIBridgeNode(Node):
 
         qos_transient = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
-        self.create_subscription(
-            Odometry,
-            "/logistic_robot/odom",
-            self.odom_callback,
-            qos_profile_sensor_data,
-        )
+        # Each world spawns a single robot, so only one of these topics
+        # publishes. The map icon follows whichever robot is running.
+        for topic in ODOM_TOPICS:
+            self.create_subscription(
+                Odometry,
+                topic,
+                self.odom_callback,
+                qos_profile_sensor_data,
+            )
         self.create_subscription(
             Float64, "/logistic_robot/platform/cmd_vel", self.lift_callback, 10
         )
