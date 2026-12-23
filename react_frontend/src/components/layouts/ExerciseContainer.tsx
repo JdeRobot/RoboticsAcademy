@@ -34,6 +34,7 @@ import OndemandVideoRoundedIcon from "@mui/icons-material/OndemandVideoRounded";
 import PrecisionManufacturingRoundedIcon from "@mui/icons-material/PrecisionManufacturingRounded";
 import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
 import VideoCameraBackRoundedIcon from "@mui/icons-material/VideoCameraBackRounded";
+import HubRoundedIcon from "@mui/icons-material/HubRounded";
 import Camera from "Components/visualizers/Camera";
 import Video from "Components/visualizers/Video";
 
@@ -198,6 +199,18 @@ const ExerciseContainer = ({
       id: "rviz",
       active: true,
       order: 10,
+    },
+    {
+      component: (
+        <VncViewer
+          route={"rqt"}
+          message={"Click Play to connect to the Robotics Backend"}
+        />
+      ),
+      icon: <HubRoundedIcon />,
+      name: "Rqt",
+      active: true,
+      order: 11,
     },
     {
       component: <SSHConsole />,
