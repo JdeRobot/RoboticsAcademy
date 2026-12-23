@@ -44,14 +44,19 @@ class NeuralNetwork:
         resized = cv2.resize(img, (new_width, new_height))
         left, top = (SIZE - new_width) // 2, (SIZE - new_height) // 2
         padded = cv2.copyMakeBorder(
-            resized, top, SIZE - new_height - top, left, SIZE - new_width - left,
-            cv2.BORDER_CONSTANT, value=(114, 114, 114),
+            resized,
+            top,
+            SIZE - new_height - top,
+            left,
+            SIZE - new_width - left,
+            cv2.BORDER_CONSTANT,
+            value=(114, 114, 114),
         )
 
         self.net.setInput(
             cv2.dnn.blobFromImage(
                 padded,
-                scalefactor=1.0/255,
+                scalefactor=1.0 / 255,
                 size=(SIZE, SIZE),
                 swapRB=True,
                 crop=False,
@@ -75,15 +80,15 @@ class NeuralNetwork:
         bounding_boxes = []
 
         for x1, y1, x2, y2, score, class_id in detections:
-          bounding_box = BoundingBox(
-              int(class_id),
-              self.classes[int(class_id)],
-              float(score),
-              int(round(x1)),
-              int(round(y1)),
-              int(round(x2)),
-              int(round(y2)),
-          )
-          bounding_boxes.append(bounding_box)
+            bounding_box = BoundingBox(
+                int(class_id),
+                self.classes[int(class_id)],
+                float(score),
+                int(round(x1)),
+                int(round(y1)),
+                int(round(x2)),
+                int(round(y2)),
+            )
+            bounding_boxes.append(bounding_box)
 
         return bounding_boxes
