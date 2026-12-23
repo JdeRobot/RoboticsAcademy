@@ -71,7 +71,7 @@ RUN wget -q -O- https://packagecloud.io/dcommander/turbovnc/gpgkey | gpg --dearm
   && apt-get update && apt-get install -y turbovnc
 
 # Install Traefik
-RUN wget https://github.com/traefik/traefik/releases/download/v3.7.14/traefik_v3.7.14_linux_${TARGETARCH}.tar.gz && tar -xzf traefik_*.tar.gz && mv traefik /usr/bin/
+RUN wget https://github.com/traefik/traefik/releases/download/v3.7.14/traefik_v3.7.14_linux_${TARGETARCH}.tar.gz && tar -xzf traefik_*.tar.gz && mv traefik /usr/bin/ && rm traefik_*.tar.gz
 RUN mkdir /etc/traefik
 
 # Configure SSH
@@ -105,7 +105,7 @@ RUN python3.14 -m pip install --no-cache-dir \
   matplotlib numpy nunavut packaging pkgconfig pyros-genmsg \
   pyulog pyyaml requests serial six toml psutil \
   onnxruntime-gpu Pillow opencv-python watchdog utm psycopg2 jedi pyapriltags black flake8 \
-  cmakelint chardet lark colcon-common-extensions scipy\
+  cmakelint chardet lark colcon-common-extensions scipy ultralytics opencv-contrib-python\
   cpplint \
   transforms3d \
   colcon-lcov-result \
