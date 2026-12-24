@@ -37,3 +37,5 @@ Once these requirements are ready, you should be able to run Robotics Academy wi
 ```
 docker run --rm -it --gpus all -v /usr/lib/wsl:/usr/lib/wsl -e LD_LIBRARY_PATH=/usr/lib/wsl/lib -p 127.0.0.1:7163:7163 -p 127.0.0.1:7164:7164 --link academy_db jderobot/robotics-academy:latest
 ```
+## macOS
+GPU acceleration is not available on macOS. Docker runs Linux containers inside a virtual machine that cannot access the Apple GPU, so Robotics Academy runs on the CPU and the status bar shows `GPU: OFF`. This is expected. The simulation may run slowly, especially on machines with limited RAM.
