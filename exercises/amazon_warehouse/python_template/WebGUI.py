@@ -57,13 +57,13 @@ class GUIBridgeNode(Node):
         qos_transient = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
         for ns in namespaces:
-          self.create_subscription(
-              Odometry,
-              f"/{ns}/odom",
-              self.odom_callback,
-              qos_profile_sensor_data,
-          )
-          
+            self.create_subscription(
+                Odometry,
+                f"/{ns}/odom",
+                self.odom_callback,
+                qos_profile_sensor_data,
+            )
+
         self.create_subscription(
             Float64, "/logistic_robot/platform/cmd_vel", self.lift_callback, 10
         )
