@@ -81,27 +81,29 @@ def cpp_ros():
 
 #include "rclcpp/rclcpp.hpp"
 
+using namespace std::chrono_literals;
+
 class UserNode : public rclcpp::Node {
-    // Your class
+  // Your class
 
 public:
-    UserNode() : Node("user_node")
-    {
-        // Change to control the frequency
-        timer_ = create_wall_timer(100ms, std::bind(&UserNode::control_cycle, this));
+  UserNode() : Node("user_node") {
+    // Change to control the frequency
+    timer_ =
+        create_wall_timer(100ms, std::bind(&UserNode::control_cycle, this));
 
-        // More subscribers and publishers
-    };
+    // More subscribers and publishers
+  };
 
-    // More Code
+  // More Code
 
-    void control_cycle(){
-        // Your function
-    };
+  void control_cycle() {
+    // Your function
+  };
 
+private:
+  rclcpp::TimerBase::SharedPtr timer_;
 };
-
-
 
 #endif
 
