@@ -48,6 +48,12 @@ RUN python3.14 -m venv /.venv
 ENV PATH="/.venv/bin:$PATH"
 RUN echo 'source /.venv/bin/activate' >> /root/.bashrc
 
+# Mesa from Ubuntu hangs and leaks memory with the WSL GPU, fixed since 26.3.1
+RUN add-apt-repository -y ppa:kisak/kisak-mesa && apt-get update && apt-get install -y mesa-utils
+
+# The base image can be older than the ROS repository and mixing both breaks the builds
+RUN apt-get update && apt-get upgrade -y
+
 # Configure Gazebo Jetty
 RUN apt-get update && apt-get install -y ros-${ROS_DISTRO}-ros-gz
 

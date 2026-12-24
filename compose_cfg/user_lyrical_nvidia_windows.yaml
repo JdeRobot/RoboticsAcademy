@@ -25,11 +25,7 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
-    environment:
-      - LD_LIBRARY_PATH=/usr/lib/wsl/lib
     runtime: nvidia
-    devices:
-      - /dev/dri
     environment:
       - LD_LIBRARY_PATH=/usr/lib/wsl/lib
     ports:
