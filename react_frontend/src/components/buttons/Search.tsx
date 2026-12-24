@@ -14,6 +14,8 @@ import { useHomepage } from "Contexts/HomepageContext";
 import React, { useEffect, useState } from "react";
 import { type Filters } from "Types/exercises";
 
+const focusVisible = { outline: "2px solid currentColor", outlineOffset: "1px" };
+
 // SessionStorage keys
 const FILTER_STORAGE_KEY = "ra_home_filters_v1";
 const SEARCH_STORAGE_KEY = "ra_home_search_v1";
@@ -50,6 +52,7 @@ const StyledInputBase = styled(InputBase)(
       width: "20ch",
       color: textColor,
     },
+    "& .MuiInputBase-input:focus-visible": focusVisible,
   }),
 );
 
@@ -193,6 +196,7 @@ const FilterMenu = () => {
         aria-haspopup="true"
         aria-expanded={open ? "true" : undefined}
         onClick={handleClick}
+        sx={{ "&:focus-visible": focusVisible }}
       >
         <FilterListIcon htmlColor={theme.palette.text} />
       </IconButton>
