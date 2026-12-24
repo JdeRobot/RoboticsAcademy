@@ -26,7 +26,7 @@ find_package(OpenCV REQUIRED)
 set(COMMON_INTERFACES_INCLUDE "/home/ws/install/common_interfaces_cpp/include")
 set(COMMON_INTERFACES_LIB "/home/ws/install/common_interfaces_cpp/lib/libcommon_interfaces_cpp.so")
 
-set(WEBGUI_ROS_DEPS  rclcpp::rclcpp geometry_msgs::geometry_msgs std_msgs::std_msgs nav_msgs::nav_msgs sensor_msgs)
+set(WEBGUI_ROS_DEPS  rclcpp::rclcpp geometry_msgs::geometry_msgs std_msgs::std_msgs nav_msgs::nav_msgs sensor_msgs::sensor_msgs)
 set(WEBGUI_SYS_DEPS  Frequency  nlohmann_json::nlohmann_json ${OpenCV_LIBS})
 set(HAL_ROS_DEPS     rclcpp::rclcpp geometry_msgs::geometry_msgs sensor_msgs::sensor_msgs nav_msgs::nav_msgs)
 set(HAL_SYS_DEPS     ${OpenCV_LIBS})
