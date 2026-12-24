@@ -52,15 +52,18 @@ class GUIBridgeNode(Node):
         self.gui = gui_instance
         self.pose = Pose3d()
         self.lift_state = False
+        namespaces = ["logistic_robot", "mir100"]
 
         qos_transient = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
-        self.create_subscription(
-            Odometry,
-            "/logistic_robot/odom",
-            self.odom_callback,
-            qos_profile_sensor_data,
-        )
+        for ns in namespaces:
+            self.create_subscription(
+                Odometry,
+                f"/{ns}/odom",
+                self.odom_callback,
+                qos_profile_sensor_data,
+            )
+
         self.create_subscription(
             Float64, "/logistic_robot/platform/cmd_vel", self.lift_callback, 10
         )
