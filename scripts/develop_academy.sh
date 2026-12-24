@@ -141,12 +141,18 @@ if ! [ -d src ]; then
 fi
 
 # Prepare nvm
-export NVM_DIR=$HOME/.nvm;
-source $NVM_DIR/nvm.sh;
+export NVM_DIR=$HOME/.nvm
+[ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
 if ! command -v nvm &> /dev/null; then
   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-  export NVM_DIR=$HOME/.nvm;
-  source $NVM_DIR/nvm.sh;
+  export NVM_DIR=$HOME/.nvm
+  [ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
+fi
+
+# Activate Node.js 24 before installing global npm packages like yarn
+if ! nvm install 24 || ! nvm use 24; then
+  echo "Error: Failed to install or activate Node.js 24 via nvm."
+  exit 1
 fi
 
 # Prepare yarn 
@@ -155,7 +161,10 @@ if ! command -v yarn &> /dev/null; then
   
   # Check if npm exists or not
   if command -v npm &> /dev/null; then
-    npm install --global yarn
+    if ! npm install --global yarn; then
+      echo "Error: Failed to install Yarn with npm."
+      exit 1
+    fi
   else
     echo "npm is not installed. Installing Node.js and npm first..."
     
@@ -175,7 +184,10 @@ if ! command -v yarn &> /dev/null; then
       exit 1
     fi
     
-    npm install --global yarn
+    if ! npm install --global yarn; then
+      echo "Error: Failed to install Yarn with npm."
+      exit 1
+    fi
   fi
   echo "Yarn installed successfully."
 else
@@ -196,9 +208,6 @@ cd ../..
 mv common/common.zip react_frontend/src/common.zip
 
 # Prepare the frontend
-nvm install 24
-nvm use 24
-
 # Checking if the frontend needs compilation
 cd react_frontend/
 DIRECTORY_TO_MONITOR="."
