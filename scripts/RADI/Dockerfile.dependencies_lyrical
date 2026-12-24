@@ -48,6 +48,12 @@ RUN python3.14 -m venv /.venv
 ENV PATH="/.venv/bin:$PATH"
 RUN echo 'source /.venv/bin/activate' >> /root/.bashrc
 
+# Mesa from Ubuntu hangs and leaks memory with the WSL GPU, fixed since 26.3.1
+RUN add-apt-repository -y ppa:kisak/kisak-mesa && apt-get update && apt-get install -y mesa-utils
+
+# The base image can be older than the ROS repository and mixing both breaks the builds
+RUN apt-get update && apt-get upgrade -y
+
 # Configure Gazebo Jetty
 RUN apt-get update && apt-get install -y ros-${ROS_DISTRO}-ros-gz
 
@@ -71,7 +77,7 @@ RUN wget -q -O- https://packagecloud.io/dcommander/turbovnc/gpgkey | gpg --dearm
   && apt-get update && apt-get install -y turbovnc
 
 # Install Traefik
-RUN wget https://github.com/traefik/traefik/releases/download/v3.7.14/traefik_v3.7.14_linux_${TARGETARCH}.tar.gz && tar -xzf traefik_*.tar.gz && mv traefik /usr/bin/
+RUN wget https://github.com/traefik/traefik/releases/download/v3.7.14/traefik_v3.7.14_linux_${TARGETARCH}.tar.gz && tar -xzf traefik_*.tar.gz && mv traefik /usr/bin/ && rm traefik_*.tar.gz
 RUN mkdir /etc/traefik
 
 # Configure SSH
@@ -105,7 +111,7 @@ RUN python3.14 -m pip install --no-cache-dir \
   matplotlib numpy nunavut packaging pkgconfig pyros-genmsg \
   pyulog pyyaml requests serial six toml psutil \
   onnxruntime-gpu Pillow opencv-python watchdog utm psycopg2 jedi pyapriltags black flake8 \
-  cmakelint chardet lark colcon-common-extensions scipy\
+  cmakelint chardet lark colcon-common-extensions scipy ultralytics opencv-contrib-python\
   cpplint \
   transforms3d \
   colcon-lcov-result \
@@ -164,6 +170,7 @@ RUN apt-get update && \
   ros-${ROS_DISTRO}-geometry-msgs \
   ros-${ROS_DISTRO}-image-transport \
   ros-${ROS_DISTRO}-nav-msgs \
+  ros-${ROS_DISTRO}-onnxruntime-vendor \
   ros-${ROS_DISTRO}-pluginlib \
   ros-${ROS_DISTRO}-rclcpp \
   ros-${ROS_DISTRO}-rclcpp-action \
@@ -203,6 +210,8 @@ RUN apt-get update && \
   ros-${ROS_DISTRO}-dynamixel-sdk \
   ros-${ROS_DISTRO}-turtlebot3-msgs \
   ros-${ROS_DISTRO}-topic-tools \
+  ros-${ROS_DISTRO}-rqt-common-plugins \
+  ros-${ROS_DISTRO}-rqt-tf-tree \
   libpoco-dev \
   libpcl-dev \
   libompl-dev \
@@ -210,6 +219,20 @@ RUN apt-get update && \
 
 
 # RUN python3.14 -m pip install --no-cache-dir ompl
+
+# gz-rendering 10.1.0 crashes when a robot with a depth camera is respawned, remove once 10.1.1 or later is in apt
+RUN LIB=/opt/ros/${ROS_DISTRO}/opt/gz_rendering_vendor/lib/libgz-rendering-ogre2.so.10.1.0; \
+  if [ -f $LIB ]; then \
+    git clone --depth 1 -b gz-rendering10_10.1.0 https://github.com/gazebosim/gz-rendering.git /tmp/gz-rendering && \
+    cd /tmp/gz-rendering && \
+    curl -fsSL https://github.com/gazebosim/gz-rendering/commit/b24e00d6d.patch | git apply && \
+    . /opt/ros/${ROS_DISTRO}/setup.sh && \
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DSKIP_ogre=ON \
+      -DCMAKE_PREFIX_PATH="$(ls -d /opt/ros/${ROS_DISTRO}/opt/*_vendor | tr '\n' ';')/opt/ros/${ROS_DISTRO}" && \
+    cmake --build build --parallel 4 && \
+    cp build/lib/libgz-rendering-ogre2.so.10.1.0 $LIB && \
+    rm -rf /tmp/gz-rendering; \
+  fi
 
 ## BT Cpp
 WORKDIR /
