@@ -62,8 +62,8 @@ export const StyledHeaderButton = styled.button<StyledHeaderButtonProps>`
     background-color: ${(p) => p.hoverColor ?? primaryColor};
   }
 
-  &:focus {
-    outline: none;
+  &:focus-visible {
+    outline: 2px solid currentColor;
   }
 
   & svg {
@@ -108,8 +108,8 @@ export const StyledHeaderConnectButton = styled.button<StyledHeaderButtonProps>`
   //   animation: unset;
   // }
 
-  &:focus {
-    outline: none;
+  &:focus-visible {
+    outline: 2px solid currentColor;
   }
 
   animation: pulse2 3s infinite;
@@ -173,8 +173,8 @@ export const StyledDropdown = styled.div<StyledDropdownProps>`
       background-color: ${(p) => p.hoverColor ?? primaryColor};
     }
 
-    &:focus {
-      outline: none;
+    &:focus-visible {
+      outline: 2px solid currentColor;
     }
   }
 `;
