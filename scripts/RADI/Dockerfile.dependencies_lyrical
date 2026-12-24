@@ -220,6 +220,20 @@ RUN apt-get update && \
 
 # RUN python3.14 -m pip install --no-cache-dir ompl
 
+# gz-rendering 10.1.0 crashes when a robot with a depth camera is respawned, remove once 10.1.1 or later is in apt
+RUN LIB=/opt/ros/${ROS_DISTRO}/opt/gz_rendering_vendor/lib/libgz-rendering-ogre2.so.10.1.0; \
+  if [ -f $LIB ]; then \
+    git clone --depth 1 -b gz-rendering10_10.1.0 https://github.com/gazebosim/gz-rendering.git /tmp/gz-rendering && \
+    cd /tmp/gz-rendering && \
+    curl -fsSL https://github.com/gazebosim/gz-rendering/commit/b24e00d6d.patch | git apply && \
+    . /opt/ros/${ROS_DISTRO}/setup.sh && \
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DSKIP_ogre=ON \
+      -DCMAKE_PREFIX_PATH="$(ls -d /opt/ros/${ROS_DISTRO}/opt/*_vendor | tr '\n' ';')/opt/ros/${ROS_DISTRO}" && \
+    cmake --build build --parallel 4 && \
+    cp build/lib/libgz-rendering-ogre2.so.10.1.0 $LIB && \
+    rm -rf /tmp/gz-rendering; \
+  fi
+
 ## BT Cpp
 WORKDIR /
 RUN git clone --depth 1 https://github.com/BehaviorTree/BehaviorTree.CPP.git
