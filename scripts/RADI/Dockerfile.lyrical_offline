@@ -72,7 +72,15 @@ COPY --from=ra-base /tmp/app/react_frontend/webpack-stats.json /RoboticsAcademy/
 
 # Compiling and sourcing the workspace
 WORKDIR /home/ws
-RUN /bin/bash -c "source /opt/ros/lyrical/setup.bash; colcon build --symlink-install --continue-on-error; exit 0"
+# bash -c does not read .bashrc, both files have to be sourced here
+RUN /bin/bash -c "source /opt/ros/lyrical/setup.bash; source /opt/opencv5/setup.bash; colcon build --symlink-install --continue-on-error; rm -rf log; exit 0"
+RUN echo "source /home/ws/install/setup.bash" >> ~/.bashrc
+
+# Install postgreSQL-18
+RUN wget -qO- https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/pgdg.gpg \
+  && echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+  && apt-get update && apt-get install -y --no-install-recommends postgresql-18 \
+  && rm -rf /var/lib/apt/lists/*
 
 # Django server
 EXPOSE 7164

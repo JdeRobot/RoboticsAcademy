@@ -15,6 +15,9 @@ ENV NVIDIA_DRIVER_CAPABILITIES=all
 ENV VIRTUALGL_VERSION=3.1.5
 ENV TURBOVNC_VERSION=3.3.1
 
+# OpenCV version, shared by the Python packages and the C++ build below
+ARG OPENCV_VERSION=5.1.0
+
 # The NVIDIA runtime mounts libEGL_nvidia but not its glvnd vendor file, so without this EGL only tries Mesa
 RUN mkdir -p /usr/share/glvnd/egl_vendor.d && \
   echo '{"file_format_version" : "1.0.0", "ICD" : {"library_path" : "libEGL_nvidia.so.0"}}' > /usr/share/glvnd/egl_vendor.d/10_nvidia.json
@@ -55,12 +58,15 @@ RUN add-apt-repository -y ppa:kisak/kisak-mesa && apt-get update && apt-get inst
 RUN apt-get update && apt-get upgrade -y
 
 # Configure Gazebo Jetty
-RUN apt-get update && apt-get install -y ros-${ROS_DISTRO}-ros-gz
+RUN apt-get update && apt-get install -y ros-${ROS_DISTRO}-ros-gz \
+  && rm -rf /var/lib/apt/lists/*
 
 # Configure VNC
-RUN apt-get update && apt-get install -y dbus-x11 lxde-common
-RUN git clone --recursive -b v1.7.0 https://github.com/novnc/noVNC.git
-RUN cd /noVNC/utils && git clone --depth=1 --single-branch -b v0.13.0 https://github.com/novnc/websockify.git
+RUN apt-get update && apt-get install -y dbus-x11 lxde-common \
+  && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth=1 -b v1.7.0 https://github.com/novnc/noVNC.git && \
+  git clone --depth=1 -b v0.13.0 https://github.com/novnc/websockify.git /noVNC/utils/websockify && \
+  rm -rf /noVNC/.git /noVNC/utils/websockify/.git
 RUN mv /usr/share/xsessions/LXDE.desktop /usr/share/xsessions/startlxde.desktop
 # Fix no process found popup
 RUN rm /etc/xdg/autostart/lxpolkit.desktop
@@ -69,19 +75,22 @@ RUN rm /usr/bin/lxpolkit
 # VirtualGL
 RUN wget -q -O- https://packagecloud.io/dcommander/virtualgl/gpgkey | gpg --dearmor >/etc/apt/trusted.gpg.d/VirtualGL.gpg \
   && echo "deb [signed-by=/etc/apt/trusted.gpg.d/VirtualGL.gpg] https://packagecloud.io/dcommander/virtualgl/any/ any main" > /etc/apt/sources.list.d/virtualgl.list \
-  && apt-get update && apt-get install -y virtualgl
+  && apt-get update && apt-get install -y virtualgl \
+  && rm -rf /var/lib/apt/lists/*
 
 # TurboVNC
 RUN wget -q -O- https://packagecloud.io/dcommander/turbovnc/gpgkey | gpg --dearmor >/etc/apt/trusted.gpg.d/TurboVNC.gpg \
   && echo "deb [signed-by=/etc/apt/trusted.gpg.d/TurboVNC.gpg] https://packagecloud.io/dcommander/turbovnc/any/ any main" > /etc/apt/sources.list.d/turbovnc.list \
-  && apt-get update && apt-get install -y turbovnc
+  && apt-get update && apt-get install -y turbovnc \
+  && rm -rf /var/lib/apt/lists/*
 
 # Install Traefik
 RUN wget https://github.com/traefik/traefik/releases/download/v3.7.14/traefik_v3.7.14_linux_${TARGETARCH}.tar.gz && tar -xzf traefik_*.tar.gz && mv traefik /usr/bin/ && rm traefik_*.tar.gz
 RUN mkdir /etc/traefik
 
 # Configure SSH
-RUN apt-get update && apt-get install -y openssh-server 
+RUN apt-get update && apt-get install -y openssh-server \
+  && rm -rf /var/lib/apt/lists/*
 RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
 RUN sed -i 's/#Port 22/Port 5901/' /etc/ssh/sshd_config
 RUN ssh-keygen -y -t rsa -f /etc/ssh/ssh_host_rsa_key -N ''
@@ -94,12 +103,6 @@ RUN rm -r /home/ubuntu
 COPY --from=lsp-base /tmp/app/dist /lsp/dist
 RUN chmod +x /lsp/dist/server.mjs
 
-# Install postgreSQL-18
-RUN wget -qO- https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/pgdg.gpg \
-  && echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
-  && apt-get update && apt-get install -y --no-install-recommends postgresql-18 \
-  && rm -rf /var/lib/apt/lists/*
-
 
 # Install Python 3 pip build dependencies first
 RUN python3.14 -m pip install --no-cache-dir --upgrade pip wheel setuptools
@@ -110,8 +113,8 @@ RUN python3.14 -m pip install --no-cache-dir \
   argparse coverage cerberus empy jinja2 kconfiglib \
   matplotlib numpy nunavut packaging pkgconfig pyros-genmsg \
   pyulog pyyaml requests serial six toml psutil \
-  onnxruntime-gpu Pillow opencv-python watchdog utm psycopg2 jedi pyapriltags black flake8 \
-  cmakelint chardet lark colcon-common-extensions scipy ultralytics opencv-contrib-python\
+  onnxruntime-gpu Pillow watchdog utm psycopg2 jedi pyapriltags black flake8 \
+  cmakelint chardet lark colcon-common-extensions scipy "opencv-contrib-python==${OPENCV_VERSION}.*" \
   cpplint \
   transforms3d \
   colcon-lcov-result \
@@ -126,7 +129,10 @@ RUN python3.14 -m pip install --no-cache-dir websocket_server posix-ipc django d
 
 
 # Configure Ros dependencies
+# The base image can ship older ROS packages than the repository, and apt does not upgrade them when installing new ones.
+# Upgrade them in this same step, otherwise the core libraries (rcl, rclcpp...) may end up being incompatible.
 RUN apt-get update && \
+  apt-get install -y --only-upgrade $(dpkg-query -W -f '${db:Status-Status} ${Package}\n' "ros-${ROS_DISTRO}-*" | sed -n 's/^installed //p') && \
   apt-get install -y \
   libbenchmark-dev \
   libeigen3-dev \
@@ -218,6 +224,32 @@ RUN apt-get update && \
   && rm -rf /var/lib/apt/lists/*
 
 
+## OpenCV for C++, same OPENCV_VERSION as the Python packages (Ubuntu ships 4.10)
+# CascadeClassifier now lives in the xobjdetect contrib module, so it is added to the opencv.hpp umbrella header.
+# The ROS packages that exchange cv::Mat are rebuilt in the same prefix, mixing both versions in a process is not safe.
+# Everything that uses OpenCV from C++ must be built after sourcing /opt/opencv5/setup.bash
+RUN mkdir -p /opt/src/ros/src && cd /opt/src && \
+  git clone --depth 1 -b ${OPENCV_VERSION} https://github.com/opencv/opencv.git && \
+  git clone --depth 1 -b ${OPENCV_VERSION} https://github.com/opencv/opencv_contrib.git && \
+  cmake -S opencv -B build_cv -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/opencv5 -DCMAKE_INSTALL_RPATH=/opt/opencv5/lib \
+    -DOPENCV_EXTRA_MODULES_PATH="/opt/src/opencv_contrib/modules/xobjdetect;/opt/src/opencv_contrib/modules/ml;/opt/src/opencv_contrib/modules/ximgproc" \
+    -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOCS=OFF -DBUILD_JAVA=OFF \
+    -DBUILD_opencv_python3=OFF -DBUILD_opencv_apps=OFF -DWITH_QT=ON && \
+  cmake --build build_cv --parallel "$(nproc)" && cmake --install build_cv && \
+  printf '\n#ifdef HAVE_OPENCV_XOBJDETECT\n#include "opencv2/xobjdetect.hpp"\n#endif\n' >> /opt/opencv5/include/opencv5/opencv2/opencv.hpp && \
+  cd /opt/src/ros/src && \
+  git clone --depth 1 -b lyrical https://github.com/ros-perception/vision_opencv.git && \
+  git clone --depth 1 -b lyrical https://github.com/ros-perception/image_transport_plugins.git && \
+  git clone https://github.com/ros-visualization/rqt_image_view.git && git -C rqt_image_view checkout 8787d46 && \
+  grep -rlE '\bCV_[A-Za-z]+2[A-Za-z]+\b' image_transport_plugins rqt_image_view --include=*.cpp | \
+    xargs sed -i -E 's/\bCV_((GRAY|BGR|RGB|YCrCb)[A-Z]*2[A-Za-z]+)\b/cv::COLOR_\1/g' && \
+  cd /opt/src/ros && . /opt/ros/$ROS_DISTRO/setup.sh && \
+  CMAKE_PREFIX_PATH=/opt/opencv5:$CMAKE_PREFIX_PATH colcon build --merge-install --install-base /opt/opencv5 \
+    --packages-select cv_bridge image_geometry compressed_image_transport compressed_depth_image_transport theora_image_transport rqt_image_view \
+    --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && \
+  rm -rf /opt/src
+RUN echo "source /opt/opencv5/setup.bash" >> ~/.bashrc
+
 # RUN python3.14 -m pip install --no-cache-dir ompl
 
 # gz-rendering 10.1.0 crashes when a robot with a depth camera is respawned, remove once 10.1.1 or later is in apt
@@ -272,7 +304,8 @@ RUN mkdir -p /home/drivers_ws/src
 WORKDIR /home/drivers_ws/src
 RUN git clone https://github.com/ROBOTIS-GIT/turtlebot3.git && git -C turtlebot3 checkout fc817ce && \
   git clone https://github.com/ROBOTIS-GIT/hls_lfcd_lds_driver.git && git -C hls_lfcd_lds_driver checkout 5bf13c1 && \
-  git clone https://github.com/ROBOTIS-GIT/ld08_driver.git && git -C ld08_driver checkout c54a8f3
+  git clone https://github.com/ROBOTIS-GIT/ld08_driver.git && git -C ld08_driver checkout c54a8f3 && \
+  rm -rf */.git
 
 # Port to Lyrical APIs, Boost 1.90 has no system component nor io_service and message_filters/tf2 only ship .hpp headers
 RUN sed -i 's/find_package(Boost REQUIRED system)/find_package(Boost REQUIRED)/; s/Boost::system/Boost::headers/' \
@@ -299,7 +332,7 @@ WORKDIR /home/drones_ws/src/
 ## mocap4r2-msgs fix
 RUN git clone --depth=1 https://github.com/MOCAP4ROS2-Project/mocap4r2_msgs.git
 
-RUN git clone --depth=1 https://github.com/aerostack2/aerostack2.git -b ros2-lyrical-support
+RUN git clone --depth=1 https://github.com/aerostack2/aerostack2.git -b ros2-lyrical-support && rm -rf aerostack2/.git
 RUN touch aerostack2/as2_hardware_drivers/COLCON_IGNORE
 RUN touch aerostack2/as2_behavior_tree/COLCON_IGNORE
 RUN touch aerostack2/as2_map_server/COLCON_IGNORE
@@ -338,8 +371,20 @@ RUN echo "source /home/drones_ws/install/setup.bash" >> ~/.bashrc
 # Download and install OMPL library
 # COPY install-ompl-ubuntu.sh /
 WORKDIR /
-RUN git clone --depth=1 https://github.com/ompl/ompl.git
-WORKDIR /ompl
-RUN git submodule update --init --recursive
-RUN pip install ./py-bindings
-WORKDIR /
+RUN git clone --depth=1 --recurse-submodules --shallow-submodules https://github.com/ompl/ompl.git && \
+  pip install --no-cache-dir /ompl/py-bindings && \
+  rm -rf /ompl
+
+# gz-rendering 10.1.0 crashes when a robot with a depth camera is respawned, remove once 10.1.1 or later is in apt
+RUN LIB=/opt/ros/${ROS_DISTRO}/opt/gz_rendering_vendor/lib/libgz-rendering-ogre2.so.10.1.0; \
+  if [ -f $LIB ]; then \
+    git clone --depth 1 -b gz-rendering10_10.1.0 https://github.com/gazebosim/gz-rendering.git /tmp/gz-rendering && \
+    cd /tmp/gz-rendering && \
+    curl -fsSL https://github.com/gazebosim/gz-rendering/commit/b24e00d6d.patch | git apply && \
+    . /opt/ros/${ROS_DISTRO}/setup.sh && \
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DSKIP_ogre=ON \
+      -DCMAKE_PREFIX_PATH="$(ls -d /opt/ros/${ROS_DISTRO}/opt/*_vendor | tr '\n' ';')/opt/ros/${ROS_DISTRO}" && \
+    cmake --build build --parallel 4 && \
+    cp build/lib/libgz-rendering-ogre2.so.10.1.0 $LIB && \
+    rm -rf /tmp/gz-rendering; \
+  fi
