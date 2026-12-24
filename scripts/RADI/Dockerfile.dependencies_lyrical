@@ -234,6 +234,19 @@ RUN LIB=/opt/ros/${ROS_DISTRO}/opt/gz_rendering_vendor/lib/libgz-rendering-ogre2
     rm -rf /tmp/gz-rendering; \
   fi
 
+# gz_ros2_control 3.0.9 freezes Gazebo when a robot is removed while its controllers are loading
+COPY gz_ros2_control.patch /tmp/
+RUN if dpkg -s ros-${ROS_DISTRO}-gz-ros2-control | grep -q "^Version: 3.0.9"; then \
+    git clone --depth 1 -b 3.0.9 https://github.com/ros-controls/gz_ros2_control.git /tmp/gz_ros2_control && \
+    cd /tmp/gz_ros2_control && \
+    git apply /tmp/gz_ros2_control.patch && \
+    . /opt/ros/${ROS_DISTRO}/setup.sh && \
+    cmake -S gz_ros2_control -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && \
+    cmake --build build --parallel 4 --target gz_ros2_control-system && \
+    cp build/libgz_ros2_control-system.so /opt/ros/${ROS_DISTRO}/lib/ && \
+    rm -rf /tmp/gz_ros2_control; \
+  fi && rm /tmp/gz_ros2_control.patch
+
 ## BT Cpp
 WORKDIR /
 RUN git clone --depth 1 https://github.com/BehaviorTree/BehaviorTree.CPP.git
