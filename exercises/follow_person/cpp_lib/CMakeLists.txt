@@ -33,7 +33,7 @@ set(COMMON_INTERFACES_LIB "/home/ws/install/common_interfaces_cpp/lib/libcommon_
 
 set(WEBGUI_ROS_DEPS  rclcpp::rclcpp nav_msgs::nav_msgs tf2::tf2 tf2_geometry_msgs::tf2_geometry_msgs sensor_msgs::sensor_msgs cv_bridge::cv_bridge)
 set(WEBGUI_SYS_DEPS  Frequency  nlohmann_json::nlohmann_json)
-set(HAL_ROS_DEPS     rclcpp::rclcpp geometry_msgs::geometry_msgs sensor_msgs::sensor_msgs std_msgs::std_msgs ros_gz_interfaces::ros_gz_interfaces cv_bridge::cv_bridge)
+set(HAL_ROS_DEPS     rclcpp::rclcpp geometry_msgs::geometry_msgs nav_msgs::nav_msgs sensor_msgs::sensor_msgs std_msgs::std_msgs ros_gz_interfaces::ros_gz_interfaces cv_bridge::cv_bridge)
 
 
 # --- libFrequency.so ---
