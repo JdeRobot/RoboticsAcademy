@@ -234,6 +234,22 @@ RUN LIB=/opt/ros/${ROS_DISTRO}/opt/gz_rendering_vendor/lib/libgz-rendering-ogre2
     rm -rf /tmp/gz-rendering; \
   fi
 
+# gz-sim 10.7.0 cameras keep showing the objects removed by a reset, backport of https://github.com/gazebosim/gz-sim/pull/4082
+COPY gz_sim.patch /tmp/
+RUN LIB=/opt/ros/${ROS_DISTRO}/opt/gz_sim_vendor/lib; \
+  if [ -f $LIB/libgz-sim-rendering.so.10.7.0 ]; then \
+    git clone --depth 1 -b gz-sim10_10.7.0 https://github.com/gazebosim/gz-sim.git /tmp/gz-sim && \
+    cd /tmp/gz-sim && \
+    git apply /tmp/gz_sim.patch && \
+    . /opt/ros/${ROS_DISTRO}/setup.sh && \
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DSKIP_PYBIND11=ON \
+      -DCMAKE_PREFIX_PATH="$(ls -d /opt/ros/${ROS_DISTRO}/opt/*_vendor | tr '\n' ';')/opt/ros/${ROS_DISTRO}" && \
+    cmake --build build --parallel 4 --target gz-sim-sensors-system && \
+    cp build/lib/libgz-sim-rendering.so.10.7.0 $LIB/ && \
+    cp build/lib/libgz-sim-sensors-system.so.10.7.0 $LIB/gz-sim-10/plugins/ && \
+    rm -rf /tmp/gz-sim; \
+  fi && rm /tmp/gz_sim.patch
+
 # gz_ros2_control 3.0.9 freezes Gazebo when a robot is removed while its controllers are loading
 COPY gz_ros2_control.patch /tmp/
 RUN if dpkg -s ros-${ROS_DISTRO}-gz-ros2-control | grep -q "^Version: 3.0.9"; then \
