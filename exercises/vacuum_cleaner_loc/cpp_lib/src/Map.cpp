@@ -8,29 +8,29 @@ Map::Map(std::function<Pose3d()> pose_cb)
 
 cv::Mat Map::RTx(double angle, double tx, double ty, double tz)
 {
-    return (cv::Mat_<double>(4, 4) << 
+    return cv::Mat(cv::Matx44d(
         1, 0, 0, tx,
         0, std::cos(angle), -std::sin(angle), ty,
         0, std::sin(angle), std::cos(angle), tz,
-        0, 0, 0, 1);
+        0, 0, 0, 1));
 }
 
 cv::Mat Map::RTy(double angle, double tx, double ty, double tz)
 {
-    return (cv::Mat_<double>(4, 4) << 
+    return cv::Mat(cv::Matx44d(
         std::cos(angle), 0, std::sin(angle), tx,
         0, 1, 0, ty,
         -std::sin(angle), 0, std::cos(angle), tz,
-        0, 0, 0, 1);
+        0, 0, 0, 1));
 }
 
 cv::Mat Map::RTz(double angle, double tx, double ty, double tz)
 {
-    return (cv::Mat_<double>(4, 4) << 
+    return cv::Mat(cv::Matx44d(
         std::cos(angle), -std::sin(angle), 0, tx,
         std::sin(angle), std::cos(angle), 0, ty,
         0, 0, 1, tz,
-        0, 0, 0, 1);
+        0, 0, 0, 1));
 }
 
 cv::Mat Map::RTVacuum()

@@ -31,8 +31,8 @@ set(dependencies
   common_interfaces_cpp
 )
 
-find_path(ONNXRUNTIME_INCLUDE_DIR NAMES onnxruntime_cxx_api.h)
-find_library(ONNXRUNTIME_LIB NAMES onnxruntime)
+find_path(ONNXRUNTIME_INCLUDE_DIR NAMES onnxruntime_cxx_api.h HINTS /opt/ros/$ENV{ROS_DISTRO}/opt/onnxruntime_vendor/include)
+find_library(ONNXRUNTIME_LIB NAMES onnxruntime HINTS /opt/ros/$ENV{ROS_DISTRO}/opt/onnxruntime_vendor/lib)
 
 include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}

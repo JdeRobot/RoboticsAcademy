@@ -19,8 +19,8 @@ find_package(OpenCV REQUIRED)
 find_package(nlohmann_json REQUIRED)
 find_package(Boost REQUIRED COMPONENTS  thread)
 
-find_path(ONNXRUNTIME_INCLUDE_DIR NAMES onnxruntime_cxx_api.h)
-find_library(ONNXRUNTIME_LIB NAMES onnxruntime)
+find_path(ONNXRUNTIME_INCLUDE_DIR NAMES onnxruntime_cxx_api.h HINTS /opt/ros/$ENV{ROS_DISTRO}/opt/onnxruntime_vendor/include)
+find_library(ONNXRUNTIME_LIB NAMES onnxruntime HINTS /opt/ros/$ENV{ROS_DISTRO}/opt/onnxruntime_vendor/lib)
 
 set(dependencies
   rclcpp
