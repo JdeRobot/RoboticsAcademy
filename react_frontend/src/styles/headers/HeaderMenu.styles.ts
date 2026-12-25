@@ -58,12 +58,13 @@ export const StyledHeaderButton = styled.button<StyledHeaderButtonProps>`
   flex-wrap: wrap;
   border-radius: ${(p) => p.roundness ?? 1}px;
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     background-color: ${(p) => p.hoverColor ?? primaryColor};
   }
 
-  &:focus-visible {
-    outline: 2px solid currentColor;
+  &:focus {
+    outline: none;
   }
 
   & svg {
@@ -104,12 +105,13 @@ export const StyledHeaderConnectButton = styled.button<StyledHeaderButtonProps>`
   flex-wrap: wrap;
   border-radius: ${(p) => p.roundness ?? 1}px;
 
-  // &:hover {
-  //   animation: unset;
-  // }
-
+  &:hover,
   &:focus-visible {
-    outline: 2px solid currentColor;
+    background-color: ${(p) => p.hoverColor ?? primaryColor};
+  }
+
+  &:focus {
+    outline: none;
   }
 
   animation: pulse2 3s infinite;
@@ -169,12 +171,13 @@ export const StyledDropdown = styled.div<StyledDropdownProps>`
       border-bottom-right-radius: ${(p) => p.roundness ?? 1}px !important;
     }
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
       background-color: ${(p) => p.hoverColor ?? primaryColor};
     }
 
-    &:focus-visible {
-      outline: 2px solid currentColor;
+    &:focus {
+      outline: none;
     }
   }
 `;

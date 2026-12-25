@@ -14,7 +14,10 @@ import { useHomepage } from "Contexts/HomepageContext";
 import React, { useEffect, useState } from "react";
 import { type Filters } from "Types/exercises";
 
-const focusVisible = { outline: "2px solid currentColor", outlineOffset: "1px" };
+const focusVisible = {
+  outline: "none",
+  backgroundColor: alpha("#fff", 0.25),
+};
 
 // SessionStorage keys
 const FILTER_STORAGE_KEY = "ra_home_filters_v1";
