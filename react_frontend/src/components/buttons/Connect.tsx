@@ -11,7 +11,7 @@ const ConnectButton = () => {
     <StyledHeaderConnectButton
       color={theme.palette.text}
       bgColor={theme.palette.secondary}
-      hoverColor={theme.palette.secondary}
+      hoverColor={theme.palette.primary}
       roundness={theme.roundness}
       id="connect-with-rb"
       onClick={IDE.connect}
