@@ -1,0 +1,95 @@
+diff --git a/gz_ros2_control/src/gz_ros2_control_plugin.cpp b/gz_ros2_control/src/gz_ros2_control_plugin.cpp
+index 50feae7..1c45051 100644
+--- a/gz_ros2_control/src/gz_ros2_control_plugin.cpp
++++ b/gz_ros2_control/src/gz_ros2_control_plugin.cpp
+@@ -12,6 +12,8 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
++#include <algorithm>
++#include <atomic>
+ #include <chrono>
+ #include <map>
+ #include <memory>
+@@ -157,6 +159,9 @@ public:
+   /// \brief Thread where the executor will spin
+   std::thread thread_executor_spin_;
+ 
++  /// \brief True once the executor has returned
++  std::atomic<bool> executor_finished_{false};
++
+   /// \brief Executor to spin the controller
+   rclcpp::executors::MultiThreadedExecutor::SharedPtr executor_;
+ 
+@@ -256,6 +261,15 @@ GazeboSimROS2ControlPlugin::GazeboSimROS2ControlPlugin()
+ GazeboSimROS2ControlPlugin::~GazeboSimROS2ControlPlugin()
+ {
+   this->dataPtr->executor_->cancel();
++  // A service of the controller manager may be waiting for the next update, which nobody else runs now
++  auto & cm = this->dataPtr->controller_manager_;
++  while (cm && cm->is_resource_manager_initialized() && !this->dataPtr->executor_finished_) {
++    // The time only has to be valid, zero makes the update throw
++    cm->update(
++      std::max(this->dataPtr->last_update_sim_time_ros_, rclcpp::Time(1, 0, RCL_ROS_TIME)),
++      this->dataPtr->control_period_);
++    std::this_thread::sleep_for(std::chrono::milliseconds(1));
++  }
+   this->dataPtr->thread_executor_spin_.join();
+ }
+ 
+@@ -368,6 +382,7 @@ void GazeboSimROS2ControlPlugin::Configure(
+   auto spin = [this]()
+     {
+       this->dataPtr->executor_->spin();
++      this->dataPtr->executor_finished_ = true;
+     };
+   this->dataPtr->thread_executor_spin_ = std::thread(spin);
+ 
+@@ -462,11 +477,22 @@ void GazeboSimROS2ControlPlugin::Configure(
+       std::chrono::duration<double>(1.0 / static_cast<double>(this->dataPtr->update_rate))));
+ 
+   // Wait for CM to receive robot description from the topic and then initialize Resource Manager
++  // Without a publisher it never arrives and the simulation would wait forever
++  auto last_seen = std::chrono::steady_clock::now();
+   while (!this->dataPtr->controller_manager_->is_resource_manager_initialized()) {
+-    RCLCPP_WARN(
+-      this->dataPtr->node_->get_logger(),
++    const auto now = std::chrono::steady_clock::now();
++    if (this->dataPtr->controller_manager_->count_publishers("robot_description") > 0) {
++      last_seen = now;
++    } else if (now - last_seen > std::chrono::seconds(3)) {
++      RCLCPP_ERROR(
++        this->dataPtr->node_->get_logger(),
++        "Nobody publishes robot_description, the robot is left without controllers");
++      break;
++    }
++    RCLCPP_WARN_THROTTLE(
++      this->dataPtr->node_->get_logger(), *this->dataPtr->node_->get_clock(), 2000,
+       "Waiting RM to load and initialize hardware...");
+-    std::this_thread::sleep_for(std::chrono::milliseconds(2000));
++    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+   }
+ 
+   this->dataPtr->entity_ = _entity;
+@@ -477,7 +503,9 @@ void GazeboSimROS2ControlPlugin::PreUpdate(
+   const sim::UpdateInfo & _info,
+   sim::EntityComponentManager & /*_ecm*/)
+ {
+-  if (!this->dataPtr->controller_manager_) {
++  if (!this->dataPtr->controller_manager_ ||
++    !this->dataPtr->controller_manager_->is_resource_manager_initialized())
++  {
+     return;
+   }
+   if (!this->dataPtr->period_mismatch_warned_) {
+@@ -513,7 +541,9 @@ void GazeboSimROS2ControlPlugin::PostUpdate(
+   const sim::UpdateInfo & _info,
+   const sim::EntityComponentManager & /*_ecm*/)
+ {
+-  if (!this->dataPtr->controller_manager_) {
++  if (!this->dataPtr->controller_manager_ ||
++    !this->dataPtr->controller_manager_->is_resource_manager_initialized())
++  {
+     return;
+   }
+   // Get the simulation time and period

@@ -1,0 +1,13 @@
+diff --git a/src/systems/physics/Physics.cc b/src/systems/physics/Physics.cc
+index fceb425..444a282 100644
+--- a/src/systems/physics/Physics.cc
++++ b/src/systems/physics/Physics.cc
+@@ -2448,6 +2448,8 @@ void PhysicsPrivate::RemovePhysicsEntities(const EntityComponentManager &_ecm)
+ 
+         gzdbg << "Detaching joint [" << _entity << "]" << std::endl;
+         castEntity->Detach();
++        // A reset reuses the entity numbers, a joint left here blocks a new one
++        this->entityJointMap.Remove(_entity);
+         return true;
+       });
+ 

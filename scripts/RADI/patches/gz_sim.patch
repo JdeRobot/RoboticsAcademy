@@ -1,0 +1,210 @@
+diff --git a/src/rendering/RenderUtil.cc b/src/rendering/RenderUtil.cc
+index fac1600..5f7bbeb 100644
+--- a/src/rendering/RenderUtil.cc
++++ b/src/rendering/RenderUtil.cc
+@@ -586,6 +586,12 @@ class gz::sim::RenderUtilPrivate
+   public: void UpdateVisualLabels(
+     const std::unordered_map<Entity, int> &_entityLabel);
+ 
++  /// \brief Create queued sensors on the rendering thread.
++  /// This should be called in RenderUtil::Update.
++  /// \param[in] _sensors Sensor entity, SDF description, and parent entity.
++  public: void CreateSensors(
++      const std::vector<std::tuple<Entity, sdf::Sensor, Entity>> &_sensors);
++
+   /// \brief A helper function that removes the sensor associated with an
+   /// entity, if an associated sensor exists. This should be called in
+   /// RenderUtil::Update.
+@@ -1211,6 +1217,27 @@ void RenderUtil::Update()
+   // create new entities
+   {
+     GZ_PROFILE("RenderUtil::Update Create");
++    // Reset marks surviving entities as new as well as restored entities.
++    // Keep their rendering objects, including sensors, instead of trying
++    // to create them again. Check after removals so deleted originals can
++    // still be recreated.
++    const auto skipExistingEntities = [this](auto &_entities)
++    {
++      _entities.erase(std::remove_if(_entities.begin(), _entities.end(),
++          [this](const auto &_entity)
++          {
++            return this->dataPtr->sceneManager.HasEntity(std::get<0>(_entity));
++          }), _entities.end());
++    };
++    skipExistingEntities(newModels);
++    skipExistingEntities(newActors);
++    skipExistingEntities(newLinks);
++    skipExistingEntities(newVisuals);
++    skipExistingEntities(newLights);
++    skipExistingEntities(newParticleEmitters);
++    skipExistingEntities(newProjectors);
++    skipExistingEntities(newSensors);
++
+     for (const auto &model : newModels)
+     {
+       uint64_t iteration = std::get<3>(model);
+@@ -1298,49 +1325,7 @@ void RenderUtil::Update()
+           std::get<2>(projector));
+     }
+ 
+-    if (this->dataPtr->enableSensors && this->dataPtr->createSensorCb)
+-    {
+-      for (const auto &sensor : newSensors)
+-      {
+-        Entity entity = std::get<0>(sensor);
+-        const sdf::Sensor &dataSdf = std::get<1>(sensor);
+-        Entity parent = std::get<2>(sensor);
+-
+-        // two sensors with the same name cause conflicts. We'll need to use
+-        // scoped names
+-        // TODO(anyone) do this in gz-sensors?
+-        auto parentNode = this->dataPtr->sceneManager.NodeById(parent);
+-        if (!parentNode)
+-        {
+-          gzerr << "Failed to create sensor with name[" << dataSdf.Name()
+-                 << "] for entity [" << entity
+-                 << "]. Parent not found with ID[" << parent << "]."
+-                 << std::endl;
+-          continue;
+-        }
+-
+-        std::string sensorName =
+-            this->dataPtr->createSensorCb(entity, dataSdf, parentNode->Name());
+-        // Add to the system's scene manager
+-        if (!this->dataPtr->sceneManager.AddSensor(entity, sensorName, parent))
+-        {
+-          gzerr << "Failed to create sensor [" << sensorName << "]"
+-                 << std::endl;
+-        }
+-        else
+-        {
+-          auto sensorNode = this->dataPtr->sceneManager.NodeById(entity);
+-          auto semPose = dataSdf.SemanticPose();
+-          math::Pose3d sensorPose;
+-          sdf::Errors errors = semPose.Resolve(sensorPose);
+-          if (!errors.empty())
+-          {
+-            sensorPose = dataSdf.RawPose();
+-          }
+-          sensorNode->SetLocalPose(sensorPose);
+-        }
+-      }
+-    }
++    this->dataPtr->CreateSensors(newSensors);
+   }
+ 
+   this->dataPtr->UpdateLights(entityLights);
+@@ -1690,6 +1675,55 @@ void RenderUtil::Update()
+     this->dataPtr->eventManager->Emit<events::SceneUpdate>();
+ }
+ 
++//////////////////////////////////////////////////
++void RenderUtilPrivate::CreateSensors(
++    const std::vector<std::tuple<Entity, sdf::Sensor, Entity>> &_sensors)
++{
++  if (!this->enableSensors || !this->createSensorCb)
++    return;
++
++  for (const auto &sensor : _sensors)
++  {
++    Entity entity = std::get<0>(sensor);
++    const sdf::Sensor &dataSdf = std::get<1>(sensor);
++    Entity parent = std::get<2>(sensor);
++
++    // two sensors with the same name cause conflicts. We'll need to use
++    // scoped names
++    // TODO(anyone) do this in gz-sensors?
++    auto parentNode = this->sceneManager.NodeById(parent);
++    if (!parentNode)
++    {
++      gzerr << "Failed to create sensor with name[" << dataSdf.Name()
++             << "] for entity [" << entity
++             << "]. Parent not found with ID[" << parent << "]."
++             << std::endl;
++      continue;
++    }
++
++    std::string sensorName =
++        this->createSensorCb(entity, dataSdf, parentNode->Name());
++    // Add to the system's scene manager
++    if (!this->sceneManager.AddSensor(entity, sensorName, parent))
++    {
++      gzerr << "Failed to create sensor [" << sensorName << "]"
++             << std::endl;
++    }
++    else
++    {
++      auto sensorNode = this->sceneManager.NodeById(entity);
++      auto semPose = dataSdf.SemanticPose();
++      math::Pose3d sensorPose;
++      sdf::Errors errors = semPose.Resolve(sensorPose);
++      if (!errors.empty())
++      {
++        sensorPose = dataSdf.RawPose();
++      }
++      sensorNode->SetLocalPose(sensorPose);
++    }
++  }
++}
++
+ //////////////////////////////////////////////////
+ void RenderUtilPrivate::CreateRenderingEntities(
+     const EntityComponentManager &_ecm, const UpdateInfo &_info)
+diff --git a/src/systems/sensors/Sensors.cc b/src/systems/sensors/Sensors.cc
+index 3dd2095..8524334 100644
+--- a/src/systems/sensors/Sensors.cc
++++ b/src/systems/sensors/Sensors.cc
+@@ -19,6 +19,7 @@
+ 
+ #include <atomic>
+ #include <chrono>
++#include <mutex>
+ #include <set>
+ #include <unordered_map>
+ #include <unordered_set>
+@@ -881,7 +882,7 @@ void Sensors::Configure(const Entity &/*_id*/,
+ }
+ 
+ //////////////////////////////////////////////////
+-void Sensors::Reset(const UpdateInfo &_info, EntityComponentManager &)
++void Sensors::Reset(const UpdateInfo &_info, EntityComponentManager &_ecm)
+ {
+   GZ_PROFILE("Sensors::Reset");
+ 
+@@ -909,9 +910,19 @@ void Sensors::Reset(const UpdateInfo &_info, EntityComponentManager &)
+     }
+     this->dataPtr->nextUpdateTime =  _info.simTime;
+     std::unique_lock<std::mutex> lock2(this->dataPtr->renderUtilMutex);
++    this->dataPtr->updateTimeCv.wait(lock2, [this]()
++    {
++      return !this->dataPtr->updateAvailable ||
++             (this->dataPtr->updateTimeToApply ==
++              this->dataPtr->updateTimeApplied);
++    });
+     this->dataPtr->updateTime =  _info.simTime;
+     this->dataPtr->updateTimeToApply =  _info.simTime;
+     this->dataPtr->updateTimeApplied =  _info.simTime;
++
++    // Reset skips PostUpdate. Collect both restored and removed entities
++    // before their new / removed markers are cleared from the ECM.
++    this->dataPtr->renderUtil.UpdateFromECM(_info, _ecm);
+   }
+ }
+ 
+@@ -1139,6 +1150,16 @@ std::string Sensors::CreateSensor(const Entity &_entity,
+     return std::string();
+   }
+ 
++  // Reset also marks surviving sensors as new. Reuse them rather than
++  // creating a second sensor with the same entity ID and topic.
++  auto existing = this->dataPtr->entityToIdMap.find(_entity);
++  if (existing != this->dataPtr->entityToIdMap.end())
++  {
++    auto sensor = this->dataPtr->sensorManager.Sensor(existing->second);
++    if (sensor)
++      return sensor->Name();
++  }
++
+   // Create within gz-sensors
+   sensors::Sensor *sensor{nullptr};
+   if (_sdf.Type() == sdf::SensorType::CAMERA)

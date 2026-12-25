@@ -52,10 +52,10 @@ ENV PATH="/.venv/bin:$PATH"
 RUN echo 'source /.venv/bin/activate' >> /root/.bashrc
 
 # Mesa from Ubuntu hangs and leaks memory with the WSL GPU, fixed since 26.3.1
-RUN add-apt-repository -y ppa:kisak/kisak-mesa && apt-get update && apt-get install -y mesa-utils
+RUN add-apt-repository -y ppa:kisak/kisak-mesa && apt-get update && apt-get install -y mesa-utils && rm -rf /var/lib/apt/lists/*
 
 # The base image can be older than the ROS repository and mixing both breaks the builds
-RUN apt-get update && apt-get upgrade -y
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 
 # Configure Gazebo Jetty
 RUN apt-get update && apt-get install -y ros-${ROS_DISTRO}-ros-gz \
@@ -252,20 +252,6 @@ RUN echo "source /opt/opencv5/setup.bash" >> ~/.bashrc
 
 # RUN python3.14 -m pip install --no-cache-dir ompl
 
-# gz-rendering 10.1.0 crashes when a robot with a depth camera is respawned, remove once 10.1.1 or later is in apt
-RUN LIB=/opt/ros/${ROS_DISTRO}/opt/gz_rendering_vendor/lib/libgz-rendering-ogre2.so.10.1.0; \
-  if [ -f $LIB ]; then \
-    git clone --depth 1 -b gz-rendering10_10.1.0 https://github.com/gazebosim/gz-rendering.git /tmp/gz-rendering && \
-    cd /tmp/gz-rendering && \
-    curl -fsSL https://github.com/gazebosim/gz-rendering/commit/b24e00d6d.patch | git apply && \
-    . /opt/ros/${ROS_DISTRO}/setup.sh && \
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DSKIP_ogre=ON \
-      -DCMAKE_PREFIX_PATH="$(ls -d /opt/ros/${ROS_DISTRO}/opt/*_vendor | tr '\n' ';')/opt/ros/${ROS_DISTRO}" && \
-    cmake --build build --parallel 4 && \
-    cp build/lib/libgz-rendering-ogre2.so.10.1.0 $LIB && \
-    rm -rf /tmp/gz-rendering; \
-  fi
-
 ## BT Cpp
 WORKDIR /
 RUN git clone --depth 1 https://github.com/BehaviorTree/BehaviorTree.CPP.git
@@ -360,3 +346,32 @@ RUN LIB=/opt/ros/${ROS_DISTRO}/opt/gz_rendering_vendor/lib/libgz-rendering-ogre2
     cp build/lib/libgz-rendering-ogre2.so.10.1.0 $LIB && \
     rm -rf /tmp/gz-rendering; \
   fi
+
+# gz-sim 10.7.0 cameras keep showing the objects removed by a reset, backport of https://github.com/gazebosim/gz-sim/pull/4082
+# and its physics ignore the joints created after a reset, so the grippers stop holding the objects
+COPY patches/* /tmp/
+RUN LIB=/opt/ros/${ROS_DISTRO}/opt/gz_sim_vendor/lib; \
+  if [ -f $LIB/libgz-sim-rendering.so.10.7.0 ]; then \
+    git clone --depth 1 -b gz-sim10_10.7.0 https://github.com/gazebosim/gz-sim.git /tmp/gz-sim && \
+    cd /tmp/gz-sim && \
+    git apply /tmp/gz_sim.patch /tmp/gz_sim_physics.patch && \
+    . /opt/ros/${ROS_DISTRO}/setup.sh && \
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DSKIP_PYBIND11=ON \
+      -DCMAKE_PREFIX_PATH="$(ls -d /opt/ros/${ROS_DISTRO}/opt/*_vendor | tr '\n' ';')/opt/ros/${ROS_DISTRO}" && \
+    cmake --build build --parallel 4 --target gz-sim-sensors-system gz-sim-physics-system && \
+    cp build/lib/libgz-sim-rendering.so.10.7.0 $LIB/ && \
+    cp build/lib/libgz-sim-sensors-system.so.10.7.0 build/lib/libgz-sim-physics-system.so.10.7.0 $LIB/gz-sim-10/plugins/ && \
+    rm -rf /tmp/gz-sim; \
+  fi && rm /tmp/gz_sim.patch /tmp/gz_sim_physics.patch
+
+# gz_ros2_control 3.0.9 freezes Gazebo when a robot is removed while its controllers are loading
+RUN if dpkg -s ros-${ROS_DISTRO}-gz-ros2-control | grep -q "^Version: 3.0.9"; then \
+    git clone --depth 1 -b 3.0.9 https://github.com/ros-controls/gz_ros2_control.git /tmp/gz_ros2_control && \
+    cd /tmp/gz_ros2_control && \
+    git apply /tmp/gz_ros2_control.patch && \
+    . /opt/ros/${ROS_DISTRO}/setup.sh && \
+    cmake -S gz_ros2_control -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && \
+    cmake --build build --parallel 4 --target gz_ros2_control-system && \
+    cp build/libgz_ros2_control-system.so /opt/ros/${ROS_DISTRO}/lib/ && \
+    rm -rf /tmp/gz_ros2_control; \
+  fi && rm /tmp/gz_ros2_control.patch
