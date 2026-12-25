@@ -1,9 +1,8 @@
 import unittest
 import numpy as np
-from unittest.mock import MagicMock, patch
-import os
+from unittest.mock import MagicMock, mock_open, patch
 
-from hal_interfaces.general.classnet import BoundingBox, NeuralNetwork, LABEL_MAP
+from hal_interfaces.general.classnet import BoundingBox, NeuralNetwork
 
 
 class TestBoundingBox(unittest.TestCase):
@@ -46,86 +45,74 @@ class TestBoundingBox(unittest.TestCase):
 class TestNeuralNetworkMocked(unittest.TestCase):
     """Test NeuralNetwork class with mocked OpenCV DNN"""
 
-    @patch("hal_interfaces.general.classnet.cv2.dnn.readNetFromTensorflow")
+    @patch(
+        "builtins.open",
+        mock_open(read_data='["person", "bicycle", "car"]'),
+    )
+    @patch("hal_interfaces.general.classnet.cv2.dnn.readNetFromONNX")
     def setUp(self, mock_read_net):
-        """Set up a NeuralNetwork with mocked OpenCV DNN"""
-        # Configure the mock net
+        """Set up a NeuralNetwork with mocked OpenCV ONNX DNN"""
         self.mock_net = MagicMock()
         mock_read_net.return_value = self.mock_net
 
-        # Create test image (RGB)
+        # Test camera image: height=480, width=640, 3 color channels
         self.test_img = np.ones((480, 640, 3), dtype=np.uint8) * 128
 
-        # Mock detection results (3 objects)
-        # Format: [image_id, label, confidence, xmin, ymin, xmax, ymax]
-        self.mock_detections = np.array(
+        # Fake YOLO output rows: [x1, y1, x2, y2, score, class_id]
+        # Note: 640x480 padded to 640x640 adds top=80px gray bar
+        self.raw_detections = np.array(
             [
-                [0, 1, 0.95, 0.1, 0.2, 0.3, 0.4],  # Person with 95% confidence
-                [0, 2, 0.85, 0.4, 0.5, 0.6, 0.7],  # Bicycle with 85% confidence
-                [0, 3, 0.75, 0.7, 0.8, 0.9, 1.0],  # Car with 75% confidence
+                [100.0, 180.0, 300.0, 480.0, 0.95, 0.0],  # person (kept)
+                [50.0, 100.0, 200.0, 300.0, 0.20, 2.0],  # car (dropped < 0.35)
+                [350.0, 200.0, 700.0, 600.0, 0.80, 1.0],  # bicycle (kept, clipped)
             ]
         )
 
-        # Initialize with mocked components
         self.neural_network = NeuralNetwork()
 
     def test_detect_method(self):
-        """Test the detect method with mocked responses"""
-        # Configure mock to return our test detections
-        self.mock_net.forward.return_value = np.array([[self.mock_detections]])
+        """Test detect filters low scores and removes letterbox padding"""
+        # Shape (1, 3, 6) matches YOLO ONNX output
+        self.mock_net.forward.return_value = np.array([self.raw_detections])
 
-        # Call detect method
         result = self.neural_network.detect(self.test_img)
 
-        # Verify blob creation and input
         self.mock_net.setInput.assert_called_once()
         self.mock_net.forward.assert_called_once()
 
-        # Verify result is our mock data
-        np.testing.assert_array_equal(result, self.mock_detections)
+        expected = np.array(
+            [
+                [100.0, 100.0, 300.0, 400.0, 0.95, 0.0],
+                [350.0, 120.0, 640.0, 480.0, 0.80, 1.0],
+            ]
+        )
+        np.testing.assert_allclose(result, expected)
 
     def test_get_bounding_boxes(self):
-        """Test the getBoundingBoxes method with mocked detections"""
-        # Configure detect to return our mock data
-        self.neural_network.detect = MagicMock(return_value=self.mock_detections)
+        """Test getBoundingBoxes converts detections into BoundingBox objects"""
+        self.mock_net.forward.return_value = np.array([self.raw_detections])
 
-        # Call getBoundingBoxes
         boxes = self.neural_network.getBoundingBoxes(self.test_img)
 
-        # Verify detect was called
-        self.neural_network.detect.assert_called_once_with(self.test_img)
+        self.assertEqual(len(boxes), 2)
 
-        # Verify we got 3 boxes
-        self.assertEqual(len(boxes), 3)
+        # First box: person (y shifted up by 80px gray bar)
+        self.assertEqual(boxes[0].id, 0)
+        self.assertEqual(boxes[0].class_id, "person")
+        self.assertAlmostEqual(boxes[0].score, 0.95)
+        self.assertEqual(boxes[0].xmin, 100)
+        self.assertEqual(boxes[0].ymin, 100)
+        self.assertEqual(boxes[0].xmax, 300)
+        self.assertEqual(boxes[0].ymax, 400)
 
-        # Check first box (person)
-        self.assertEqual(boxes[0].id, 1)
-        self.assertEqual(boxes[0].class_id, "person")  # Should map ID to label
-        self.assertEqual(boxes[0].score, 0.95)
-        self.assertEqual(boxes[0].xmin, 0.1 * 640)  # Scaled by image width
-        self.assertEqual(boxes[0].ymin, 0.2 * 480)  # Scaled by image height
-        self.assertEqual(boxes[0].xmax, 0.3 * 640)  # Scaled by image width
-        self.assertEqual(boxes[0].ymax, 0.4 * 480)  # Scaled by image height
-
-        # Check second box (bicycle)
-        self.assertEqual(boxes[1].id, 2)
+        # Second box: bicycle (clipped to 640x480 image bounds)
+        self.assertEqual(boxes[1].id, 1)
         self.assertEqual(boxes[1].class_id, "bicycle")
-
-        # Check third box (car)
-        self.assertEqual(boxes[2].id, 3)
-        self.assertEqual(boxes[2].class_id, "car")
-
-
-class TestLabelMap(unittest.TestCase):
-    """Test the LABEL_MAP constant"""
-
-    def test_label_map_entries(self):
-        """Test that LABEL_MAP has the expected entries"""
-        self.assertEqual(LABEL_MAP[1], "person")
-        self.assertEqual(LABEL_MAP[2], "bicycle")
-        self.assertEqual(LABEL_MAP[3], "car")
-        self.assertEqual(LABEL_MAP[15], "bench")
-        self.assertEqual(LABEL_MAP[62], "chair")
+        self.assertAlmostEqual(boxes[1].score, 0.80)
+        self.assertEqual(boxes[1].xmin, 350)
+        self.assertEqual(boxes[1].ymin, 120)
+        self.assertEqual(boxes[1].xmax, 640)
+        self.assertEqual(boxes[1].ymax, 480)
 
 
 if __name__ == "__main__":
