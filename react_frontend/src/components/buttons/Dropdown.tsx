@@ -38,7 +38,11 @@ export const Dropdown = ({
     }
   };
 
-  const checkPosition = (x: number) => {
+  const checkPosition = (button: HTMLElement) => {
+    // Use the button position, keyboard clicks do not have mouse coordinates
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+
     if (x + width / 2 > window.innerWidth) {
       // To the left
       setRight(x);
@@ -62,7 +66,7 @@ export const Dropdown = ({
         id={id}
         title={title}
         onClick={(e) => {
-          checkPosition(e.clientX);
+          checkPosition(e.currentTarget);
           e.preventDefault();
           setOpen(!open);
         }}
