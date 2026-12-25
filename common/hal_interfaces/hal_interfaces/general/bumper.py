@@ -1,6 +1,7 @@
 from rclpy.node import Node
 from ros_gz_interfaces.msg import Contacts
 import rclpy
+import time
 
 if not rclpy.ok():
     rclpy.init()
@@ -10,6 +11,10 @@ if not rclpy.ok():
 RIGHT_BUMPER = 0
 CENTER_BUMPER = 1
 LEFT_BUMPER = 2
+
+# Gazebo only publishes while there is contact, so without
+# messages for this long (s) the bumper is released
+RELEASE_TIME = 0.5
 
 
 class BumperData:
@@ -58,19 +63,29 @@ class BumperNode(Node):
 
         # Subscribe to all the callbacks
         for i in range(len(self.topics)):
-            self.create_subscription(Contacts, topics[i], self.callbacks_[i], 10)
+            self.create_subscription(Contacts, topics[i], self.callbacks_[i], 1)
 
         # Right, center, left
         self.contact_states_ = [Contacts() for _ in range(3)]
+        self.contact_times_ = [0.0 for _ in range(3)]
 
     def right_callback(self, contact):
         self.contact_states_[0] = contact
+        self.contact_times_[0] = time.monotonic()
 
     def center_callback(self, contact):
         self.contact_states_[1] = contact
+        self.contact_times_[1] = time.monotonic()
 
     def left_callback(self, contact):
         self.contact_states_[2] = contact
+        self.contact_times_[2] = time.monotonic()
 
     def getBumperData(self):
-        return contactsToBumperData(self.contact_states_)
+        now = time.monotonic()
+        return contactsToBumperData(
+            [
+                state if now - stamp < RELEASE_TIME else Contacts()
+                for state, stamp in zip(self.contact_states_, self.contact_times_)
+            ]
+        )
