@@ -1,5 +1,7 @@
+import ast
 import cv2
 import base64
+import math
 import re
 import json
 import threading
@@ -110,10 +112,24 @@ class WebGUI(MeasuringThreadingGUI):
         elif "start" in message:
             with self.ack_lock:
                 self.ack_frontend = True
-        elif "pick" in message:
-            data = eval(message[4:])
-            self.mapXY = data
-            x, y = self.mapXY
+        elif message.startswith("pick"):
+            try:
+                data = ast.literal_eval(message[4:])
+            except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+                return
+            if (
+                not isinstance(data, (tuple, list))
+                or len(data) != 2
+                or not all(
+                    isinstance(v, (int, float))
+                    and not isinstance(v, bool)
+                    and math.isfinite(v)
+                    for v in data
+                )
+            ):
+                return
+            x, y = data
+            self.mapXY = (x, y)
             self.worldXY = self.map.gridToWorld(x, y)
             if self.bridge_node is not None:
                 self.bridge_node.publish_target(self.worldXY[0], self.worldXY[1])
