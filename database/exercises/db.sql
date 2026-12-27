@@ -341,6 +341,7 @@ COPY public.exercises_worlds (id, exercise_id, world_id, is_default) FROM stdin;
 45	3	43	t
 46	3	44	t
 47	6	11	t
+122	6	132	f
 52	1	48	f
 53	1	49	f
 59	17	56	t
