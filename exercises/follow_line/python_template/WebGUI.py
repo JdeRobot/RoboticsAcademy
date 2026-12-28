@@ -12,6 +12,7 @@ from hal_interfaces.general.camera import CameraNode
 from cv_bridge import CvBridge
 from hal_interfaces.general.odometry import OdometryNode
 from lap import Lap
+from nav_msgs.msg import Odometry
 from sensor_msgs.msg import Image
 from rclpy.node import Node
 
@@ -44,6 +45,13 @@ class WebGUI(MeasuringThreadingGUI):
         self.bridge = CvBridge()
 
         self.pose3d_object = OdometryNode("/f1/odom")
+        # Only the robot of the current world publishes its odometry
+        self.pose3d_object.create_subscription(
+            Odometry,
+            "/g1/pelvis/odometry",
+            self.pose3d_object.listener_callback,
+            1,
+        )
 
         self.executor = rclpy.executors.MultiThreadedExecutor()
         self.executor.add_node(self.webgui_publisher)
