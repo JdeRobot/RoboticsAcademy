@@ -152,7 +152,7 @@ function WebGUI() {
         setMapSize(Map1Size);
       }
 
-      if (world.includes("Ackermann")) {
+      if (world.includes("Ackermann") || world.includes("Mir100")) {
         setVehicleType(1);
       } else {
         setVehicleType(0);
