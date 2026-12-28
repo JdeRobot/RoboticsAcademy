@@ -73,7 +73,8 @@ def laserScan2LaserData(scan):
 ### HAL INTERFACE ###
 class LaserNode(Node):
     def __init__(self, topic, node_name="laser_node"):
-        super().__init__(node_name)
+        # HAL and WebGUI can repeat the name, and ROS warns about it if rosout is enabled
+        super().__init__(node_name, enable_rosout=False)
         self.sub = self.create_subscription(
             sensor_msgs.msg.LaserScan,
             topic,

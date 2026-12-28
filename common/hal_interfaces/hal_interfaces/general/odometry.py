@@ -118,7 +118,8 @@ def odometry2Pose3D(odom):
 ### HAL INTERFACE ###
 class OdometryNode(Node):
     def __init__(self, topic, node_name="odometry_node"):
-        super().__init__(node_name)
+        # HAL and WebGUI can repeat the name, and ROS warns about it if rosout is enabled
+        super().__init__(node_name, enable_rosout=False)
         self.sub = self.create_subscription(
             nav_msgs.msg.Odometry, topic, self.listener_callback, 10
         )
