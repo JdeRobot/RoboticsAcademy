@@ -17,6 +17,8 @@ public:
         gui_iterations_(0),
         rtf_monitor_("/stats", std::chrono::milliseconds(500)) {
     odom_node_ = std::make_shared<OdometryNode>("/f1/odom", "webgui_odom");
+    g1_odom_node_ = std::make_shared<OdometryNode>("/g1/pelvis/odometry",
+                                                   "webgui_g1_odom");
     lap_ = std::make_shared<Lap>(odom_node_);
     aux_node_ = std::make_shared<rclcpp::Node>("webgui_aux");
 
@@ -39,7 +41,7 @@ public:
   }
 
   std::vector<rclcpp::Node::SharedPtr> get_internal_nodes() {
-    return {shared_from_this(), odom_node_, aux_node_};
+    return {shared_from_this(), odom_node_, g1_odom_node_, aux_node_};
   }
 
   void show_image(const cv::Mat &img) {
@@ -57,7 +59,10 @@ protected:
     json inner;
     inner["image"] = encode_image();
     inner["lap"] = lap_->check_threshold();
+    // Only the robot of the current world publishes its odometry
     Pose3d pose = odom_node_->getPose3d();
+    if (pose.timeStamp == 0.0)
+      pose = g1_odom_node_->getPose3d();
     inner["map"] =
         "(" + std::to_string(pose.x) + ", " + std::to_string(pose.y) + ")";
 
@@ -116,6 +121,7 @@ private:
   }
 
   std::shared_ptr<OdometryNode> odom_node_;
+  std::shared_ptr<OdometryNode> g1_odom_node_;
   std::shared_ptr<Lap> lap_;
   rclcpp::Node::SharedPtr aux_node_;
   rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr debug_sub_;
