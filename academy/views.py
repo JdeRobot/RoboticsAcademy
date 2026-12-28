@@ -194,12 +194,12 @@ def get_helper_file(fal, request):
     project = request.GET.get("project")
     language = request.GET.get("language")
     filename = request.GET.get("filename", None)
-    binary = request.GET.get("binary", None)
+    binary = request.GET.get("binary", "").strip().lower() in ("true", "1", "yes")
 
     path = fal.exercise_helper_path(project, language)
     file_path = fal.path_join(path, filename)
 
-    if binary is None or binary is False:
+    if not binary:
         content = fal.read(file_path)
     else:
         content = fal.read_binary(file_path)
@@ -384,13 +384,13 @@ def get_file(fal, request):
     filename = request.GET.get("filename", None)
     user = request.GET.get("user", None)
 
-    binary = request.GET.get("binary", None)
+    binary = request.GET.get("binary", "").strip().lower() in ("true", "1", "yes")
 
     path = fal.exercise_path(project_id)
 
     file_path = fal.path_join(path, filename)
 
-    if binary is None or binary is False:
+    if not binary:
         content = fal.read(file_path)
     else:
         content = fal.read_binary(file_path)
