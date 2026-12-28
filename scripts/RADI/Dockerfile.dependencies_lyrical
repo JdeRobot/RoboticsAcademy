@@ -120,6 +120,7 @@ RUN python3.14 -m pip install --no-cache-dir \
   colcon-lcov-result \
   PySimpleGUI-4-foss \
   colcon-cmake \
+  roslibpy \
   websockets "fastapi[standard]" uvicorn sh asyncssh 'asyncssh[bcrypt,fido2,gssapi,ifaddr,pkcs11,pyOpenSSL]' python-lsp-server
 
 
@@ -220,7 +221,6 @@ RUN apt-get update && \
   ros-${ROS_DISTRO}-rqt-tf-tree \
   libpoco-dev \
   libpcl-dev \
-  libompl-dev \
   && rm -rf /var/lib/apt/lists/*
 
 
@@ -249,8 +249,6 @@ RUN mkdir -p /opt/src/ros/src && cd /opt/src && \
     --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && \
   rm -rf /opt/src
 RUN echo "source /opt/opencv5/setup.bash" >> ~/.bashrc
-
-# RUN python3.14 -m pip install --no-cache-dir ompl
 
 ## BT Cpp
 WORKDIR /
@@ -326,12 +324,7 @@ RUN echo 'export AEROSTACK2_PATH=/home/drones_ws/src/aerostack2' >> ~/.bashrc
 RUN echo 'source $AEROSTACK2_PATH/as2_cli/setup_env.bash' >> ~/.bashrc
 RUN echo "source /home/drones_ws/install/setup.bash" >> ~/.bashrc
 
-# Download and install OMPL library
-# COPY install-ompl-ubuntu.sh /
 WORKDIR /
-RUN git clone --depth=1 --recurse-submodules --shallow-submodules https://github.com/ompl/ompl.git && \
-  pip install --no-cache-dir /ompl/py-bindings && \
-  rm -rf /ompl
 
 # gz-rendering 10.1.0 crashes when a robot with a depth camera is respawned, remove once 10.1.1 or later is in apt
 RUN LIB=/opt/ros/${ROS_DISTRO}/opt/gz_rendering_vendor/lib/libgz-rendering-ogre2.so.10.1.0; \
