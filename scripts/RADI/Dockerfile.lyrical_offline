@@ -29,6 +29,7 @@ RUN mkdir -p /opt/jderobot /home/ws/src && \
     mv -t / /opt/jderobot/scripts/.env /opt/jderobot/scripts/entrypoint.sh /opt/jderobot/scripts/ram_entrypoint.py /opt/jderobot/scripts/test/check_device.py /opt/jderobot/scripts/set_dri_name.sh /opt/jderobot/scripts/check_ram_version.sh && \
     mv -f /opt/jderobot/scripts/rc.xml /etc/xdg/openbox/LXDE/rc.xml && \
     mv -f /opt/jderobot/LSP/servers.yml /lsp/servers.yml && \
+    mv -f /opt/jderobot/LSP/generate_clangd_config.sh /lsp/generate_clangd_config.sh && \
     mv -f /opt/jderobot/scripts/proxy/* /etc/traefik && \
     chmod +x /entrypoint.sh /set_dri_name.sh && \
     rm -rf /opt/jderobot/.git \
@@ -75,6 +76,9 @@ WORKDIR /home/ws
 # bash -c does not read .bashrc, both files have to be sourced here
 RUN /bin/bash -c "source /opt/ros/lyrical/setup.bash; source /opt/opencv5/setup.bash; colcon build --symlink-install --continue-on-error; rm -rf log; exit 0"
 RUN echo "source /home/ws/install/setup.bash" >> ~/.bashrc
+
+# Configure clangd with the headers of ROS, OpenCV and the workspaces
+RUN bash /lsp/generate_clangd_config.sh
 
 # Install postgreSQL-18
 RUN wget -qO- https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/pgdg.gpg \
