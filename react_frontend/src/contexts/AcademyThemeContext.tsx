@@ -118,19 +118,33 @@ export const AcademyThemeProvider = ({
 
   const themeSwitchHandler = (themeType: string) => {
     window.localStorage.setItem("themeType", themeType);
+    const applyTheme = () => {
+      switch (themeType) {
+        case "light":
+          setCurrentTheme(lightTheme);
+          break;
+        case "dark":
+          setCurrentTheme(darkTheme);
+          break;
+        default:
+          break;
+      }
+    };
+
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (
+      typeof document.startViewTransition !== "function" ||
+      prefersReducedMotion
+    ) {
+      applyTheme();
+      return;
+    }
+
     document.startViewTransition(() => {
-      flushSync(() => {
-        switch (themeType) {
-          case "light":
-            setCurrentTheme(lightTheme);
-            break;
-          case "dark":
-            setCurrentTheme(darkTheme);
-            break;
-          default:
-            break;
-        }
-      });
+      flushSync(applyTheme);
     });
   };
 
