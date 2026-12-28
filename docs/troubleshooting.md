@@ -18,6 +18,12 @@ When following the [official installation instructions](https://jderobot.github.
 Error starting userland proxy: listen tcp4 0.0.0.0:5432: bind: address already in use
 ```
 
+Newer Docker versions show it as:
+
+```bash
+Error response from daemon: ports are not available: exposing port TCP 127.0.0.1:5432 -> 127.0.0.1:0: listen tcp4 127.0.0.1:5432: bind: address already in use
+```
+
 This usually occurs because port 5432 is already in use, commonly by a locally installed PostgreSQL service.
 
 ### Example Scenario
@@ -33,5 +39,23 @@ Run the following commands before launching the PostgreSQL container:
 sudo systemctl stop postgresql
 sudo systemctl disable postgresql
 ```
+
+On macOS, first find what is using the port:
+
+```bash
+sudo lsof -nP -iTCP:5432 -sTCP:LISTEN
+```
+
+Then stop it the way it was installed:
+
+```bash
+# EDB installer (postgresql.org): replace 18 with your version
+sudo launchctl unload /Library/LaunchDaemons/postgresql-18.plist
+
+# Homebrew: replace postgresql@18 with your formula
+brew services stop postgresql@18
+```
+
+If you use Postgres.app, quit it from its menu bar icon.
 
 After this follow the steps provided in [official installation instructions](https://jderobot.github.io/RoboticsAcademy/user_guide/#installation).
