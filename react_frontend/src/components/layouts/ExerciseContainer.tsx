@@ -11,13 +11,11 @@ import {
 } from "Api";
 import { ExerciseHeader } from "Components/headers";
 import Frequencies from "Components/statusBar/Frequencies";
-import { getHalGuiMethods } from "Helpers/editor";
 import { fileExplorer } from "Helpers/explorer";
 import { zipCodeFiles, zipHelperFiles } from "Helpers/utils";
 import IdeInterface, {
   Entry,
   ExtraApi,
-  ExtraSnippets,
   IdeProvider,
   StatusBarComponents,
   useError,
@@ -29,12 +27,12 @@ import commons from "../../common.zip";
 import { SSHConsole, VncViewer } from "jderobot-ide-interface";
 
 import CameraAltRoundedIcon from "@mui/icons-material/CameraAltRounded";
+import HubRoundedIcon from "@mui/icons-material/HubRounded";
 import ImportantDevicesRoundedIcon from "@mui/icons-material/ImportantDevicesRounded";
 import OndemandVideoRoundedIcon from "@mui/icons-material/OndemandVideoRounded";
 import PrecisionManufacturingRoundedIcon from "@mui/icons-material/PrecisionManufacturingRounded";
 import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
 import VideoCameraBackRoundedIcon from "@mui/icons-material/VideoCameraBackRounded";
-import HubRoundedIcon from "@mui/icons-material/HubRounded";
 import Camera from "Components/visualizers/Camera";
 import Video from "Components/visualizers/Video";
 
@@ -119,12 +117,6 @@ const ExerciseContainer = ({
     extras: [<Frequencies key="freq-statusBar" />],
   };
 
-  const extraSnippets: ExtraSnippets = {
-    triggers: ["WebGUI", "HAL", "Frequencies"],
-    loader: (prevWord: string) => {
-      return getHalGuiMethods(prevWord);
-    },
-  };
 
   const getWorldConfig = async (id: string, world: string) => {
     const worldConfig = await getRoboticsBackendWorld(id, world);
@@ -246,7 +238,6 @@ const ExerciseContainer = ({
           explorers={[fileExplorer(warning)]}
           extraEditors={[]}
           baseFile={base_file}
-          extraSnippets={extraSnippets}
         />
       </IdeProvider>
     </StyledExerciseContainer>
