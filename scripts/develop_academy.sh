@@ -120,8 +120,21 @@ preflight_checks() {
     return
   fi
 
+  if ! command -v docker &> /dev/null; then
+    echo "Error: Docker is not installed or not in PATH. Please install Docker first."
+    echo "See: https://docs.docker.com/engine/install/"
+    exit 1
+  fi
+
   if ! docker compose version &> /dev/null; then
-    echo "Docker Compose V2 is not installed. Please install it."
+    echo "Error: Docker Compose V2 is not installed."
+    echo "See: https://docs.docker.com/compose/install/"
+    exit 1
+  fi
+
+  if ! docker info &> /dev/null; then
+    echo "Error: Docker daemon is not running. Please start Docker."
+    exit 1
   fi
 }
 
