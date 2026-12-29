@@ -2,10 +2,13 @@ from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 import sensor_msgs.msg
 from math import pi as PI
+import time
 import rclpy
 
 if not rclpy.ok():
     rclpy.init()
+
+DISCOVERY_TIME = 2.0  # seconds that ROS may need to find the publishers
 
 
 ### AUXILIARY FUNCTIONS
@@ -82,9 +85,19 @@ class LaserNode(Node):
             qos_profile_sensor_data,
         )
         self.last_scan_ = sensor_msgs.msg.LaserScan()
+        self.start_time_ = time.monotonic()
 
     def listener_callback(self, scan):
         self.last_scan_ = scan
+
+    def hasPublishers(self):
+        """
+        Whether the laser is published. Always true during the discovery time,
+        as the publishers may not have been found yet.
+        """
+        if time.monotonic() - self.start_time_ < DISCOVERY_TIME:
+            return True
+        return self.count_publishers(self.sub.topic_name) > 0
 
     def getLaserData(self):
         return laserScan2LaserData(self.last_scan_)
