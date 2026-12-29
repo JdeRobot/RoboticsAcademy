@@ -25,7 +25,7 @@ services:
       - ./database/exercises/db.sql:/docker-entrypoint-initdb.d/2.sql
       - ./database/django_auth.sql:/docker-entrypoint-initdb.d/3.sql
     healthcheck:
-      test: pg_isready -U user-dev -d academy_db
+      test: pg_isready -h 127.0.0.1 -U user-dev -d academy_db
       interval: 3s
       timeout: 1s
       retries: 20
