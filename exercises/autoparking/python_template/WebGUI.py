@@ -93,7 +93,9 @@ class WebGUI(MeasuringThreadingGUI):
         self.executor.spin_once(timeout_sec=0)
 
         # Checked every time, as the lidar may not have been discovered at the start
-        has_lidar = self.ros_node.count_publishers("/autonomous_car/lidar/pc2/points") > 0
+        has_lidar = (
+            self.ros_node.count_publishers("/autonomous_car/lidar/pc2/points") > 0
+        )
 
         if not has_lidar:
             if (
