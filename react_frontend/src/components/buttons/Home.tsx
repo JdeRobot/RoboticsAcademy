@@ -8,17 +8,18 @@ const HomeButton = () => {
   const theme = useAcademyTheme();
 
   return (
-    <Link to=".." viewTransition>
-      <StyledHeaderButton
-        bgColor={theme.palette.primary}
-        hoverColor={theme.palette.secondary}
-        roundness={theme.roundness}
-        id="return-academy"
-        title="Return to Academy"
-      >
-        <HomeRoundedIcon htmlColor={theme.palette.text} />
-      </StyledHeaderButton>
-    </Link>
+    <StyledHeaderButton
+      as={Link}
+      to=".."
+      viewTransition
+      bgColor={theme.palette.primary}
+      hoverColor={theme.palette.secondary}
+      roundness={theme.roundness}
+      id="return-academy"
+      title="Return to Academy"
+    >
+      <HomeRoundedIcon htmlColor={theme.palette.text} />
+    </StyledHeaderButton>
   );
 };
 

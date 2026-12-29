@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 
 const primaryColor = "#666";
 
@@ -44,6 +44,17 @@ interface StyledHeaderButtonProps {
   color?: string;
 }
 
+const interactiveStates = css<StyledHeaderButtonProps>`
+  &:hover,
+  &:focus-visible {
+    background-color: ${(p) => p.hoverColor ?? primaryColor};
+  }
+
+  &:focus {
+    outline: none;
+  }
+`;
+
 export const StyledHeaderButton = styled.button<StyledHeaderButtonProps>`
   display: flex;
   justify-content: center;
@@ -58,13 +69,7 @@ export const StyledHeaderButton = styled.button<StyledHeaderButtonProps>`
   flex-wrap: wrap;
   border-radius: ${(p) => p.roundness ?? 1}px;
 
-  &:hover {
-    background-color: ${(p) => p.hoverColor ?? primaryColor};
-  }
-
-  &:focus {
-    outline: none;
-  }
+  ${interactiveStates}
 
   & svg {
     width: 24px;
@@ -104,13 +109,7 @@ export const StyledHeaderConnectButton = styled.button<StyledHeaderButtonProps>`
   flex-wrap: wrap;
   border-radius: ${(p) => p.roundness ?? 1}px;
 
-  // &:hover {
-  //   animation: unset;
-  // }
-
-  &:focus {
-    outline: none;
-  }
+  ${interactiveStates}
 
   animation: pulse2 3s infinite;
   z-index: 100000;
@@ -130,14 +129,7 @@ export const StyledHeaderConnectButton = styled.button<StyledHeaderButtonProps>`
   }
 `;
 
-interface StyledDropdownProps {
-  color?: string;
-  bgColor?: string;
-  hoverColor?: string;
-  roundness?: number;
-}
-
-export const StyledDropdown = styled.div<StyledDropdownProps>`
+export const StyledDropdown = styled.div<StyledHeaderButtonProps>`
   border-radius: ${(p) => p.roundness ?? 1}px;
   display: flex;
   position: absolute;
@@ -169,12 +161,6 @@ export const StyledDropdown = styled.div<StyledDropdownProps>`
       border-bottom-right-radius: ${(p) => p.roundness ?? 1}px !important;
     }
 
-    &:hover {
-      background-color: ${(p) => p.hoverColor ?? primaryColor};
-    }
-
-    &:focus {
-      outline: none;
-    }
+    ${interactiveStates}
   }
 `;
