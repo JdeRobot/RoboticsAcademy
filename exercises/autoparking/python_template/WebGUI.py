@@ -1,5 +1,4 @@
 import json
-import subprocess
 import math
 import threading
 
@@ -79,15 +78,6 @@ class WebGUI(MeasuringThreadingGUI):
         self.payload = {"map": ""}
         self.map = Map(self.get_front, self.get_right, self.get_back)
 
-        self.mode = "Laser"
-
-        args = ["ros2", "topic", "info", "/autonomous_car/lidar/pc2/points"]
-        topic_info = subprocess.Popen(args, stdout=subprocess.PIPE)
-        for line in topic_info.stdout:
-            if line.startswith(b"Publisher count:") and line.split(b": ")[1][0] != ord(
-                "0"
-            ):
-                self.mode = "Lidar"
         self.start()
 
     def get_front(self):
@@ -102,7 +92,10 @@ class WebGUI(MeasuringThreadingGUI):
     async def update_gui(self):
         self.executor.spin_once(timeout_sec=0)
 
-        if self.mode == "Laser":
+        # Checked every time, as the lidar may not have been discovered at the start
+        has_lidar = self.ros_node.count_publishers("/autonomous_car/lidar/pc2/points") > 0
+
+        if not has_lidar:
             if (
                 self.ros_node.laser_f is not None
                 and self.ros_node.laser_r is not None
@@ -111,7 +104,7 @@ class WebGUI(MeasuringThreadingGUI):
                 map_message = self.map.get_json_data()
                 self.payload["map"] = map_message
 
-        elif self.mode == "Lidar":
+        else:
             with self.lidar_show_lock:
                 lidar_to_be_shown_updated = self.lidar_to_be_shown_updated
                 lidar_to_be_shown = self.lidar_to_be_shown
