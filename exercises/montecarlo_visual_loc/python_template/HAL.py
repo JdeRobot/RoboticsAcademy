@@ -5,7 +5,6 @@ import sys
 
 from hal_interfaces.general.motors import MotorsNode
 from hal_interfaces.general.odometry import OdometryNode
-from hal_interfaces.general.laser import LaserNode
 from hal_interfaces.general.camera import CameraNode
 
 # Hardware Abstraction Layer
@@ -34,14 +33,12 @@ odometry_node = OdometryNode("/vacuum_cleaner/odom")
 noisy_odometry_node = OdometryNode(
     "/vacuum_cleaner/odom_noisy", node_name="noisy_odometry_node"
 )
-laser_node = LaserNode("/vacuum_cleaner/laser/scan")
 camera_node = CameraNode("/vacuum_cleaner/camera/image_raw")
 
 # Spin nodes so that subscription callbacks load topic data
 executor = rclpy.executors.MultiThreadedExecutor()
 executor.add_node(odometry_node)
 executor.add_node(noisy_odometry_node)
-executor.add_node(laser_node)
 executor.add_node(camera_node)
 
 
@@ -73,13 +70,6 @@ def getImage():
     while image is None:
         image = camera_node.getImage()
     return image.data
-
-
-def getLaserData():
-    laser_data = laser_node.getLaserData()
-    while len(laser_data.values) == 0:
-        laser_data = laser_node.getLaserData()
-    return laser_data
 
 
 # Linear speed

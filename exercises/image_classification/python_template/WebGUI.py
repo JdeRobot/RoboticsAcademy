@@ -140,10 +140,11 @@ class WebGUI(MeasuringThreadingGUI):
     async def gui_in_thread(self, ws, message):
         time_frame_size = 20
 
-        if "ack" in message:
+        # Compare the whole message, the images from the browser can contain these words in their base64
+        if message == "ack":
             with self.ack_lock:
                 self.ack = True
-        elif "start" in message:
+        elif message == "start":
             with self.ack_lock:
                 self.ack_frontend = True
 

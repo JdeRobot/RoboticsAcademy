@@ -96,10 +96,12 @@ class WebGUI(MeasuringThreadingGUI):
             self.executor.spin_once(timeout_sec=0)
 
             # Check if a new map should be sent
-            with self.ack_lock:
-                if self.ack_frontend and self.ack:
+            # Do not hold ack_lock while sending, gui_in_thread runs in this same thread and would block forever
+            if self.ack_frontend and self.ack:
+                try:
                     await self.update_gui()
-                    self.ack = False
+                except Exception as e:
+                    self.report_error(e)
 
             # Maintain desired frequency
             elapsed = time.time() - start_time
