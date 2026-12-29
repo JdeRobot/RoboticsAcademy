@@ -113,7 +113,7 @@ RUN python3.14 -m pip install --no-cache-dir \
   argparse coverage cerberus empy jinja2 kconfiglib \
   matplotlib numpy nunavut packaging pkgconfig pyros-genmsg \
   pyulog pyyaml requests serial six toml psutil \
-  onnxruntime-gpu Pillow watchdog utm psycopg2 jedi pyapriltags black flake8 \
+  "onnxruntime-gpu[cuda,cudnn]" Pillow watchdog utm psycopg2 jedi pyapriltags black flake8 \
   cmakelint chardet lark colcon-common-extensions scipy "opencv-contrib-python==${OPENCV_VERSION}.*" \
   cpplint \
   transforms3d \
@@ -122,6 +122,10 @@ RUN python3.14 -m pip install --no-cache-dir \
   colcon-cmake \
   roslibpy \
   websockets "fastapi[standard]" uvicorn sh asyncssh 'asyncssh[bcrypt,fido2,gssapi,ifaddr,pkcs11,pyOpenSSL]' python-lsp-server
+
+# Let onnxruntime-gpu find the CUDA libraries installed by pip, without this it runs on the CPU
+COPY config-nvidia-libs.py /tmp/
+RUN python3.14 /tmp/config-nvidia-libs.py && ldconfig && rm /tmp/config-nvidia-libs.py
 
 
 # websocket server dependency
@@ -222,6 +226,14 @@ RUN apt-get update && \
   libpoco-dev \
   libpcl-dev \
   && rm -rf /var/lib/apt/lists/*
+
+# The ONNX Runtime from ROS only supports the CPU, so the C++ programs load the GPU one installed by pip.
+# It is newer than the ROS headers, which is supported by its C API. All the versioned names are replaced, so that
+# the packages built later (g1_locomotion) link against the same library that they load
+RUN ORT=$(python3.14 -c "import sysconfig; print(sysconfig.get_path('purelib'))")/onnxruntime/capi && \
+  VENDOR=/opt/ros/${ROS_DISTRO}/opt/onnxruntime_vendor/lib && \
+  for LIB in $VENDOR/libonnxruntime.so.1*; do ln -sf $ORT/libonnxruntime.so.* $LIB; done && \
+  ln -sf $ORT/libonnxruntime_providers_shared.so $ORT/libonnxruntime_providers_cuda.so $VENDOR/
 
 
 ## OpenCV for C++, same OPENCV_VERSION as the Python packages (Ubuntu ships 4.10)
