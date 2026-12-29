@@ -12,6 +12,7 @@ from django.views.decorators.csrf import csrf_exempt
 from rest_framework.decorators import api_view
 
 from academy.exceptions import (
+    ParameterInvalid,
     ResourceAlreadyExistsHelpers,
 )
 from academy.project_view import EntryEncoder, exists_in_helpers
@@ -562,13 +563,16 @@ def upload(fal, request):
     """
     Upload a binary file (e.g. ONNX model) to the exercise project directory.
 
-    POST params: project_id (str), file_name (str), location (str), content (base64 str).
+    POST params: project_id (str), file_name (str), location (str), content (file).
     """
     # Get the name and the zip file from the request
     project_id = request.data.get("project_id")
     file_name = request.data.get("file_name")
     location = request.data.get("location")
-    content = request.data.get("content")
+    content = request.FILES.get("content")
+
+    if content is None:
+        raise ParameterInvalid("content")
 
     path = fal.exercise_path(project_id)
     create_path = fal.path_join(location, file_name)
@@ -577,5 +581,5 @@ def upload(fal, request):
     if exists_in_helpers(fal, create_path, project_id):
         raise ResourceAlreadyExistsHelpers(create_path)
 
-    fal.create_binary(file_path, base64.b64decode(content))
+    fal.create_binary(file_path, content.read())
     return Response({"success": True})
