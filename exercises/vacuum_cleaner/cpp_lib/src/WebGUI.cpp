@@ -40,17 +40,20 @@ private:
     void send_stats() {
         auto now = std::chrono::steady_clock::now();
         std::chrono::duration<double> elapsed = now - last_stat_time_;
+
         double current_freq = 0.0;
-        if (elapsed.count() > 0.0)
+        if (elapsed.count() > 0.0) {
             current_freq = gui_iterations_.exchange(0) / elapsed.count();
+        }
         last_stat_time_ = now;
 
         json stats;
         stats["brain"] = std::round(current_freq * 10.0) / 10.0;
-        stats["gui"]   = 20.0;
+        stats["gui"]   = 30.0;
         stats["rtf"]   = rtf_monitor_.get();
         stats["fps"]   = -1.0;
         stats["lat"]   = -1.0;
+
         send_to_frontend(stats);
     }
 

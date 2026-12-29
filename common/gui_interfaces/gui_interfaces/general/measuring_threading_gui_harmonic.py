@@ -1,7 +1,9 @@
+from collections import deque
 from datetime import datetime
 import json
 import threading
 import time
+import traceback
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosedOK
 import asyncio
@@ -13,6 +15,9 @@ from gz.msgs.world_stats_pb2 import WorldStatistics
 sys.path.insert(0, "/RoboticsApplicationManager")
 
 from robotics_application_manager import LogManager
+
+# Seconds without an ack to consider it lost, less than the 2 seconds between frequency messages
+LOST_ACK_TIME = 1.5
 
 
 class MeasuringThreadingGUI:
@@ -27,9 +32,12 @@ class MeasuringThreadingGUI:
         # Execution control vars
         self.out_period = 1.0 / freq
 
-        self.ack = True
+        # Messages waiting for their ack, as (time sent, sent by gui_out_thread)
+        self.unacked = deque()
+        self.out_task = None
         self.ack_frontend = False
         self.ack_lock = threading.Lock()
+        self.last_error = None
         self.rtf_lock = threading.Lock()
 
         self.ideal_cycle = 80
@@ -50,6 +58,24 @@ class MeasuringThreadingGUI:
         self.world_name = world_name
         self.client = None
 
+    @property
+    def ack(self):
+        """True when the browser has acked everything sent by gui_out_thread"""
+        return not any(from_out_thread for _, from_out_thread in self.unacked)
+
+    @ack.setter
+    def ack(self, received):
+        """The browser acks all the messages in order, also the frequencies, so each ack is for the oldest one"""
+        if not received:
+            return
+        # Skip the ones that were never acked, for example because the browser was not listening
+        while len(self.unacked) > 1 and (
+            time.monotonic() - self.unacked[0][0] > LOST_ACK_TIME
+        ):
+            self.unacked.popleft()
+        if self.unacked:
+            self.unacked.popleft()
+
     def start(self):
         # Initialize and start the WebSocket client thread
         threading.Thread(
@@ -63,6 +89,7 @@ class MeasuringThreadingGUI:
 
     async def task_start(self):
         task1 = asyncio.create_task(self.gui_out_thread())
+        self.out_task = task1
         task2 = asyncio.create_task(self.measure_and_send_frequency())
         task3 = asyncio.create_task(self.run_websocket())
 
@@ -82,7 +109,10 @@ class MeasuringThreadingGUI:
                 self.client = websocket
 
                 async for raw_msg in websocket:
-                    await self.gui_in_thread(websocket, raw_msg)
+                    try:
+                        await self.gui_in_thread(websocket, raw_msg)
+                    except Exception as e:
+                        self.report_error(e)
         except ConnectionClosedOK as e:
             pass
         finally:
@@ -97,7 +127,7 @@ class MeasuringThreadingGUI:
         )
 
         while True:
-            time.sleep(0.001)
+            time.sleep(1)
 
     async def measure_and_send_frequency(self):
         """Measures and sends the frequency of GUI updates and brain cycles."""
@@ -142,6 +172,13 @@ class MeasuringThreadingGUI:
         else:
             LogManager.logger.error("Unsupported msg")
 
+    def report_error(self, error):
+        """Shows an error, for example of an image that can not be sent, without closing the connection.
+        Only once when it repeats, as it can happen for every image."""
+        if repr(error) != self.last_error:
+            self.last_error = repr(error)
+            traceback.print_exception(error)
+
     async def update_gui(self):
         """Prepares the data and calls the following method at the end to send it:\n
         · send_to_client(data)
@@ -155,10 +192,12 @@ class MeasuringThreadingGUI:
             self.iteration_counter += 1
 
             # Check if a new map should be sent
-            with self.ack_lock:
-                if self.ack_frontend and self.ack:
+            # Do not hold ack_lock while sending, gui_in_thread runs in this same thread and would block forever
+            if self.ack_frontend and self.ack:
+                try:
                     await self.update_gui()
-                    self.ack = False
+                except Exception as e:
+                    self.report_error(e)
 
             # Maintain desired frequency
             elapsed = time.time() - start_time
@@ -167,6 +206,11 @@ class MeasuringThreadingGUI:
 
     async def send_to_client(self, msg):
         if self.client:
+            # Before the start message the browser may not be sending acks
+            if self.ack_frontend:
+                self.unacked.append(
+                    (time.monotonic(), asyncio.current_task() is self.out_task)
+                )
             try:
                 await self.client.send(msg)
             except Exception as e:

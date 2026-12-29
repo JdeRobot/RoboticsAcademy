@@ -62,7 +62,7 @@ public:
             "/webgui/image_debug", qos_image,
             [this](const sensor_msgs::msg::Image::SharedPtr msg) {
                 try {
-                    cv::Mat img = cv_bridge::toCvShare(msg, "passthrough")->image;
+                    cv::Mat img = cv_bridge::toCvShare(msg, "bgr8")->image;
                     this->set_image(img);
                 } catch (...) {}
             });

@@ -80,10 +80,11 @@ def getImage():
     return image.data
 
 
-# Laser
+# Laser, empty if the robot does not publish it
 def getLaserData():
     laser_data = laser_node.getLaserData()
-    while len(laser_data.values) == 0:
+    while len(laser_data.values) == 0 and laser_node.hasPublishers():
+        time.sleep(0.005)
         laser_data = laser_node.getLaserData()
     return laser_data
 

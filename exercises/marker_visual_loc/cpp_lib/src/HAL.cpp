@@ -109,8 +109,9 @@ HAL::LaserData HAL::get_laser_data()
 {
     if (!laser_node_) return HAL::LaserData{};
 
+    // Empty if the robot does not publish the laser
     auto raw_laser = laser_node_->getLaserData();
-    while (raw_laser.values.empty() && rclcpp::ok()) {
+    while (raw_laser.values.empty() && rclcpp::ok() && laser_node_->hasPublishers()) {
         std::this_thread::sleep_for(5ms);
         raw_laser = laser_node_->getLaserData();
     }

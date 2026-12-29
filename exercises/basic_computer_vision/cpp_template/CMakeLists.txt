@@ -74,6 +74,7 @@ target_link_libraries(academyCode
 
 install(TARGETS
   academyCode
+  ${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/${PROJECT_NAME}

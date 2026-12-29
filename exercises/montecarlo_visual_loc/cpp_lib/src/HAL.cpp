@@ -1,7 +1,6 @@
 #include "HAL.hpp"
 #include "common_interfaces_cpp/hal/motors.hpp"
 #include "common_interfaces_cpp/hal/odometry.hpp"
-#include "common_interfaces_cpp/hal/laser.hpp"
 #include "common_interfaces_cpp/hal/camera.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include <chrono>
@@ -11,7 +10,6 @@ using namespace std::chrono_literals;
 std::shared_ptr<MotorsNode> HAL::motors_node_ = nullptr;
 std::shared_ptr<OdometryNode> HAL::odometry_node_ = nullptr;
 std::shared_ptr<OdometryNode> HAL::noisy_odometry_node_ = nullptr;
-std::shared_ptr<LaserNode> HAL::laser_node_ = nullptr;
 std::shared_ptr<CameraNode> HAL::camera_node_ = nullptr;
 std::shared_ptr<rclcpp::executors::MultiThreadedExecutor> HAL::executor_ = nullptr;
 std::thread HAL::spin_thread_;
@@ -22,14 +20,12 @@ void HAL::init()
         motors_node_ = std::make_shared<MotorsNode>("/vacuum_cleaner/cmd_vel", 4.0, 0.3, "hal_motors");
         odometry_node_ = std::make_shared<OdometryNode>("/vacuum_cleaner/odom", "hal_odometry");
         noisy_odometry_node_ = std::make_shared<OdometryNode>("/vacuum_cleaner/odom_noisy", "hal_noisy_odometry_node");
-        laser_node_ = std::make_shared<LaserNode>("/vacuum_cleaner/laser/scan", "hal_laser");
         camera_node_ = std::make_shared<CameraNode>("/vacuum_cleaner/camera/image_raw", "hal_camera");
 
         executor_ = std::make_shared<rclcpp::executors::MultiThreadedExecutor>();
         executor_->add_node(motors_node_);
         executor_->add_node(odometry_node_);
         executor_->add_node(noisy_odometry_node_);
-        executor_->add_node(laser_node_);
         executor_->add_node(camera_node_);
 
         spin_thread_ = std::thread([]() {
@@ -93,24 +89,4 @@ cv::Mat HAL::get_image()
         image = camera_node_->getImage();
     }
     return (image) ? image->data.clone() : cv::Mat();
-}
-
-HAL::LaserData HAL::get_laser_data()
-{
-    if (!laser_node_) return HAL::LaserData{};
-
-    auto raw_laser = laser_node_->getLaserData();
-    while (raw_laser.values.empty() && rclcpp::ok()) {
-        std::this_thread::sleep_for(5ms);
-        raw_laser = laser_node_->getLaserData();
-    }
-
-    return HAL::LaserData{
-        raw_laser.values, 
-        raw_laser.minAngle, 
-        raw_laser.maxAngle, 
-        raw_laser.minRange, 
-        raw_laser.maxRange,
-        raw_laser.timeStamp
-    };
 }

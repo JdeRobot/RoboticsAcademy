@@ -14,14 +14,15 @@ const WebGUI = () => {
     data = data.update;
 
     if (data.lidar || data.user_lidar) {
-      const point = JSON.parse(data.lidar);
-      const user_point = JSON.parse(data.user_lidar);
+      // Any of them can be missing, or null until the user shows some points
+      const point = JSON.parse(data.lidar || "[]") || [];
+      const user_point = JSON.parse(data.user_lidar || "[]") || [];
       var pdata: number[][] = [];
       if (point != "") {
         for (
           let index = 0;
           index < point.length;
-          index += Math.round(point.length / 2500)
+          index += Math.max(1, Math.round(point.length / 2500))
         ) {
           pdata.push(point[index]);
         }

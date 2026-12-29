@@ -2,14 +2,21 @@
 #include "WebGUI.hpp"
 #include "academy.cpp"
 #include "rclcpp/rclcpp.hpp"
-#include <bits/stdc++.h>
+#include <cstdlib>
 #include <filesystem>
-#include <string>
 #include <thread>
+#include <string>
+#include <iostream>
 
 class SystemBootstrapper {
 public:
-    static void init_webgui() { WebGUI::init(); }
+    static void init_hal() {
+        HAL::init();
+    }
+    
+    static void init_webgui() {
+        WebGUI::init();
+    }
 };
 
 void start_console()
@@ -27,20 +34,9 @@ void start_console()
 
   const std::string v_terminal_str = "/dev/pts/" + std::to_string(virtual_terminal);
 
-  if (freopen(v_terminal_str.c_str(), "w", stdout) == NULL)
-  {
-    std::cerr << "Error redirecting stdout!" << std::endl;
-  }
-
-  if (freopen(v_terminal_str.c_str(), "w", stderr) == NULL)
-  {
-    std::cerr << "Error redirecting stderr!" << std::endl;
-  }
-
-  if (freopen(v_terminal_str.c_str(), "w", stdin) == NULL)
-  {
-    std::cerr << "Error redirecting stdin!" << std::endl;
-  }
+  if (freopen(v_terminal_str.c_str(), "w", stdout) == NULL) {}
+  if (freopen(v_terminal_str.c_str(), "w", stderr) == NULL) {}
+  if (freopen(v_terminal_str.c_str(), "w", stdin) == NULL) {}
 }
 
 int main(int argc, char *argv[])
@@ -50,23 +46,22 @@ int main(int argc, char *argv[])
 
   SystemBootstrapper::init_webgui();
 
-  rclcpp::executors::MultiThreadedExecutor executor(rclcpp::ExecutorOptions(), 2);
-
-  auto HAL_node = std::make_shared<HAL>();
-  executor.add_node(HAL_node);
-
 #ifdef USER_NODE
+  rclcpp::executors::SingleThreadedExecutor executor;
   auto user_node = std::make_shared<UserNode>();
   executor.add_node(user_node);
-  std::thread ros([&executor]{ executor.spin(); });
-  ros.join();
+  executor.spin();
 #else
-  std::thread user(exercise);
-  std::thread ros([&executor]{ executor.spin(); });
-  user.join();
-  ros.join();
+  SystemBootstrapper::init_hal();
+
+  std::thread user_thread(exercise);
+
+  if (user_thread.joinable()) {
+    user_thread.join();
+  }
 #endif
 
   rclcpp::shutdown();
-  return 0;
+  // The HAL and WebGUI threads are still running, returning could hang or crash
+  std::_Exit(0);
 }
