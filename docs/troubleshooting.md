@@ -60,4 +60,6 @@ brew services stop postgresql@18
 
 If you use Postgres.app, quit it from its menu bar icon.
 
+Run the `lsof` command again, it must print nothing. More than one PostgreSQL can be installed (for example EDB and Homebrew), and a second one can take the port as soon as the first one stops: stop every one it lists.
+
 After this follow the steps provided in [official installation instructions](https://jderobot.github.io/RoboticsAcademy/user_guide/#installation).
