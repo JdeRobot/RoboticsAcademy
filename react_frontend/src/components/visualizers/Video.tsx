@@ -20,6 +20,7 @@ import {
 } from "@mui/material";
 import WebGUIContainer from "Components/exercise/WebGUIContainer";
 import { useAcademyTheme } from "Contexts/AcademyThemeContext";
+import { events, ManagerMsg, states } from "jderobot-commsmanager";
 import { contrastSelector, useIDE } from "jderobot-ide-interface";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -32,7 +33,8 @@ import {
 const CANVAS_WIDTH = 320;
 const CANVAS_HEIGHT = 240;
 const CAPTURE_FPS = 20; // Capture at 20 frames per second
-const CAPTURE_INTERVAL_MS = 1000 / CAPTURE_FPS; // 10ms
+const CAPTURE_INTERVAL_MS = 1000 / CAPTURE_FPS; // 50ms
+const LOST_ACK_MS = 2000; // Send another frame if there is no ack after this time
 
 const Video = () => {
   const theme = useAcademyTheme();
@@ -54,6 +56,8 @@ const Video = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   // const [capturedFrame, setCapturedFrame] = useState<string | null>(null);
   const captureIntervalRef = useRef<number | null>(null);
+  // Frame waiting for its ack, null if there is none
+  const pendingFrame = useRef<{ time: string; sentAt: number } | null>(null);
 
   const textColor = contrastSelector(
     theme.palette.text,
@@ -172,9 +176,46 @@ const Video = () => {
     };
   }, [videoFile]);
 
+  // Each frame has its ack, an empty time asks for the first frame
+  useEffect(() => {
+    if (IDE.manager === null) {
+      return;
+    }
+
+    const updateCallback = (message: ManagerMsg) => {
+      const update = message.data.update;
+      if (
+        update.ack_img === "ack" &&
+        (update.time === "" || update.time === pendingFrame.current?.time)
+      ) {
+        pendingFrame.current = null;
+      }
+    };
+
+    IDE.manager.subscribe(events.UPDATE, updateCallback);
+
+    return () => {
+      IDE.manager.unsubscribe(events.UPDATE, updateCallback);
+    };
+  }, [IDE.manager]);
+
   // Capture current video frame
 
   const captureFrame = () => {
+    // Nobody reads the frames when the application is not running
+    if (IDE.manager === null || IDE.manager.getState() !== states.RUNNING) {
+      return;
+    }
+
+    // Skip this frame if the last one is still being processed. Otherwise the
+    // frames would be queued, adding more delay each time
+    if (
+      pendingFrame.current !== null &&
+      performance.now() - pendingFrame.current.sentAt < LOST_ACK_MS
+    ) {
+      return;
+    }
+
     if (videoRef.current && canvasRef.current) {
       const video = videoRef.current;
       const canvas = canvasRef.current;
@@ -194,11 +235,10 @@ const Video = () => {
           .toFixed(5)
           .toString()
           .padStart(CAPTURE_FPS, "0");
+        pendingFrame.current = { time, sentAt: performance_t };
         // Codificamos en base64
         // Enviar la matriz por WebSocket
-        if (IDE.manager !== null) {
-          IDE.manager.send("gui", `pick${imageDataUrl}${time}`);
-        }
+        IDE.manager.send("gui", `pick${imageDataUrl}${time}`);
       }
     }
   };

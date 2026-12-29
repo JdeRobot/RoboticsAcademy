@@ -5859,18 +5859,18 @@ its-fine@^2.0.0, its-fine@^2.1.1:
   dependencies:
     "@types/react-reconciler" "^0.28.9"
 
-jderobot-commsmanager@1.1.4:
-  version "1.1.4"
-  resolved "https://registry.npmjs.org/jderobot-commsmanager/-/jderobot-commsmanager-1.1.4.tgz"
-  integrity sha512-IKb/YTattZ0gFTT6VfFY3ialNvvR2dh9yKmuTEIjxfhE7aM113w6LP+a4O77t6MTx4Ogx1QWlGtV1Bhn/2oN5A==
+jderobot-commsmanager@1.1.5:
+  version "1.1.5"
+  resolved "https://registry.yarnpkg.com/jderobot-commsmanager/-/jderobot-commsmanager-1.1.5.tgz#61a8e76844e262b68adc67736c67b41854bd7ac1"
+  integrity sha512-k4cas0fRdhZ24zfNFZvDx+YjSWFZiwDwblmEDfmBGOdDO/JlKzzUG18UpGTQ4uwnphIOhkfEzBba4c2uUiG5Ow==
   dependencies:
     uuid "^14.0.1"
     websocket-ts "^2.3.0"
 
-jderobot-ide-interface@0.4.103:
-  version "0.4.103"
-  resolved "https://registry.yarnpkg.com/jderobot-ide-interface/-/jderobot-ide-interface-0.4.103.tgz#db325005364bfa68d96caeef31b7d0e2d8a0c944"
-  integrity sha512-qrxYaXudv0p62N10Kb+mhZV42ecIWtn7Acy3F9ZFJ5XEBWq2+cIRq/E41hvXhYH3nywB/1oA1ezuImOo/rKbuA==
+jderobot-ide-interface@0.4.105:
+  version "0.4.105"
+  resolved "https://registry.yarnpkg.com/jderobot-ide-interface/-/jderobot-ide-interface-0.4.105.tgz#006671ea76cd637c80645156e64a18ae825f97e5"
+  integrity sha512-5sv1kyZDubpTAU5MifcYib25xid+jpRJUuMJelNc1QKMg/zahqEcwSGUm4V1w9VaZx6PM9kNTuLEWrNm/aWtww==
   dependencies:
     "@arizeai/point-cloud" "^4.1.0"
     "@codemirror/lang-cpp" "^6.0.3"
@@ -5908,7 +5908,7 @@ jderobot-ide-interface@0.4.103:
     "@xterm/addon-web-links" "^0.12.0"
     "@xterm/addon-webgl" "^0.19.0"
     "@xterm/xterm" "^6.0.0"
-    jderobot-commsmanager "1.1.4"
+    jderobot-commsmanager "1.1.5"
     jszip "^3.10.1"
     lodash "^4.18.1"
     monaco-editor "^0.55.1"

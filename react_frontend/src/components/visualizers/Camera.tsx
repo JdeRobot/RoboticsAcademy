@@ -67,6 +67,7 @@ const Camera = () => {
   const [state, setState] = useState<string>("Connecting to media device.");
   const [mediaStream, setMediaStream] = useState<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const lastFrameTime = useRef<string>(""); // Time of the last frame sent
   const [{ isCameraPause, isVisualReady, countFrames, startTime }, dispatch] =
     useReducer(reducer, initialState);
 
@@ -140,6 +141,7 @@ const Camera = () => {
       // Codificamos en base64
       // Enviar la matriz por WebSocket
       if (IDE.manager !== null) {
+        lastFrameTime.current = time;
         IDE.manager.send("gui", `pick${imageDataURL}${time}`);
       }
     }
@@ -175,7 +177,15 @@ const Camera = () => {
     };
 
     const updateCallback = (message: ManagerMsg) => {
-      if (message.data.update.ack_img === "ack" && !isCameraPause) {
+      const time = message.data.update.time;
+      // Ignore the acks of older frames or of the video. An empty time asks for the first frame
+      const isLastFrame = time === "" || time === lastFrameTime.current;
+
+      if (
+        message.data.update.ack_img === "ack" &&
+        isLastFrame &&
+        !isCameraPause
+      ) {
         captureFrame(); // call next frame
 
         const prevTime = Number(message.data.update.time);
@@ -232,6 +242,18 @@ const Camera = () => {
     startTime,
     countFrames,
   ]);
+
+  // The ack of a frame can be lost while paused or without webcam, so start again
+  useEffect(() => {
+    if (
+      IDE.manager !== null &&
+      IDE.manager.getState() === states.RUNNING &&
+      mediaStream !== null &&
+      !isCameraPause
+    ) {
+      captureFrame();
+    }
+  }, [mediaStream, isCameraPause]);
 
   useEffect(() => {
     if (IDE.manager === null || !IDE.toolState.get("webcam")) {
