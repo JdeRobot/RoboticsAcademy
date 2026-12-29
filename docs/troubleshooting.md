@@ -49,8 +49,11 @@ sudo lsof -nP -iTCP:5432 -sTCP:LISTEN
 Then stop it the way it was installed:
 
 ```bash
-# EDB installer (postgresql.org): replace 18 with your version
-sudo launchctl unload /Library/LaunchDaemons/postgresql-18.plist
+# EDB installer (postgresql.org): the plist name depends on the installer
+# version (postgresql-18.plist or com.edb.launchd.postgresql-18.plist), check it with:
+ls /Library/LaunchDaemons | grep -i postgres
+# then stop and disable it, using the name listed above:
+sudo launchctl unload -w /Library/LaunchDaemons/postgresql-18.plist
 
 # Homebrew: replace postgresql@18 with your formula
 brew services stop postgresql@18
