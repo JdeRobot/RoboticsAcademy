@@ -1,115 +1,200 @@
-"""Tests for MeasuringThreadingGUI."""
+"""Tests for MeasuringThreadingGUI implementations."""
 
-import unittest
-from unittest.mock import MagicMock, patch
+import asyncio
+import datetime
+import importlib
 import json
-from gui_interfaces.general.measuring_threading_gui_harmonic import (
-    MeasuringThreadingGUI,
+import os
+import sys
+import types
+import unittest
+from unittest.mock import AsyncMock, MagicMock, patch
+
+# Ensure gui_interfaces package is importable when running tests directly
+_GUI_INTERFACES_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "common", "gui_interfaces")
 )
+if _GUI_INTERFACES_PATH not in sys.path:
+    sys.path.insert(0, _GUI_INTERFACES_PATH)
+
+_HARMONIC_MODULE = "gui_interfaces.general.measuring_threading_gui_harmonic"
+_NO_SIM_MODULE = "gui_interfaces.general.measuring_threading_gui_no_sim"
 
 
-class TestMeasuringThreadingGUI(unittest.TestCase):
-    """Test class for MeasuringThreadingGUI."""
+def _build_missing_stubs():
+    """Return stub modules only for optional runtime deps not installed."""
+    stubs = {}
 
-    @patch("rclpy.create_node")
-    @patch("rclpy.init")
-    @patch("websocket.WebSocketApp")
-    def setUp(self, mock_websocket, mock_init, mock_create_node):
-        """Set up test environment before each test."""
-        # Mock ROS and websocket initialization
-        self.mock_websocket = mock_websocket
-        self.gui = MeasuringThreadingGUI(host="ws://test:2303", freq=10.0)
+    def _ensure_stub(name, attrs=None):
+        if name in sys.modules:
+            return
+        try:
+            importlib.import_module(name)
+        except ModuleNotFoundError:
+            mod = types.ModuleType(name)
+            for key, value in (attrs or {}).items():
+                setattr(mod, key, value)
+            stubs[name] = mod
 
-        # Mock client to avoid actual websocket connection
-        self.gui.client = MagicMock()
+    _ensure_stub("gz")
+    _ensure_stub("gz.transport", {"Node": MagicMock})
+    _ensure_stub("gz.msgs")
+    _ensure_stub("gz.msgs.world_stats_pb2", {"WorldStatistics": MagicMock})
+    _ensure_stub("websockets")
+    _ensure_stub("websockets.asyncio")
+    _ensure_stub("websockets.asyncio.client", {"connect": MagicMock()})
+    _ensure_stub("websockets.exceptions", {"ConnectionClosedOK": type("ConnectionClosedOK", (Exception,), {})})
+    _ensure_stub("robotics_application_manager", {"LogManager": MagicMock()})
+    return stubs
 
-        # Override the update_gui method for testing
-        self.gui.update_gui = MagicMock()
+
+def _import_gui_module(module_name):
+    """Import a MeasuringThreadingGUI module, stubbing missing runtime deps."""
+    stubs = _build_missing_stubs()
+    with patch.dict(sys.modules, stubs):
+        if module_name in sys.modules:
+            return sys.modules[module_name]
+        return importlib.import_module(module_name)
+
+
+class _MeasuringThreadingGUITestMixin:
+    """Shared tests for harmonic and no-sim MeasuringThreadingGUI classes."""
+
+    module_name = None
+    expected_rtf = 0
+    expected_fps = 0
+    expected_lat = 0
+
+    @classmethod
+    def setUpClass(cls):
+        cls.gui_module = _import_gui_module(cls.module_name)
+        cls.gui_cls = cls.gui_module.MeasuringThreadingGUI
+
+    def setUp(self):
+        self.gui = self.gui_cls(host="ws://test:2303", freq=10.0)
+        self.gui.client = AsyncMock()
+        self.gui.update_gui = AsyncMock()
 
     def test_initialization(self):
-        """Test that the GUI initializes with correct parameters."""
-        # Test initialization parameters
+        """Test that the GUI initializes with expected parameters."""
         self.assertEqual(self.gui.host, "ws://test:2303")
-        self.assertEqual(self.gui.out_period, 0.1)  # 1/10Hz
-        self.assertEqual(self.gui.ideal_cycle, 80.0)  # in ms
+        self.assertEqual(self.gui.out_period, 0.1)  # 1 / 10Hz
+        self.assertEqual(self.gui.ideal_cycle, 80)  # in ms
+        self.assertEqual(self.gui.iteration_counter, 0)
+        self.assertEqual(self.gui.real_time_factor, self.expected_rtf)
+        self.assertEqual(self.gui.fps, self.expected_fps)
+        self.assertEqual(self.gui.lat, self.expected_lat)
+
+    async def test_measure_and_send_frequency(self):
+        """Test the real measure_and_send_frequency coroutine over one cycle."""
+        self.gui.iteration_counter = 10
+        self.gui.ideal_cycle = 100  # 10Hz target (1000ms / 100ms)
+        self.gui.real_time_factor = 0.85
+
+        t0 = datetime.datetime(2026, 1, 1, 0, 0, 0)
+        t1 = datetime.datetime(2026, 1, 1, 0, 0, 1)  # 1000ms elapsed
+
+        sleep_calls = 0
+
+        async def stop_after_one_iteration(_delay):
+            nonlocal sleep_calls
+            sleep_calls += 1
+            if sleep_calls > 1:
+                raise asyncio.CancelledError
+
+        with (
+            patch.object(self.gui_module, "datetime") as mock_datetime,
+            patch.object(
+                self.gui_module.asyncio,
+                "sleep",
+                side_effect=stop_after_one_iteration,
+            ),
+        ):
+            mock_datetime.now.side_effect = [t0, t1]
+
+            with self.assertRaises(asyncio.CancelledError):
+                await self.gui.measure_and_send_frequency()
+
+        # 10 iterations in 1000ms => 10.0Hz brain frequency
+        self.assertEqual(self.gui.frequency_message["brain"], 10.0)
+        self.assertEqual(self.gui.frequency_message["gui"], 10.0)
+        self.assertEqual(self.gui.frequency_message["rtf"], 0.85)
+        self.assertEqual(self.gui.frequency_message["fps"], self.expected_fps)
+        self.assertEqual(self.gui.frequency_message["lat"], self.expected_lat)
         self.assertEqual(self.gui.iteration_counter, 0)
 
-    def test_measure_and_send_frequency(self):
-        """Test frequency measurement functionality."""
-        # Create a simplified version of measure_and_send_frequency for testing
-        self.gui.iteration_counter = 10
+        self.gui.client.send.assert_awaited_once()
+        sent_payload = json.loads(self.gui.client.send.await_args.args[0])
+        self.assertEqual(sent_payload, self.gui.frequency_message)
 
-        # Add the real_freq attribute that our test expects
-        self.gui.real_freq = 0
+    async def test_measure_and_send_frequency_zero_iterations(self):
+        """Test that zero iterations reports 0 brain frequency without crashing."""
+        self.gui.iteration_counter = 0
 
-        # Mock datetime.now to control the time
-        with patch("datetime.datetime") as mock_datetime:
-            # Setup mock to return two different times
-            first_time = MagicMock()
-            second_time = MagicMock()
+        t0 = datetime.datetime(2026, 1, 1, 0, 0, 0)
+        t1 = datetime.datetime(2026, 1, 1, 0, 0, 2)
 
-            # Calculate a time difference of 1 second (1000ms)
-            dt_mock = MagicMock()
-            dt_mock.days = 0
-            dt_mock.seconds = 1
-            dt_mock.microseconds = 0
+        sleep_calls = 0
 
-            # Setup the subtraction to return our dt_mock
-            second_time.__sub__.return_value = dt_mock
-            mock_datetime.now.side_effect = [first_time, second_time]
+        async def stop_after_one_iteration(_delay):
+            nonlocal sleep_calls
+            sleep_calls += 1
+            if sleep_calls > 1:
+                raise asyncio.CancelledError
 
-            # Create a simplified version of the method that just does what we need
-            def simplified_measure():
-                previous_time = mock_datetime.now()
-                current_time = mock_datetime.now()
-                dt = current_time - previous_time
-                # Calculate milliseconds from time difference
-                ms = (
-                    dt.days * 24 * 60 * 60 + dt.seconds
-                ) * 1000 + dt.microseconds / 1000.0
-                # Calculate measured cycle time
-                measured_cycle = (
-                    ms / self.gui.iteration_counter
-                    if self.gui.iteration_counter > 0
-                    else 0
-                )
-                # Calculate frequency
-                brain_frequency = (
-                    round(1000 / measured_cycle, 1) if measured_cycle != 0 else 0
-                )
-                self.gui.real_freq = brain_frequency
-                self.gui.iteration_counter = 0
+        with (
+            patch.object(self.gui_module, "datetime") as mock_datetime,
+            patch.object(
+                self.gui_module.asyncio,
+                "sleep",
+                side_effect=stop_after_one_iteration,
+            ),
+        ):
+            mock_datetime.now.side_effect = [t0, t1]
 
-            # Call our simplified function
-            simplified_measure()
+            with self.assertRaises(asyncio.CancelledError):
+                await self.gui.measure_and_send_frequency()
 
-            # Verify frequency calculation (10 iterations in 1000ms = 10Hz)
-            self.assertEqual(self.gui.real_freq, 10.0)
+        self.assertEqual(self.gui.frequency_message["brain"], 0)
+        self.assertEqual(self.gui.iteration_counter, 0)
+        self.gui.client.send.assert_awaited_once()
 
-            # Reset counter for next measurement
-            self.assertEqual(self.gui.iteration_counter, 0)
-
-    def test_frequency_message(self):
-        """Test that frequency messages are correctly sent to clients."""
-        # Test sending frequency message to client
-        # Set the frequency values
-        self.gui.frequency_message["brain"] = 9.5  # Brain frequency
-        self.gui.ideal_cycle = 100  # 10Hz target (1000ms / 100ms)
-
-        # Format a message similar to what measure_and_send_frequency would send
+    async def test_frequency_message(self):
+        """Test that send_to_client awaits sending JSON frequency messages."""
+        self.gui.frequency_message["brain"] = 9.5
+        self.gui.ideal_cycle = 100
         message = json.dumps(self.gui.frequency_message)
 
-        # Call the send_to_client method directly
-        self.gui.send_to_client(message)
+        await self.gui.send_to_client(message)
 
-        # Verify message was sent
-        self.gui.client.send.assert_called_once_with(message)
-
-        # Get the actual sent message
-        actual_message = self.gui.client.send.call_args[0][0]
-
-        # Verify it's valid JSON
-        actual_data = json.loads(actual_message)
-
-        # Check the brain frequency is correct
+        self.gui.client.send.assert_awaited_once_with(message)
+        actual_data = json.loads(self.gui.client.send.await_args.args[0])
         self.assertEqual(actual_data["brain"], 9.5)
+
+    async def test_send_to_client_no_client(self):
+        """Test that send_to_client is a safe no-op when client is None."""
+        self.gui.client = None
+        await self.gui.send_to_client(json.dumps({"brain": 0}))
+
+
+class TestMeasuringThreadingGUIHarmonic(
+    _MeasuringThreadingGUITestMixin, unittest.IsolatedAsyncioTestCase
+):
+    """Tests for measuring_threading_gui_harmonic.MeasuringThreadingGUI."""
+
+    module_name = _HARMONIC_MODULE
+    expected_rtf = 0
+    expected_fps = -1
+    expected_lat = -1
+
+
+class TestMeasuringThreadingGUINoSim(
+    _MeasuringThreadingGUITestMixin, unittest.IsolatedAsyncioTestCase
+):
+    """Tests for measuring_threading_gui_no_sim.MeasuringThreadingGUI."""
+
+    module_name = _NO_SIM_MODULE
+    expected_rtf = -1
+    expected_fps = 0
+    expected_lat = 0
+
