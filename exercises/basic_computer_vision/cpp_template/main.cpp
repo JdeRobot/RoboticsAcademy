@@ -1,6 +1,7 @@
 #include "WebGUI.hpp"
 #include "academy.cpp"
 #include "rclcpp/rclcpp.hpp"
+#include <cstdlib>
 #include <filesystem>
 #include <thread>
 #include <string>
@@ -54,5 +55,6 @@ int main(int argc, char *argv[])
 #endif
 
   rclcpp::shutdown();
-  return 0;
+  // The HAL and WebGUI threads are still running, returning could hang or crash
+  std::_Exit(0);
 }

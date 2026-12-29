@@ -8,6 +8,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_action REQUIRED)
+find_package(ros2srrc_data REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
@@ -24,6 +25,7 @@ find_package(Boost REQUIRED COMPONENTS thread)
 set(dependencies
   rclcpp
   rclcpp_action
+  ros2srrc_data
   sensor_msgs
   std_msgs
   geometry_msgs
@@ -47,6 +49,7 @@ target_link_libraries(${PROJECT_NAME}
   nlohmann_json::nlohmann_json
   rclcpp::rclcpp
   rclcpp_action::rclcpp_action
+  ros2srrc_data::ros2srrc_data
   sensor_msgs::sensor_msgs
   std_msgs::std_msgs
   geometry_msgs::geometry_msgs
@@ -68,6 +71,7 @@ target_link_libraries(academyCode
   Boost::thread
   rclcpp::rclcpp
   rclcpp_action::rclcpp_action
+  ros2srrc_data::ros2srrc_data
   sensor_msgs::sensor_msgs
   std_msgs::std_msgs
   geometry_msgs::geometry_msgs
@@ -81,6 +85,7 @@ target_link_libraries(academyCode
 
 install(TARGETS
   academyCode
+  ${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/${PROJECT_NAME}
