@@ -17,7 +17,7 @@ feature_row:
     order: 0;
     version: "v3.2"
     
-  - image_path: /assets/images/exercises/follow_turtlebot/follow_turtlebot.jpg
+  - image_path: /assets/images/exercises/follow_turtlebot/follow_turtlebot_teaser.png
     alt: "Follow Turtlebot"
     title: "Follow Turtlebot"
     excerpt: "Follow a turtlebot on the ground."
@@ -35,7 +35,7 @@ feature_row:
     order: 0;
     version: "v3.2"
 
-  - image_path: /assets/images/exercises/labyrinth_escape/labyrinth_escape.jpg
+  - image_path: /assets/images/exercises/labyrinth_escape/labyrinth_escape_teaser.png
     alt: "Labyrinth Escape"
     title: "Labyrinth Escape"
     excerpt: "Escape from a labyrinth through visual signals."

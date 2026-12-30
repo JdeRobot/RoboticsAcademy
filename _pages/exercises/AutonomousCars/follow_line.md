@@ -67,6 +67,8 @@ The goal of this exercise is to implement a PID reactive control capable of foll
 
 The students will program a Formula1 car in a race circuit to follow the red line in the middle of the road.
 
+In the **Simple Circuit Unitree G1** world the robot is a [Unitree G1](https://www.unitree.com/g1) humanoid instead of the car, see [Unitree G1](#unitree-g1).
+
 ## Frequency API
 
 ### Python
@@ -125,12 +127,31 @@ void exercise() {
 }
 ```
 
+### Unitree G1
+
+The **Simple Circuit Unitree G1** world has its own HAL module, only available in Python. It has the same functions as the one of the car, so the only change in the code is the import:
+
+```python
+import HAL_g1 as HAL
+```
+
+- The robot starts by getting up. The HAL then switches it to its walking mode, until then it ignores the speed commands.
+- The speeds are limited to 2.5 m/s and 3 rad/s. Turning in place from standstill needs at least about 1 rad/s.
+
 ### ROS 2-direct Implementation
 
 Use standard ROS 2 topics for direct communication with the simulation.
 
 - `/f1/camera/image_raw` - Subscribe to this topic to receive camera images (BGR8). Message type: `sensor_msgs/msg/Image`
 - `/f1/cmd_vel` - Publish to this topic to set both linear and angular velocities. Message type: `geometry_msgs/msg/Twist`
+
+In the **Simple Circuit Unitree G1** world:
+
+- `/g1/camera/image_raw` - Subscribe to this topic to receive camera images. Message type: `sensor_msgs/msg/Image`
+- `/g1/cmd_vel` - Publish to this topic to set both linear and angular velocities. Message type: `geometry_msgs/msg/Twist`
+- `/g1/pelvis/odometry` - Subscribe to this topic to receive the robot odometry. Message type: `nav_msgs/msg/Odometry`
+- `/g1/locomotion/set_policy` - Publish `walk` to this topic to make the robot walk, it starts with the `get_up` policy. Message type: `std_msgs/msg/String`
+- `/g1/locomotion/active_policy` - Subscribe to this topic to know the active policy. Message type: `std_msgs/msg/String`
 
 For image debugging:
 
@@ -247,7 +268,7 @@ Simple hints provided to help you solve the follow_line exercise.
 
 Understanding these ROS 2 concepts will help you implement the exercise natively. Refer to these links for more details:
 
-1. ROS 2 Publisher & Subscriber – [https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html](https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html)
+1. ROS 2 Publisher & Subscriber – [https://docs.ros.org/en/lyrical/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html](https://docs.ros.org/en/lyrical/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html)
 2. ROS 2 Spin & Spin Once – [https://docs.ros.org/en/rolling/p/rclpy/api/init_shutdown.html](https://docs.ros.org/en/rolling/p/rclpy/api/init_shutdown.html)
  <!-- 3. ROS 2 Rate - add content for rate -->
 

@@ -14,8 +14,8 @@ toc_icon: "cog"
 <!--- classes: wide --->
 
 teaser:
-  - url: /assets/images/exercises/object_detection/object_detection_teaser.jpeg
-    image_path: /assets/images/exercises/object_detection/object_detection_teaser.jpeg
+  - url: /assets/images/exercises/object_detection/object_detection_teaser.png
+    image_path: /assets/images/exercises/object_detection/object_detection_teaser.png
     alt: "Visual Object Detection"
     title: "Visual Object Detection"
 

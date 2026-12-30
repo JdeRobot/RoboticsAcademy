@@ -44,7 +44,7 @@ The goal of this exercise is to harvest ripe tomatoes in a greenhouse with a mob
 
 {% include figure image_path="/assets/images/exercises/tomatoes_harvesting/greenhouse.jpg" alt="Tomato greenhouse" caption="The MMO-500 Harvester entering the default greenhouse, with its two numbered double rows." %}
 
-The robot is the [Neobotix MMO-500](https://www.neobotix-robots.com/), an omnidirectional MPO-500 base with a UR10 arm. Instead of a gripper it carries a harvest head with three fingers that close around a tomato and spin to snap its stem, and an RGB-D camera that looks along the fingers. The exercise runs on **Gazebo Harmonic** and offers three worlds:
+The robot is the [Neobotix MMO-500](https://www.neobotix-robots.com/), an omnidirectional MPO-500 base with a UR10 arm. Instead of a gripper it carries a harvest head with three fingers that close around a tomato and spin to snap its stem, and an RGB-D camera that looks along the fingers. The exercise runs on **Gazebo Jetty** and offers three worlds:
 
 - [**Tomato Greenhouse**](#tomato-greenhouse) (default): two double rows of 6 m with mostly ripe fruit.
 - [**Tomato Greenhouse Big**](#tomato-greenhouse-big): four double rows of 10 m with more fruit and more green tomatoes.

@@ -62,7 +62,7 @@ The robot must be able to:
 
 ## Available Worlds
 
-This exercise has six universes divided into two environments, each with three odometry noise levels. The selected universe determines how much drift accumulates in the robot's odometry over time.
+This exercise has nine universes. Six of them are two warehouses with three odometry noise levels each, and the other three have a different robot. The selected universe determines how much drift accumulates in the robot's odometry over time.
 
 **Small Warehouse** — compact environment, recommended for getting started:
 
@@ -75,6 +75,12 @@ This exercise has six universes divided into two environments, each with three o
 - **Laser Mapping Warehouse Low Noise** — low odometry noise.
 - **Laser Mapping Warehouse Medium Noise** — medium odometry noise.
 - **Laser Mapping Warehouse High Noise** — high odometry noise.
+
+**Other robots** — all of them with low odometry noise:
+
+- **Small Laser Mapping Warehouse Burger** — the small warehouse with a TurtleBot3 Burger.
+- **Small Laser Mapping Warehouse Mir100** — the small warehouse with a MiR100. It has a front and a back laser instead of a single one, so `HAL.getLaserData()` never returns in this world: use `HAL.getFrontLaserData()` and `HAL.getBackLaserData()`.
+- **UDC Lab Grid World TurtleBot4** — a small lab of 2.4 x 4 m with a TurtleBot4.
 
 To select a universe, click on the universe name in the bottom toolbar and pick the desired world from the dropdown.
 
@@ -104,6 +110,8 @@ This exercise now supports ROS 2-direct implementation in addition to the origin
 - `HAL.setW(velocity)` - to set the angular velocity.
 - `HAL.setV(velocity)` - to set the linear velocity.
 - `HAL.getLaserData()` - to get the data of the LIDAR. Which consists of 360 values.
+- `HAL.getFrontLaserData()` - to get the data of the front laser. Only for the MiR100.
+- `HAL.getBackLaserData()` - to get the data of the back laser. Only for the MiR100.
 - `WebGUI.poseToMap(x, y, yaw)` - converts a gazebo world coordinate system position to a map pixel.
 - `WebGUI.setUserMap(map)` - shows the user built map on the user interface. It represents the values of the field that have been assigned to the array passed as a parameter. Accepts as input a two-dimensional uint8 numpy array whose values can range from 0 to 255 (grayscale). The array must be 970 pixels high and 1500 pixels wide.
 
@@ -127,6 +135,8 @@ This exercise now supports ROS 2-direct implementation in addition to the origin
 - `HAL::get_laser_data().maxAngle;` - maximum laser angle (`double`).
 - `HAL::get_laser_data().minRange;` - minimum valid laser range (`double`).
 - `HAL::get_laser_data().maxRange;` - maximum valid laser range (`double`).
+- `HAL::get_front_laser_data();` - returns the front laser data as a `HAL::LaserData`. Only for the MiR100.
+- `HAL::get_back_laser_data();` - returns the back laser data as a `HAL::LaserData`. Only for the MiR100.
 - `WebGUI::pose_to_map(x, y, yaw);` - converts a robot pose from Gazebo world coordinates to map pixel coordinates. The inputs are `double` values. Returns a `std::vector<double>`.
 - `WebGUI::set_user_map(image);` - displays the user-built occupancy map in the WebGUI. The input must be a `cv::Mat`. Returns `void`.
 
@@ -201,7 +211,11 @@ Use standard ROS 2 topics for direct communication with the simulation.
 
 - `/do150/odom_noisy` - Subscribe to this topic to receive the noisy odometry. Message type: `nav_msgs/msg/Odometry`
 
-- `/do150/laser/scan` - Subscribe to this topic to receive laser data. Message type: `sensor_msgs/msg/LaserScan`
+- `/do150/laser/scan` - Subscribe to this topic to receive laser data, in every world but the one of the MiR100. Message type: `sensor_msgs/msg/LaserScan`
+
+- `/do150/front_laser/scan` - Subscribe to this topic to receive the front laser data of the MiR100. Message type: `sensor_msgs/msg/LaserScan`
+
+- `/do150/back_laser/scan` - Subscribe to this topic to receive the back laser data of the MiR100. Message type: `sensor_msgs/msg/LaserScan`
 
 For image debugging:
 

@@ -35,24 +35,6 @@ feature_row:
     order: 0;
     version: "v3.2"
 
-  - image_path: /assets/images/exercises/human_detection/human_detection_teaser.jpeg
-    alt: "Human Detection"
-    title: "Human Detection"
-    excerpt: "Develop a DL human detection model to perform inference and benchmarking in real time."
-    url: "/exercises/ComputerVision/human_detection"
-    status: "prototype"
-    order: 0;
-    version: "v3.2"
-
-  - image_path: /assets/images/exercises/dl_digit_classifier/dl_digit_classifier.png
-    alt: "Digit Classifier"
-    title: "Digit Classifier"
-    excerpt: "Classify digits in real time using your own deep learning model."
-    url: "/exercises/ComputerVision/digit_classification"
-    status: "prototype"
-    order: 0;
-    version: "v3.2"
-
   - image_path: /assets/images/exercises/opticalflow_teleop/opticalflow_teleop_teaser.png
     alt: "OpticalFlow Teleop"
     title: "OpticalFlow Teleop"
@@ -79,6 +61,37 @@ feature_row:
     status: "prototype"
     order: 2;
 
+  - image_path: /assets/images/exercises/marker_based_visual_loc/marker_visual_loc_teaser.png
+    alt: "Marker Based Visual Loc"
+    title: "Marker Based Visual Loc"
+    excerpt: "Visual localization using April-tags."
+    url: "/exercises/ComputerVision/marker_visual_loc"
+    status: "running"
+    order: 0;
+
+  - image_path: /assets/images/exercises/image_classification/image_classification_teaser.png
+    alt: "Image Classifier"
+    title: "Image Classifier"
+    excerpt: "Classify images in real time using your own deep learning model."
+    url: "/exercises/ComputerVision/image_classification"
+    status: "running"
+    order: 0;
+
+  - image_path: /assets/images/exercises/object_detection/object_detection_teaser.png
+    alt: "Visual Object Detection"
+    title: "Visual Object Detection"
+    excerpt: "Deep learning-based Visual Object Detection Exercise."
+    url: "/exercises/ComputerVision/object_detection"
+    status: "running"
+    order: 0;
+
+  - image_path: /assets/images/exercises/visual_odom/visual_odom_teaser.png
+    alt: "Visual 3D Odom"
+    title: "Visual 3D Odom"
+    excerpt: "Locate the camera using inputs like rosbags or videos"
+    url: "/exercises/ComputerVision/visual_odom"
+    status: "prototype"
+    order: 2;
 --- 
 
 

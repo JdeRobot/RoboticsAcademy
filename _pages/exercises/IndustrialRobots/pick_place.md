@@ -68,12 +68,14 @@ The goal of this exercise is to learn the underlying infrastructure of the Indus
 
 {% include gallery caption="Gallery." %}
 
-The student will program a robot arm to pick and place several objects and classify them by colour on the corresponding targets. The exercise runs on **Gazebo Harmonic**, and the same code also moves a real UR5 / UR5e or a real Dobot Magician.
+The student will program a robot arm to pick and place several objects and classify them by colour on the corresponding targets. The exercise runs on **Gazebo Jetty**, and the same code also moves a real UR5 / UR5e or a real Dobot Magician.
 
-The exercise offers five worlds. Choose the world in the exercise page and read the section of its robot.
+The exercise offers seven worlds. Choose the world in the exercise page and read the section of its robot.
 
-- [**UR5**](#ur5): a UR5 arm with a Robotiq 2F-85 gripper picks four objects from a conveyor and leaves them on the trays of their colour.
-  - **Pick And Place World**, in simulation.
+- [**UR5**](#ur5): a UR5 arm picks four objects from a conveyor and leaves them on the trays of their colour.
+  - **Pick And Place World**, in simulation with the Robotiq 2F-85 gripper.
+  - **Pick And Place OnRobot RG2 World**, in simulation with the [OnRobot RG2 gripper](#other-grippers).
+  - **Pick And Place SCHUNK SGB 40 World**, in simulation with the [SCHUNK SGB 40 gripper](#other-grippers).
   - **Ur5 Physical**, the real UR5 or UR5e, see [Running on the real robots](#running-on-the-real-robots).
 - [**Dobot Magician**](#dobot-magician): a desktop 4-joint arm picks three cubes from the table and leaves them on the mats of their colour.
   - **Dobot Pick And Place World**, in simulation with the parallel gripper.
@@ -95,12 +97,75 @@ The exercise offers five worlds. Choose the world in the exercise page and read 
 
 ## Robot API
 
-The robot is controlled through the HAL-based approach, in Python and C++. Each arm has its own HAL module, and the simulated and the real robot of the same arm share it.
+The robot is controlled through the HAL-based approach, in Python and C++, or directly [through ROS 2](#ros-2-direct-implementation). Each arm and gripper has its own HAL module, and the simulated and the real robot of the same arm share it.
 
 | World | Robot | Python | C++ |
 | ----- | ----- | ------ | --- |
 | Pick And Place World, Ur5 Physical | [UR5](#ur5) | `import HAL` | `#include "HAL.hpp"` |
+| Pick And Place OnRobot RG2 World | [UR5 with the RG2](#other-grippers) | `import HAL_rg2 as HAL` | `#include "HAL_rg2.hpp"` |
+| Pick And Place SCHUNK SGB 40 World | [UR5 with the SGB 40](#other-grippers) | `import HAL_sgb40 as HAL` | `#include "HAL_sgb40.hpp"` |
 | Dobot Pick And Place World, Dobot Suction Cup Pick And Place World, Dobot Magician Physical | [Dobot Magician](#dobot-magician) | `import HAL_dobot as HAL` | `#include "HAL_dobot.hpp"` |
+
+### ROS 2-direct Implementation
+
+Use standard ROS 2 topics and actions for direct communication with the arm. The interfaces are the same for every arm and gripper.
+
+- `/Move` - Action used for `MoveAbsJ`, `MoveSingleJ`, `MoveRelLinear` and `MoveRelReor`. Action type: `ros2srrc_data/action/Move`
+
+- `/Robmove` - Action used for `MoveJoint` (type `PTP`) and `MoveLinear` (type `LIN`). Action type: `ros2srrc_data/action/Robmove`
+
+- `/Robjoints` - Subscribe to this topic to receive the current joint angles. Message type: `std_msgs/msg/Float64MultiArray`
+
+- `/Robpose` - Subscribe to this topic to receive the current TCP pose. Message type: `ros2srrc_data/msg/Robpose`
+
+- `/gripper_controller/follow_joint_trajectory` - Action used to move the simulated gripper. Its joint is `robotiq_85_left_knuckle_joint` in the Robotiq (0.0 open, 1.0 closed), `rg2_finger_joint` in the RG2 (0.0 open, 1.3439 closed) and `sgb_finger_joint` in the SGB 40 (0.0 open, 0.1745 closed). Action type: `control_msgs/action/FollowJointTrajectory`
+
+- `/gripper_auto_attach` - Publish `true` to this topic when closing the gripper and `false` when opening it, to enable or disable the attachment of the object in contact with it. Message type: `std_msgs/msg/Bool`
+
+- `/graspable_objects` - Publish to this topic the comma-separated names of the objects that can be attached. Message type: `std_msgs/msg/String`
+
+#### Python
+
+To have frequency control you need to use standard ROS 2 mechanisms to manage loop timing:
+
+- `rclpy.spin()` - Event-driven execution using callbacks.
+- `rclpy.spin_once()` - Single-step processing, often with custom timers.
+- `rclpy.Rate()` - Loop-based frequency control.
+
+#### C++
+
+In order to use direct ros controls you must include the following lines:
+
+```cpp
+#ifndef USER_NODE
+#define USER_NODE
+
+#include "rclcpp/rclcpp.hpp"
+
+class UserNode : public rclcpp::Node {
+  // Your class
+};
+
+#endif
+```
+
+You must define `USER_NODE` and a `UserNode` node class.
+
+To have frequency control you may use a timer and a control function as follows:
+
+```cpp
+  UserNode() : Node("user_node")
+  {
+    // More subscribers and publishers
+    timer_ = create_wall_timer(100ms, std::bind(&UserNode::control_cycle, this));
+  };
+
+// More Code
+
+  void control_cycle(){
+    // Your function
+  };
+```
 
 ---
 
@@ -185,6 +250,13 @@ void exercise() {
     }
 }
 ```
+
+### Other grippers
+
+The **Pick And Place OnRobot RG2 World** and the **Pick And Place SCHUNK SGB 40 World** have the same arm, objects and targets with another gripper. Their HAL modules have the same functions, with these differences:
+
+- The poses are those of the grasp point, between the fingers of the gripper.
+- The SCHUNK SGB 40 is pneumatic, so it only opens or closes: `GripperSet` closes it with a value above 5 and opens it with 5 or less.
 
 ### Argument examples
 
@@ -468,14 +540,14 @@ ping 192.168.0.4
 docker run --rm -it --name robotics-backend -p 6080-6090:6080-6090 -p 1108:1108 -p 7163:7163 -p 50001-50004:50001-50004 -e UR_TYPE=ur5e -e UR_ROBOT_IP=192.168.0.4 -e UR_REVERSE_IP=192.168.0.50 -e UR_GRIPPER=none jderobot/robotics-backend:latest
 ```
 
-The full list of options is in the [ur5_bridge README](https://github.com/JdeRobot/RoboticsInfrastructure/blob/humble-devel/Industrial/ur5_bridge/README.md).
+The full list of options is in the [ur5_bridge README](https://github.com/JdeRobot/RoboticsInfrastructure/blob/lyrical-devel/Industrial/ur5_bridge/README.md).
 
 **6. Open Pick and Place** in [unibotics.org](https://unibotics.org), connect to the Robotics Backend and choose the **Ur5 Physical** world.
 
 **7. Speed.** In Remote Control the pendant locks its speed slider. Set it from a second terminal, start low. `0.2` is 20 %:
 
 ```bash
-docker exec -it robotics-backend bash -c "source /opt/ros/humble/setup.bash && ros2 service call /io_and_status_controller/set_speed_slider ur_msgs/srv/SetSpeedSliderFraction '{speed_slider_fraction: 0.2}'"
+docker exec -it robotics-backend bash -c "source /opt/ros/lyrical/setup.bash && ros2 service call /io_and_status_controller/set_speed_slider ur_msgs/srv/SetSpeedSliderFraction '{speed_slider_fraction: 0.2}'"
 ```
 
 **8. Run your code** with `import HAL`, as in simulation. The coordinates are in the robot base frame: `z = 0` is the surface the robot is mounted on.

@@ -306,7 +306,7 @@ _Effect of increasing $v$ to generate spiral_
 ## References
 
 1. [http://wiki.ros.org/Robots/Roomba](http://wiki.ros.org/Robots/Roomba)
-2. [https://docs.ros2.org/humble/api/sensor_msgs/msg/LaserScan.html](https://docs.ros2.org/foxy/api/sensor_msgs/msg/LaserScan.html)
+2. [https://docs.ros.org/en/lyrical/p/sensor_msgs/msg/LaserScan.html](https://docs.ros.org/en/lyrical/p/sensor_msgs/msg/LaserScan.html)
 3. [https://docs.ros.org/en/noetic/api/gazebo_msgs/html/msg/ContactsState.html](https://docs.ros.org/en/noetic/api/gazebo_msgs/html/msg/ContactsState.html)
 4. [http://wiki.ros.org/Robots/Roomba](http://wiki.ros.org/Robots/Roomba)
 

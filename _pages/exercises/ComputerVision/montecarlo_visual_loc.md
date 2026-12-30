@@ -79,7 +79,6 @@ This exercise now supports ROS 2-direct implementation in addition to the origin
 - `HAL.getOdom().x` - to get the approximated X coordinate of the robot (with noise).
 - `HAL.getOdom().y` - to get the approximated XY coordinate of the robot (with noise).
 - `HAL.getOdom().yaw` - to get the approximated orientation position of the robot (with noise).
-- `HAL.getLaserData()` - It allows to obtain the data of the laser sensor, which consists of 180 pairs of values ​​(0-180º, distance in meters).
 - `WebGUI.showImage(image)` - allows you to view a debug image or with relevant information.
 - `WebGUI.showParticles(particles)` - shows the particles on the map. Accepts a list of particles as an argument. Each particle must be a list with [position_x, position_y, angle_in_radians, weight]. The values must be in gazebo world coordinate system.
 - `WebGUI.showPosition(x, y, yaw)` - shows the estimated user position in the map view in blue. Accepts a list with [position_x, position_y, angle_in_radians]. The values must be in gazebo world coordinate system. The map view will also show the real position of the robot in red, so you can compare how good your algorithm is.
@@ -109,7 +108,6 @@ array = WebGUI.getMap('/resources/exercises/montecarlo_visual_loc/images/color_m
 - `HAL::set_w(velocity);` - to set the angular velocity.
 - `HAL::get_pose3d();` - Returns the current pose as a `HAL::Pose3d` struct with fields `x`, `y` (in m) and `yaw` (in rad).
 - `HAL::get_odom();` - Returns the approximated pose with noise as a `HAL::Pose3d` struct.
-- `HAL::get_laser_data();` - Returns laser sensor data as a `HAL::LaserData` struct.
 - `WebGUI::set_image(image);` - allows you to view a debug image (cv::Mat) or with relevant information.
 - `WebGUI::show_particles(particles);` - shows the particles on the map. Accepts a `std::vector<std::vector<double>>` where each particle is `{x, y, angle_in_radians, weight}` in gazebo world coordinate system.
 - `WebGUI::show_position(x, y, yaw);` - shows the estimated robot position in the map view in blue (gazebo world coordinates).
@@ -148,8 +146,6 @@ Use standard ROS 2 topics for direct communication with the simulation.
 - `/vacuum_cleaner/odom` - Subscribe to this topic to receive the robot ground-truth odometry. Message type: `nav_msgs/msg/Odometry`
 
 - `/vacuum_cleaner/odom_noisy` - Subscribe to this topic to receive the noisy odometry. Message type: `nav_msgs/msg/Odometry`
-
-- `/vacuum_cleaner/laser/scan` - Subscribe to this topic to receive laser data. Message type: `sensor_msgs/msg/LaserScan`
 
 - `/vacuum_cleaner/camera/image_raw` - Subscribe to this topic to receive the camera image. Message type: `sensor_msgs/msg/Image`
 

@@ -23,8 +23,8 @@ r-cnn:
 real_turtlebot2:
   - url: /assets/images/exercises/real_follow_person/turtlebot2-lab.png
     image_path: /assets/images/exercises/real_follow_person/turtlebot2-lab.png
-    alt: "Simulated Turtlebot2 (ROS Humble)"
-    title: "Simulated Turtlebot2 (ROS Humble)"
+    alt: "Simulated Turtlebot2"
+    title: "Simulated Turtlebot2"
 
 how_to_follow_person:
   - url: /assets/images/exercises/real_follow_person/how_to_follow_person.png
@@ -64,8 +64,8 @@ The objective of this practice is to implement the logic of a navigation algorit
 
 {% include gallery id="follow_person_demo" caption="Follow Person Cover" %}
 
-## TurtleBot2 (ROS 2 Humble)
-The robot that we will use is a TurtleBot2 (a circular mobile robot) implemented and developed for ROS Humble. It has a RGBD camera so that we can detect objects or people, and it has a laser 360º for implement algorithms as VFF if you need to avoid obstacles.
+## TurtleBot2 (ROS 2)
+The robot that we will use is a TurtleBot2 (a circular mobile robot) implemented and developed for ROS 2. It has a RGBD camera so that we can detect objects or people, and it has a laser 360º for implement algorithms as VFF if you need to avoid obstacles.
 
 {% include gallery id="real_turtlebot2" caption="TurtleBot2" %}
 

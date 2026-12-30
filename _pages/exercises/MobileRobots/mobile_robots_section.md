@@ -27,10 +27,10 @@ feature_row:
     order: 0;
     version: "v3.2"
 
-  - image_path: /assets/images/exercises/amazon_warehouse/amazon_warehouse1_teaser.png
+  - image_path: /assets/images/exercises/amazon_warehouse/amazon_warehouse_teaser.png
     alt: "Amazon Warehouse"
-    title: "Amazon Warehouse (ROS2)"
-    excerpt: "Follow a Person using a real TurtleBot2 robot with Deep Learning"
+    title: "Amazon Warehouse"
+    excerpt: "Move the shelves of a warehouse with a logistic robot"
     url: "/exercises/MobileRobots/amazon_warehouse/"
     status: "running"
     order: 2;
@@ -38,7 +38,7 @@ feature_row:
 
   - image_path: /assets/images/exercises/follow_person/follow_person_teaser.png
     alt: "Simulated Follow Person"
-    title: "Follow Person (ROS2)"
+    title: "Follow Person"
     excerpt: "Follow a Person in a hospital gazebo world using Deep Learning"
     url: "/exercises/MobileRobots/follow_person"
     status: "running"
@@ -60,17 +60,9 @@ feature_row:
     status: "prototype"
     order: 2;
 
-  - image_path: /assets/images/exercises/bump_and_go/bump_and_go_teaser.png
-    alt: "Bump and Go"
-    title: "Bump and Go"
-    excerpt: "Basic behaviour of bump-spin using a finite state machine"
-    url: "/exercises/MobileRobots/bump_and_go"
-    status: "prototype"
-    order: 2;
-
   - image_path: /assets/images/exercises/laser_loc/autoloc_teaser.png
     alt: "Laser-based localization"
-    title: "Laser-based localization"
+    title: "MonteCarlo Laser Loc (old version)"
     excerpt: "Robot self-localization using particle filter and laser sensor"
     url: "/exercises/MobileRobots/laser_loc"
     status: "prototype"
@@ -88,7 +80,7 @@ feature_row:
   - image_path: /assets/images/exercises/laser_mapping/laser_mapping_teaser.png
     alt: "Laser Mapping"
     title: "Laser Mapping"
-    excerpt: "Navigation algorithm for an autonomous vacuum."
+    excerpt: "Build a map of a warehouse with a laser sensor."
     url: "/exercises/MobileRobots/laser_mapping"
     status: "running"
     order: 0;
@@ -98,7 +90,7 @@ feature_row:
     title: "Laser SLAM"
     excerpt: "Build a map while localizing the robot on it."
     url: "/exercises/MobileRobots/laser_slam"
-    status: "running"
+    status: "prototype"
     order: 0;
 
   - image_path: /assets/images/exercises/visibility_graph/visibility_graph_teaser.png
@@ -106,7 +98,7 @@ feature_row:
     title: "Visibility Graph Navigation"
     excerpt: "Path planning using visibility graph algorithm"
     url: "/exercises/MobileRobots/visibility_graph"
-    status: "prototype"
+    status: "running"
     order: 3;
 
   - image_path: /assets/images/exercises/rrt/rrt_teaser.png
@@ -114,7 +106,7 @@ feature_row:
     title: "RRT Navigation"
     excerpt: "Path planning using Rapidly-exploring Random Tree algorithm"
     url: "/exercises/MobileRobots/rrt"
-    status: "prototype"
+    status: "running"
     order: 4;
 
 
@@ -123,7 +115,7 @@ feature_row:
     title: "Line-based Mapping"
     excerpt: "Geometric map building using laser line segment extraction"
     url: "/exercises/MobileRobots/line_mapper_pr"
-    status: "prototype"
+    status: "running"
     order: 5;  
 
   - image_path: /assets/images/exercises/real_follow_person/real_follow_person_teaser.png

@@ -101,9 +101,6 @@ This exercise now supports ROS 2-direct implementation in addition to the origin
 - `HAL::get_laser_data().maxAngle;` - maximum laser angle (`double`).
 - `HAL::get_laser_data().minRange;` - minimum valid laser range (`double`).
 - `HAL::get_laser_data().maxRange;` - maximum valid laser range (`double`).
-- `HAL::get_bumper_data();` - returns the bumper sensor data as a `HAL::BumperData`.
-- `HAL::get_bumper_data().state;` - gets the bumper state (`int`).
-- `HAL::get_bumper_data().bumper;` - gets the bumper identifier (`int`).
 - `WebGUI::show_image(image);` - displays a debug image in the WebGUI. The input must be a `cv::Mat`. Returns `void`.
 - `WebGUI::show_estimated_pose(pose);` - displays the user-estimated robot pose in the WebGUI. The input must be a `std::tuple<double, double, double>` containing `(x, y, yaw)`. Returns `void`.
 
@@ -372,7 +369,7 @@ Here is the documentation of PnP in [OpenCV](https://docs.opencv.org/3.4/d5/d1f/
 
 ### Rotation and Translation matrix
 
-The rotation and translation matrixes can be extracted from the [sdf files](https://github.com/JdeRobot/RoboticsInfrastructure/blob/humble-devel/CustomRobots/turtlebot3/models/turtlebot3_waffle/model.sdf) that describe the turtlebot 3 waffle robot.
+The rotation and translation matrixes can be extracted from the [sdf files](https://github.com/JdeRobot/RoboticsInfrastructure/blob/lyrical-devel/CustomRobots/turtlebot3/models/turtlebot3_waffle/model.sdf) that describe the turtlebot 3 waffle robot.
 
 ### More Resources
 

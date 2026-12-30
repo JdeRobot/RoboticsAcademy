@@ -11,7 +11,7 @@ classes: wide
 feature_row:
   - image_path: /assets/images/exercises/follow_line/follow_line_teaser.png
     alt: "Follow Line Formula1"
-    title: "Follow Line Formula1"
+    title: "Follow Line"
     excerpt: "Following the line painted on the racing circuit"
     url: "/exercises/AutonomousCars/follow_line/"
     status: "running"
@@ -29,7 +29,7 @@ feature_row:
 
   - image_path: /assets/images/exercises/global_navigation/global_navigation_teaser.png
     alt: "Global Navigation"
-    title: "Global Navigation of a TeleTaxi"
+    title: "Global Navigation"
     excerpt: "Navigating a Tele Taxi autonomously"
     url: "/exercises/AutonomousCars/global_navigation"
     status: "running"
@@ -70,6 +70,21 @@ feature_row:
     status: "prototype"
     order: 2;
 
+  - image_path: /assets/images/exercises/end_to_end_visual_control/end_to_end_visual_control_teaser.png
+    alt: "End to End Visual Control"
+    title: "End to End Visual Control"
+    excerpt: "End to end visual control using deep learning."
+    url: "/exercises/AutonomousCars/end_to_end_visual_control/"
+    status: "running"
+    order: 0;
+
+  - image_path: /assets/images/exercises/dynamic_window_approach/dynamic_window_approach_teaser.png
+    alt: "Dynamic Window Approach"
+    title: "Dynamic Window Approach"
+    excerpt: "Complete a lap using DWA method."
+    url: "/exercises/AutonomousCars/dynamic_window_approach/"
+    status: "prototype"
+    order: 2;
 ---
 
 
