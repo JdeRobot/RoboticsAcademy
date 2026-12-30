@@ -104,8 +104,8 @@ geometry_eg:
 gazebo_move:
     - url: /assets/images/exercises/amazon_warehouse/gazebo_move_tutorial.png
       image_path: /assets/images/exercises/amazon_warehouse/gazebo_move_tutorial.png
-      alt: "Moving the robot in Gazebo Harmonic"
-      title: "Moving the robot in Gazebo Harmonic"
+      alt: "Moving the robot in Gazebo Jetty"
+      title: "Moving the robot in Gazebo Jetty"
 
 youtubeId1: EVt9vYqEoDg
 youtubeId2: -2D90I-wZKs
@@ -121,9 +121,10 @@ The objective of this exercise is to implement the logic that allows a logistics
 
 {% include gallery caption="Gallery" %}
 
-The exercise offers two kinds of robot. Choose the world in the exercise page and read the section of its robot.
+The exercise offers these robots. Choose the world in the exercise page and read the section of its robot.
 
 - **Logistic robots**, holonomic or Ackermann, with a lifting platform to carry the shelves, in **Warehouse 1** and **Warehouse 2**. Their API is in [Robot API](#robot-api) and the details of the robots and warehouses in [Supporting information](#supporting-information).
+- **Holonomic logistic robot with Nav2**, in **Warehouse 1 Nav2 Holo**. It is Warehouse 1 with [Nav2](https://docs.nav2.org/) already running, which moves the robot through `/cmd_vel`.
 - [**MiR100**](#mir100), a differential drive robot with two lasers and no lifting platform, simulated in **Warehouse 1 Mir100** or real in **Mir100 Physical**, see [Running on the real robots](#running-on-the-real-robots).
 
 ## Frequency API
@@ -145,7 +146,7 @@ This exercise now supports ROS 2-direct implementation in addition to the origin
 
 | World | Robot | Python | C++ |
 | ----- | ----- | ------ | --- |
-| Warehouse 1, Warehouse 2 | Logistic robots | `import HAL` | `#include "HAL.hpp"` |
+| Warehouse 1, Warehouse 2, Warehouse 1 Ackermann, Warehouse 2 Ackermann, Warehouse 1 Nav2 Holo | Logistic robots | `import HAL` | `#include "HAL.hpp"` |
 | Warehouse 1 Mir100, Mir100 Physical | [MiR100](#mir100) | `import HAL_mir100 as HAL` | Not available |
 
 This section is about the logistic robots, the MiR100 API is in [its section](#mir100).
@@ -256,7 +257,7 @@ Use standard ROS 2 topics for direct communication with the simulation and the W
 
 - `/logistic_robot/cmd_vel` - Publish to this topic to set both linear and angular velocities. Message type: `geometry_msgs/msg/Twist`
 - `/logistic_robot/odom` - Subscribe to this topic to receive the current pose of the robot. Message type: `nav_msgs/msg/Odometry`
-- `/logistic_robot/scan` - Subscribe to this topic to receive the 2D laser data. Message type: `sensor_msgs/msg/LaserScan`
+- `/logistic_robot/laser/scan` - Subscribe to this topic to receive the 2D laser data. Message type: `sensor_msgs/msg/LaserScan`
 - `/logistic_robot/platform/cmd_vel` - Publish to this topic to control the lifting platform. Positive values lift the platform (`5.0`) and negative values (`-5.0`) lower it. Message type: `std_msgs/msg/Float64`
 
 For WebGUI debugging:
@@ -314,22 +315,22 @@ To have frequency control you may use a timer and a control function as follows:
   };
 ```
 
-## Gazebo Harmonic tools
+## Gazebo Jetty tools
 
-In Gazebo Harmonic it is possible to manually place the robot in the world using the **Entity Tree** and **Transform Control** tools. This can be useful for inspecting world coordinates and verifying the alignment between the simulation and the map used in the exercise, which is particularly helpful when working with the coordinate transformations described in [Conversion From 3D to 2D](#conversion-from-3d-to-2d).
+In Gazebo Jetty it is possible to manually place the robot in the world using the **Entity Tree** and **Transform Control** tools. This can be useful for inspecting world coordinates and verifying the alignment between the simulation and the map used in the exercise, which is particularly helpful when working with the coordinate transformations described in [Conversion From 3D to 2D](#conversion-from-3d-to-2d).
 
-This is the standard way to manually manipulate entities in Gazebo Harmonic through the graphical interface.
+This is the standard way to manually manipulate entities in Gazebo Jetty through the graphical interface.
 
 To enable this feature:
 
-1. Open the **three-dot menu** in Gazebo Harmonic.
+1. Open the **three-dot menu** in Gazebo Jetty.
 2. Open the **plugin selector**.
 3. Enable:
     - **Entity Tree**
     - **Transform Control**
 
 Once enabled, select the robot in the **Entity Tree**. The **Transform tool** will display the manipulation axes directly on the robot model. Using these axes, the robot can be translated in the world to inspect positions and coordinates.
-{% include gallery id="gazebo_move" caption="Moving the robot in Gazebo Harmonic" %}
+{% include gallery id="gazebo_move" caption="Moving the robot in Gazebo Jetty" %}
 
 ## Supporting information
 
@@ -735,7 +736,7 @@ docker run --rm -it --name robotics-backend -p 6080-6090:6080-6090 -p 1108:1108 
 **5. Check the robot data** from a second terminal. The odometry has to arrive at a steady rate, stop it with Ctrl+C:
 
 ```bash
-docker exec -it robotics-backend bash -c "source /opt/ros/humble/setup.bash && ros2 topic hz /mir100/odom"
+docker exec -it robotics-backend bash -c "source /opt/ros/lyrical/setup.bash && ros2 topic hz /mir100/odom"
 ```
 
 **6. Run your code** with `import HAL_mir100 as HAL`, as in the Warehouse 1 Mir100 world. Start with low speeds, 0.1 to 0.3 m/s, and work with poses relative to the start of your program, since the odometry of the real robot does not start at (0, 0).

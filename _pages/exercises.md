@@ -16,7 +16,7 @@ feature_row:
       status: "running"
       order: 0;
 
-    - image_path: /assets/images/exercises/obstacle_avoidance/obstacle_avoidance_teaser_2.png
+    - image_path: /assets/images/exercises/obstacle_avoidance/obstacle_avoidance_teaser.png
       alt: "Obstacle avoidance"
       title: "Obstacle avoidance"
       excerpt: "Local navigation. Virtual Force Field navigation algorithm using a F1."
@@ -29,7 +29,7 @@ feature_row:
       title: "Drone Cat and Mouse"
       excerpt: "Game of cat and mouse with two quadrotors."
       url: "/exercises/Drones/drone_cat_mouse"
-      status: "prototype"
+      status: "running"
       order: 2;
 
     - image_path: /assets/images/exercises/vacuum_cleaner/vacuum_cleaner_teaser.png
@@ -48,7 +48,7 @@ feature_row:
       status: "running"
       order: 0;
 
-    - image_path: /assets/images/exercises/follow_turtlebot/follow_turtlebot.jpg
+    - image_path: /assets/images/exercises/follow_turtlebot/follow_turtlebot_teaser.png
       alt: "Follow Turtlebot"
       title: "Follow Turtlebot"
       excerpt: "Follow a turtlebot on the ground using a camera."
@@ -80,7 +80,7 @@ feature_row:
       status: "running"
       order: 0;
 
-    - image_path: /assets/images/exercises/labyrinth_escape/labyrinth_escape.jpg
+    - image_path: /assets/images/exercises/labyrinth_escape/labyrinth_escape_teaser.png
       alt: "Labyrinth Escape"
       title: "Labyrinth Escape"
       excerpt: "Escape from a labyrinth through visual signals."
@@ -128,7 +128,7 @@ feature_row:
       status: "running"
       order: 2;
 
-    - image_path: /assets/images/exercises/drone_hangar/drone_hangar.jpg
+    - image_path: /assets/images/exercises/drone_hangar/drone_hangar_teaser.jpg
       alt: "Drone Hangar"
       title: "Drone Hangar"
       excerpt: "Escape from a hangar filled with moving obstacles."
@@ -141,7 +141,7 @@ feature_row:
       title: "Visual Lander"
       excerpt: "Visualization of a beacon and land on it."
       url: "/exercises/Drones/visual_lander"
-      status: "prototype"
+      status: "running"
       order: 2;
 
     - image_path: /assets/images/exercises/opticalflow_teleop/opticalflow_teleop_teaser.png
@@ -165,7 +165,7 @@ feature_row:
       title: "Package Delivery"
       excerpt: "Deliver a package from the warehouse using a drone."
       url: "/exercises/Drones/package_delivery"
-      status: "prototype"
+      status: "running"
       order: 2;
 
     - image_path: /assets/images/exercises/power_tower_inspection/power_tower_inspection_teaser.png
@@ -173,13 +173,13 @@ feature_row:
       title: "Power Tower Inspection"
       excerpt: "Perform inspection of the power towers, electrical wires, insulators (spring like object) using a drone."
       url: "/exercises/Drones/power_tower_inspection"
-      status: "prototype"
+      status: "running"
       order: 2;
 
     - image_path: /assets/images/exercises/amazon_warehouse/amazon_warehouse_teaser.png
       alt: "Amazon Warehouse"
       title: "Amazon Warehouse"
-      excerpt: "Follow a Person using a real TurtleBot2 robot with Deep Learning"
+      excerpt: "Move the shelves of a warehouse with a logistic robot."
       url: "/exercises/MobileRobots/amazon_warehouse/"
       status: "running"
       order: 0;
@@ -221,7 +221,7 @@ feature_row:
       title: "Pick and Place"
       excerpt: "Pick and place with industrial robot arm and mechanical gripper"
       url: "/exercises/IndustrialRobots/pick_place"
-      status: "prototype"
+      status: "running"
       order: 2;
 
     - image_path: /assets/images/exercises/machine_vision/machine_vision_teaser.png
@@ -229,7 +229,7 @@ feature_row:
       title: "Machine Vision"
       excerpt: "Detect object and obstacle with kinect camera"
       url: "/exercises/IndustrialRobots/machine_vision"
-      status: "prototype"
+      status: "running"
       order: 2;
 
     - image_path: /assets/images/exercises/mobile_manipulation/mobile_manipulation_teaser.png
@@ -247,14 +247,6 @@ feature_row:
     #   url: "/exercises/AutonomousCars/qualifying_formula1"
     #   status: "prototype"
     #   order: 2;
-
-    - image_path: /assets/images/exercises/bump_and_go/bump_and_go_teaser.png
-      alt: "Bump and Go"
-      title: "Bump and Go"
-      excerpt: "Basic behaviour of bump-spin using a finite state machine"
-      url: "/exercises/MobileRobots/bump_and_go"
-      status: "prototype"
-      order: 2;
 
     - image_path: /assets/images/exercises/follow_face/follow_face_teaser.png
       alt: "Follow Face"
@@ -275,7 +267,7 @@ feature_row:
     - image_path: /assets/images/exercises/laser_mapping/laser_mapping_teaser.png
       alt: "Laser Mapping"
       title: "Laser Mapping"
-      excerpt: "Navigation algorithm for an autonomous vacuum."
+      excerpt: "Build a map of a warehouse with a laser sensor."
       url: "/exercises/MobileRobots/laser_mapping"
       status: "running"
       order: 0;
@@ -285,7 +277,7 @@ feature_row:
       title: "Laser SLAM"
       excerpt: "Build a map while localizing the robot on it."
       url: "/exercises/MobileRobots/laser_slam"
-      status: "running"
+      status: "prototype"
       order: 0;
 
     - image_path: /assets/images/exercises/visibility_graph/visibility_graph_teaser.png
@@ -336,7 +328,7 @@ feature_row:
       status: "running"
       order: 0;
 
-    - image_path: /assets/images/exercises/image_classification/image_classification.png
+    - image_path: /assets/images/exercises/image_classification/image_classification_teaser.png
       alt: "Image Classifier"
       title: "Image Classifier"
       excerpt: "Classify images in real time using your own deep learning model."
@@ -344,7 +336,7 @@ feature_row:
       status: "running"
       order: 0;
 
-    - image_path: /assets/images/exercises/object_detection/object_detection_teaser.jpeg
+    - image_path: /assets/images/exercises/object_detection/object_detection_teaser.png
       alt: "Visual Object Detection"
       title: "Visual Object Detection"
       excerpt: "Deep learning-based Visual Object Detection Exercise."
@@ -360,21 +352,53 @@ feature_row:
       status: "running"
       order: 0;
 
-    - image_path: /assets/images/exercises/obstacle_avoidance/obstacle_avoidance_teaser_2.png
+    - image_path: /assets/images/exercises/dynamic_window_approach/dynamic_window_approach_teaser.png
       alt: "Dynamic Window Approach"
       title: "Dynamic Window Approach"
       excerpt: "Complete a lap using DWA method."
       url: "/exercises/AutonomousCars/dynamic_window_approach/"
-      status: "running"
+      status: "prototype"
       order: 0;
 
-    - image_path: /assets/images/exercises/basic_computer_vision/basic_computer_vision_teaser.png
+    - image_path: /assets/images/exercises/visual_odom/visual_odom_teaser.png
       alt: "Visual 3D Odom"
       title: "Visual 3D Odom"
       excerpt: "Locate the camera using inputs like rosbags or videos"
       url: "/exercises/ComputerVision/visual_odom"
-      status: "running"
+      status: "prototype"
       order: 0;
+
+    - image_path: /assets/images/exercises/palletizing/palletizing_teaser.png
+      alt: "Palletizing"
+      title: "Palletizing"
+      excerpt: "Stack the boxes of a conveyor belt on a pallet with an industrial robot arm"
+      url: "/exercises/IndustrialRobots/palletizing"
+      status: "running"
+      order: 2;
+
+    - image_path: /assets/images/exercises/tomatoes_harvesting/tomatoes_harvesting_teaser.png
+      alt: "Tomatoes Harvesting"
+      title: "Tomatoes Harvesting"
+      excerpt: "Harvest ripe tomatoes in a greenhouse with a mobile manipulator"
+      url: "/exercises/IndustrialRobots/tomatoes_harvesting"
+      status: "prototype"
+      order: 2;
+
+    - image_path: /assets/images/exercises/sausage_packaging/sausage_packaging_teaser.png
+      alt: "Sausage Packaging"
+      title: "Sausage Packaging"
+      excerpt: "Pick and pack the sausages of a conveyor belt with a UR3 arm"
+      url: "/exercises/IndustrialRobots/conveyor_exercise"
+      status: "prototype"
+      order: 2;
+
+    - image_path: /assets/images/exercises/f1_pursuit/f1_pursuit_teaser.png
+      alt: "F1 Pursuit"
+      title: "F1 Pursuit"
+      excerpt: "Chase a rival car following the red line and catch it as fast as you can"
+      url: "/exercises/AutonomousCars/f1_pursuit"
+      status: "prototype"
+      order: 2;
 ---
 
 {% include feature_row %}

@@ -54,7 +54,7 @@ In this mode, the system reads data from a ROS 2 bag file. The rosbag must conta
 - `/kitti/camera/gray/left/image_raw` - the monocular image stream. Message type: `sensor_msgs/msg/Image`.
 - `/kitti/gt/pose` - the ground truth camera position, used to draw the reference trajectory. Message type: `geometry_msgs/msg/PoseStamped`.
 
-The rosbag must be compatible with ROS 2 Humble, otherwise playback may fail.
+The rosbag must be compatible with ROS 2 Lyrical, otherwise playback may fail.
 
 Place your dataset inside `/RoboticsAcademy/exercises/visual_odom/frontend/resources/`, for example:
 

@@ -9,7 +9,7 @@ toc: true
 toc_label: "TOC HRI Sound"
 toc_icon: "cog"
 
- youtubeId1: utNTaveaVEs
+youtubeId1: utNTaveaVEs
 ---
 
 ## Goal

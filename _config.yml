@@ -176,6 +176,16 @@ exclude:
   - tmp
   - /docs # ignore Minimal Mistakes /docs
   - /test # ignore Minimal Mistakes /test
+  # Leftovers from the code branches (ignored there, untracked here)
+  - .venv
+  - .vscode
+  - academy
+  - common
+  - filesystem
+  - react_frontend
+  - RoboticsInfrastructure
+  - scripts
+  - src
 keep_files:
   - .git
   - .svn

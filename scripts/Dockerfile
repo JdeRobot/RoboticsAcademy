@@ -1,13 +1,6 @@
-# Use the official Ruby image with version 2.7.6 on a slim Debian base
+# Use the official Ruby image with version 2.7.8
 FROM ruby:2.7.8
 
-# Install essential packages
-RUN apt-get update -qq && apt-get install -y \
-    build-essential \
-    libpq-dev \
-    zlib1g-dev \
-    nodejs \
-    && rm -rf /var/lib/apt/lists/*
 
 # Set the working directory
 WORKDIR /app

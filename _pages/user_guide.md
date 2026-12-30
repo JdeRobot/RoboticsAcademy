@@ -24,7 +24,7 @@ The installation of ROS, Gazebo, etc. has been greatly simplified, as all the re
 
 - **CPU**: A 4-cored processor.
 - **RAM**: 8 gb RAM.
-- **Memory**: 20 gb of disk space.
+- **Memory**: 20 gb of disk space (the Docker images take about 15 gb).
 
 ### Recommended System Requirements
 
@@ -71,19 +71,25 @@ You must run these commands inside a **WSL2** Terminal (e.g., Ubuntu). Do **NOT*
 - First launch the Robotics Academy Database
 
 ```bash
-docker run --hostname my-postgres --name academy_db -d\
+docker run --hostname my-postgres --name academy_db -d \
     -e POSTGRES_DB=academy_db \
     -e POSTGRES_USER=user-dev \
     -e POSTGRES_PASSWORD=robotics-academy-dev \
     -e POSTGRES_PORT=5432 \
-    -d -p 5432:5432 \
+    -p 127.0.0.1:5432:5432 \
     jderobot/robotics-database:latest
+```
+
+The database container is kept after it stops. The next times, start it again with:
+
+```bash
+docker start academy_db
 ```
 
 - Then launch Robotics Academy
 
 ```bash
-docker run --rm -it $(nvidia-smi >/dev/null 2>&1 && echo "--gpus all -v /usr/lib/wsl:/usr/lib/wsl -e LD_LIBRARY_PATH=/usr/lib/wsl/lib") $([ -e /dev/dri ] && echo "--device /dev/dri") -p 6080-6090:6080-6090 -p 7163:7163 -p 7164:7164 --link academy_db jderobot/robotics-academy:latest
+docker run --rm -it $(nvidia-smi >/dev/null 2>&1 && echo "--gpus all -v /usr/lib/wsl:/usr/lib/wsl -e LD_LIBRARY_PATH=/usr/lib/wsl/lib") $([ -e /dev/dri ] && echo "--device /dev/dri") -p 127.0.0.1:7163:7163 -p 127.0.0.1:7164:7164 --link academy_db jderobot/robotics-academy:latest
 ```
 
 ### Step 2) Use Robotics Academy
@@ -106,10 +112,22 @@ Install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-
 
 ### Step 0-1: Automatic)
 
-The following command will donwload Robotics Academy and Robotics Academy Database and launch them, so if you are using this step you may skip the next two ones.
+The following command will download Robotics Academy and Robotics Academy Database and launch them, so if you are using this step you may skip the next two ones. It requires [Docker Compose V2](https://docs.docker.com/compose/install/).
 
 ```bash
-curl -s https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/humble-devel/scripts/run_academy.sh | sudo bash
+curl -s https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/lyrical-devel/scripts/run_academy.sh | sudo bash
+```
+
+This runs Robotics Academy without hardware acceleration. To use an integrated GPU (Intel or AMD), add the `-g` option:
+
+```bash
+curl -s https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/lyrical-devel/scripts/run_academy.sh | sudo bash -s -- -g
+```
+
+To use an NVIDIA GPU, follow the [NVIDIA Acceleration](#linux-nvidia) step first and add the `-n` option:
+
+```bash
+curl -s https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/lyrical-devel/scripts/run_academy.sh | sudo bash -s -- -n
 ```
 
 ### Step 0: Setup) Download Robotics Academy and Robotics Academy Database
@@ -127,24 +145,30 @@ docker pull jderobot/robotics-academy:latest
 
 You must run these commands. Hardware acceleration is enabled automatically, prioritizing NVIDIA > Intel > AMD > CPU.
 
-If you are using NVIDIA make sure to have follow the [Step 0: Setup) NVIDIA Acceleration](#linux-nvidia).
+If you are using NVIDIA make sure to have followed the [Step 0: Setup) NVIDIA Acceleration](#linux-nvidia).
 
 - First launch the Robotics Academy Database
 
 ```bash
-docker run --hostname my-postgres --name academy_db -d\
+docker run --hostname my-postgres --name academy_db -d \
     -e POSTGRES_DB=academy_db \
     -e POSTGRES_USER=user-dev \
     -e POSTGRES_PASSWORD=robotics-academy-dev \
     -e POSTGRES_PORT=5432 \
-    -d -p 5432:5432 \
+    -p 127.0.0.1:5432:5432 \
     jderobot/robotics-database:latest
+```
+
+The database container is kept after it stops. The next times, start it again with:
+
+```bash
+docker start academy_db
 ```
 
 - Then launch Robotics Academy
 
 ```bash
-docker run --rm -it $(nvidia-smi >/dev/null 2>&1 && echo "--gpus all") --device /dev/dri -p 6080-6090:6080-6090 -p 7163:7163 -p 7164:7164 --link academy_db jderobot/robotics-academy:latest
+docker run --rm -it $(nvidia-smi >/dev/null 2>&1 && echo "--gpus all") $([ -e /dev/dri ] && echo "--device /dev/dri") -p 127.0.0.1:7163:7163 -p 127.0.0.1:7164:7164 --link academy_db jderobot/robotics-academy:latest
 ```
 
 ### Step 2) How to use and perform the exercises?
@@ -179,199 +203,30 @@ Run the following commands.
 - First launch the Robotics Academy Database
 
 ```bash
-docker run --hostname my-postgres --name academy_db --platform linux/amd64 -d\
+docker run --hostname my-postgres --name academy_db --platform linux/amd64 -d \
     -e POSTGRES_DB=academy_db \
     -e POSTGRES_USER=user-dev \
     -e POSTGRES_PASSWORD=robotics-academy-dev \
     -e POSTGRES_PORT=5432 \
-    -d -p 5432:5432 \
+    -p 127.0.0.1:5432:5432 \
     jderobot/robotics-database:latest
+```
+
+The database container is kept after it stops. The next times, start it again with:
+
+```bash
+docker start academy_db
 ```
 
 - Then launch Robotics Academy
 
 ```bash
-docker run --rm -it --platform linux/amd64 -p 6080-6090:6080-6090 -p 7163:7163 -p 7164:7164 --link academy_db jderobot/robotics-academy:latest
+docker run --rm -it --platform linux/amd64 -p 127.0.0.1:7163:7163 -p 127.0.0.1:7164:7164 --link academy_db jderobot/robotics-academy:latest
 ```
 
 ### Step 2) How to use and perform the exercises?
 
 Go to the section [How to use and perform the exercises?](#perform-exercise)
-
-<!--
-### Linux Users
-
-#### Automatic
-
-Execute the following command:
-
-```bash
-curl -s https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/humble-devel/scripts/run_academy.sh | sudo bash
-```
-
-This will also launch RoboticsAcademy.
-
-#### Manual
-
-1. Download [Docker](https://docs.docker.com/get-docker/) **(minimum version of docker-py: 5.0.3)**.
-
-2. Pull the current distribution of Robotics Academy and of Robotics Academy Database **(currently version 6.1.0)**:
-
-```bash
-docker pull jderobot/robotics-database:latest
-docker pull jderobot/robotics-academy:latest
-```
-
-- In order to obtain optimal performance, Docker should be using multiple CPU cores. In case of Docker for Mac or Docker for Windows, the VM should be assigned a greater number of cores.
-
-- It is recommended to use the latest image. However, older distributions of Robotics Academy can be found [here](https://hub.docker.com/r/jderobot/robotics-academy/tags).
-
-### Windows Users
-
-Windows users should choose WSL 2 backend Docker installation if possible, as it has better performance than Hyper-V.
-
-1. Install WSL2. Here's a link to the [tutorial](https://learn.microsoft.com/en-us/windows/wsl/install) **(minimum version of docker hub: 4.30.0)**.
-
-2. Install Docker Desktop. Docker made an app for Windows users to adapt the user experience. You can download it from this [link](https://www.docker.com/products/docker-desktop/).
-
-3. Enable Docker Desktop WSL integration: In order to wsl2 to recognise Docker, you need to enable it. For that, go to Docker Desktop -> Settings -> Resources -> WSL integration. Click on the check box and the slider.
-
-   ![WSL integration](/RoboticsAcademy/assets/images/user_guide/wsl-integration-docker.png)
-
-4. Pull the current distribution of Robotics Academy and of Robotics Academy Database **(currently version 6.1.0)**:
-
-```bash
-docker pull jderobot/robotics-database:latest
-docker pull jderobot/robotics-academy:latest
-```
-
-- In order to obtain optimal performance, Docker should be using multiple CPU cores. In case of Docker for Mac or Docker for Windows, the VM should be assigned a greater number of cores.
-
-- It is recommended to use the latest image. However, older distributions of Robotics Academy can be found [here](https://hub.docker.com/r/jderobot/robotics-academy/tags).
-
-### MacOs Users
-
-1. Download [Docker](https://docs.docker.com/desktop/setup/install/mac-install/) **(download latest version)**
-
-2. Pull the current distribution of Robotics Academy and of Robotics Academy Database **(currently version 6.1.0)**:
-
-```bash
-docker pull jderobot/robotics-database:latest
-docker pull jderobot/robotics-academy:latest
-```
-
-- In order to obtain optimal performance, Docker should be using multiple CPU cores. In case of Docker for Mac or Docker for Windows, the VM should be assigned a greater number of cores.
-
-- It is recommended to use the latest image. However, older distributions of Robotics Academy can be found [here](https://hub.docker.com/r/jderobot/robotics-academy/tags).
-
-**Note: For Apple Silicon Users,Docker provides the feature in-built in docker Desktop to use Rosetta**
-
-Go to **Settings** > **General** :
-Enable Use Rosetta for x86_64/amd64 emulation on Apple Silicon
-
-- [x] _Use Rosetta for x86_64/amd64 emulation on Apple Silicon_
-
-Please look at the attached image for reference.
-
-![Toggle Rosetta in Mac](https://github.com/JdeRobot/RoboticsAcademy/assets/57873504/c4096ab4-f9c1-4ddf-b612-41e78074fb99)
-
-<a name="launch"></a>
-
-## 2. How to launch a Robotics Academy container?
-
-- Launch databases
-
-```bash
-docker run --hostname my-postgres --name academy_db -d\
-    -e POSTGRES_DB=academy_db \
-    -e POSTGRES_USER=user-dev \
-    -e POSTGRES_PASSWORD=robotics-academy-dev \
-    -e POSTGRES_PORT=5432 \
-    -d -p 5432:5432 \
-    jderobot/robotics-database:latest
-```
-
-- For MacOs users with **apple silicon**
-
-```bash
-docker run --hostname my-postgres --name academy_db --platform linux/amd64 -d\
-    -e POSTGRES_DB=academy_db \
-    -e POSTGRES_USER=user-dev \
-    -e POSTGRES_PASSWORD=robotics-academy-dev \
-    -e POSTGRES_PORT=5432 \
-    -d -p 5432:5432 \
-    jderobot/robotics-database:latest
-```
-
-- Start a new docker container of the image and keep it running in the background:
-- The priority order is: NVIDIA -> Intel or AMD -> Only CPU
-
-```bash
-docker run --rm -it $(nvidia-smi >/dev/null 2>&1 && echo "--gpus all" || echo "") --device /dev/dri -p 6080-6090:6080-6090 -p 7163:7163 -p 7164:7164 --link academy_db jderobot/robotics-academy:latest
-```
-
-### Advanced Instructions on Linux
-
-- **NVIDIA:** For NVIDIA GPUs, acceleration can be achieved by [installing the nvidia-container-runtime package](https://docs.docker.com/config/containers/resource_constraints/#gpu), and then running the **auto** command above.
-
-- **Integrated GPU**
-
-```bash
-docker run --rm -it --device /dev/dri -p 6080-6090:6080-6090 -p 7163:7163 -p 7164:7164 --link academy_db jderobot/robotics-academy:latest
-```
-
-- **Only CPU:**
-
-```bash
-docker run --rm -it -p 6080-6090:6080-6090 -p 7163:7163 -p 7164:7164 --link academy_db jderobot/robotics-academy:latest
-```
-
-### Windows
-
-For Windows machines, acceleration can be achieved for NVIDIA GPUs if a valid CUDA installation is available. Useful docs for proper installation of WSL2 + CUDA + Docker Desktop:
-
-- [WSL2 + CUDA](https://learn.microsoft.com/en-us/windows/ai/directml/gpu-cuda-in-wsl)
-- [WSL2 + Docker Desktop](https://docs.docker.com/desktop/features/wsl/)
-
-Once these requirements are ready, you should be able to run Robotics Academy with GPU acceleration as follows:
-
-```bash
-docker run --rm -it --gpus all -v /usr/lib/wsl:/usr/lib/wsl -e LD_LIBRARY_PATH=/usr/lib/wsl/lib -p 6080-6090:6080-6090 -p 7163:7163 -p 7164:7164 --link academy_db jderobot/robotics-academy:latest
-```
-
-### MacOs Users
-
-- Run **Only CPU**
-
-```bash
-docker run --rm -it -p 6080-6090:6080-6090 -p 7163:7163 -p 7164:7164 --link academy_db jderobot/robotics-academy:latest
-```
-
-- Run **Only CPU** (For Apple Silicon, the platform flag is required)
-
-```bash
-docker run --rm -it \
-  --platform linux/amd64 \
-  -p 6080-6090:6080-6090 -p 7163:7163 -p 7164:7164 \
-  --link academy_db \
-  jderobot/robotics-academy:latest
-```
-
-### Tips for Docker
-
-Make sure to remove the container if you have problems with the exercise not loading with the following commands.
-
-1. Locate the docker container used for RoboticsAcademy using
-
-```bash
-docker ps -a
-```
-
-2. Remove that container using
-
-```bash
-docker rm CONTAINER_ID
-``` -->
 
 <a name="perform-exercise"></a>
 
@@ -394,29 +249,31 @@ docker rm CONTAINER_ID
          </iframe>
       </div>
 
-   3. **Tools or viewers**: There are 6 possible viewers (not all of them are available in each exercise) that can be collapsed and resized. If there are multiple conflicting ones you may select your prefered one at the tools menu in the status bar.
+   3. **Tools or viewers**: There are 7 possible viewers (not all of them are available in each exercise) that can be collapsed and resized. If there are multiple conflicting ones you may select your preferred one with the tool menu in the menu controls.
    - **WebGUI**: displays information from the exercise and allows the user to show debug information from the application code
    - **Webcam**: connects to the user webcam and send images to the application. Cannot be used as the same time as "Local video"
    - **Local video**: allows the user to send frames from the video as images to the application. Cannot be used as the same time as "Webcam"
-   - **Simulator VNC**: VNC display showing the simulation
-   - **RVIZ VNC**: VNC display running the RVIZ application
-   - **Console VNC**: VNC display running a console connected to the application
-   4. **Status Bar**: Shows information related to the status of the conexion to the Robotics Backend (version, status, ros2 version, gpu) and execution (Real time factor or RTF, application frequency or App) . Also has the menus for tool and universe selection.
-   - **Universe Menu**: Some exercises have multiple universes to test your code. Clicking on this button, a list of the universes appears and you can choose whichever you want. Some exercises may not have any available
-   - **Tool Menu**: Some exercises have conflicting tools. Clicking on this button, a list of the tools appears and you can choose whichever you want
-   5. **Menu Controls**: Has controls related to the application execution and others for exiting or showing more information. From right to left they are:
+   - **Gazebo VNC**: VNC display showing the simulation
+   - **RViz VNC**: VNC display running the RViz application
+   - **RQT VNC**: VNC display running the RQT application
+   - **Terminal**: console connected to the application
+   4. **Status Bar**: Shows information related to the connection to the Robotics Backend (ROS 2 version, GPU, Robotics Backend version and state), the active universe and tool, and the execution (application frequency or App, and Real Time Factor or RTF).
+   5. **Menu Controls**: Has controls related to the application execution and others for exiting or showing more information. From left to right they are:
    - **Home**: returns to the main page
    - **Theme**: changes the theme between dark and light
    - **Download**: downloads all the user files in the exercise
    - **Layout**: allows to toggle between 3 different layouts: only show editor, only show viewers and show both
-   - **Play / Pause**: To send your code into the docker container, you must use the start button. This will load you're entire code and execute it using the current open file as the entrypoint. If the simulation is running, it will be replaced with the `pause` button, which pauses the simulation
+   - **Click to connect**: only appears while the page is not connected to the Robotics Backend. Click on it to connect. The universe, tool and execution controls appear in its place once connected
+   - **Universe Menu**: Some exercises have multiple universes to test your code. Clicking on this button, a list of the universes appears and you can choose whichever you want. It is hidden if the exercise does not have any available
+   - **Tool Menu**: Some exercises have conflicting tools. Clicking on this button, a list of the tools appears and you can choose whichever you want
+   - **Play / Pause**: To send your code into the docker container, you must use the start button. This will load your entire code and execute it using the current open file as the entrypoint. If the simulation is running, it will be replaced with the `pause` button, which pauses the simulation
    - **Restart**: stops the simulation and returns it to its initial state
    - **Terminate Universe**: stops the simulation and closes the current universe
    - **Documentation**: here you can find important info such as implemented methods, the objective of the exercise, etc...
    - **Info**: it will open this user guide
    - **Forum**: here is the best place to ask question about different subjects
 
-4. On the exercise you'll select a world on which you want to resolve the exercise. Then you'll write the code solution in the text editor and launch it with the start button. You can pause the simulation whenever you want and check if it is executing effectively with RTF visor. At the end you can save your code or load it to resume it whenever you want.
+4. On the exercise you'll connect to the Robotics Backend and select a universe on which you want to resolve the exercise. Then you'll write the code solution in the text editor and launch it with the start button. You can pause the simulation whenever you want and check if it is executing effectively with RTF visor. At the end you can save your code or load it to resume it whenever you want.
 
 ## 6. Reference execution performance data
 
@@ -587,3 +444,32 @@ _(Average Percentages up to 100%)_
 No data yet.
 
 ## 7. Troubleshooting
+
+### The database container name is already in use
+
+If launching the database fails because the container name `/academy_db` is already in use, the container already exists from a previous launch. Start it again instead of creating a new one:
+
+```bash
+docker start academy_db
+```
+
+### Robotics Academy cannot connect to the database
+
+If the Robotics Academy container does not launch properly and shows an error saying it could not connect to the database, check that the `academy_db` container is running and restart **only the Robotics Academy container**, not the database one.
+
+### Port 5432 is already in use
+
+The database may fail to start with an error like this one:
+
+```
+listen tcp4 127.0.0.1:5432: bind: address already in use
+```
+
+This usually means that a PostgreSQL service installed in your computer is using the port. On Linux, stop it and prevent it from starting at boot with:
+
+```bash
+sudo systemctl stop postgresql
+sudo systemctl disable postgresql
+```
+
+Then start the database again with `docker start academy_db`.

@@ -30,7 +30,7 @@ The goal of this exercise is to pack the sausages that arrive on a conveyor belt
 
 {% include gallery caption="The UR3 next to the conveyor belts (left) and the sausages seen by the hand camera (right)." %}
 
-The exercise runs on **Gazebo Harmonic** and offers two worlds:
+The exercise runs on **Gazebo Jetty** and offers two worlds:
 
 - **Conveyor Belt World** (default): four sausages arrive together and the belt stops in front of the arm.
 - **Sausage exercise servo**: a sausage arrives every 50 seconds and the belt only stops while the gripper touches one. The arm can also be moved with MoveIt Servo.
@@ -321,7 +321,7 @@ A camera turns a point of the scene into a pixel and loses its distance. Since a
 ### Relationship among ROS 2, MoveIt 2, Gazebo and the JdeRobot API
 
 - [ROS](https://www.ros.org/) (Robot Operating System) is a robotics middleware which contains a set of open source libraries for developing robot applications.
-- [MoveIt](https://moveit.ros.org/) is an open source Motion Planning framework for industrial robots which integrates motion planning, collision checking, manipulation and 3D perception capabilities. [MoveIt Servo](https://moveit.picknik.ai/humble/doc/examples/realtime_servo/realtime_servo_tutorial.html) moves the arm in real time from velocity commands.
+- [MoveIt](https://moveit.ros.org/) is an open source Motion Planning framework for industrial robots which integrates motion planning, collision checking, manipulation and 3D perception capabilities. [MoveIt Servo](https://moveit.picknik.ai/main/doc/examples/realtime_servo/realtime_servo_tutorial.html) moves the arm in real time from velocity commands.
 - [Gazebo](https://gazebosim.org/) is a physics simulator mainly used for robot simulation.
 - The HAL API provided by JdeRobot Robotics Academy is built on top of the above tools and the IFRA Cranfield repositories (see References), so you do not need to learn all of them to start simulating industrial robot manipulation.
 

@@ -56,7 +56,7 @@ The goal of this exercise is to learn how to **use vision to assist an industria
 
 {% include gallery caption="Gallery." %}
 
-Two depth cameras are available (one fixed to the world and another mounted on the robot end effector). The **shape, size and colour** of the objects are known, but their **poses** and the **surrounding obstacles** must be perceived using the cameras. The exercise runs on **Gazebo Harmonic** with ROS 2 and MoveIt 2.
+Two depth cameras are available (one fixed to the world and another mounted on the robot end effector). The **shape, size and colour** of the objects are known, but their **poses** and the **surrounding obstacles** must be perceived using the cameras. The exercise runs on **Gazebo Jetty** with ROS 2 and MoveIt 2.
 
 ## Frequency API
 

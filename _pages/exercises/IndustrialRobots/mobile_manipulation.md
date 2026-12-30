@@ -67,9 +67,10 @@ The goal of this exercise is to practice integrating navigation and manipulation
 
 {% include gallery caption="Gallery." %}
 
-The exercise offers three worlds, each one with its own robot and HAL module. Choose the world in the exercise page and read the section of its robot. The exercise runs on **Gazebo Harmonic**.
+The exercise offers three robots, each one with its own world and HAL module. Choose the world in the exercise page and read the section of its robot. The exercise runs on **Gazebo Jetty**.
 
 - [**MMO-500 Warehouse**](#mmo-500-warehouse): the [Neobotix MMO-500](https://www.neobotix-robots.com/), an omnidirectional MPO-500 base with a UR10 arm and a Robotiq 2F-85 gripper, has to take three objects from a conveyor to the tray of their colour.
+  - **MMO-500 Warehouse Nav2** is the same world with [Nav2](https://docs.nav2.org/) already running, which moves the base through `/cmd_vel`.
 - [**XLeRobot Warehouse**](#xlerobot-warehouse): the [XLeRobot](https://github.com/Vector-Wangel/XLeRobot), a holonomic base with two 5-joint arms, a robot tray and an RGB-D head camera, has to take three objects from a conveyor to the tray of their colour.
 - [**myAGV mechArm Warehouse Delivery**](#myagv-mecharm-warehouse-delivery): the [Elephant Robotics](https://www.elephantrobotics.com/) myAGV, a mecanum base with a mechArm 270 arm, a lidar and a front camera, has to deliver the coloured balls of two dispensers to the delivery box that lights up, while two warehouse workers walk around carrying boxes.
 
@@ -92,7 +93,7 @@ This exercise supports the HAL-based approach and ROS 2-direct implementation, b
 
 | World | Robot | Python | C++ |
 | ----- | ----- | ------ | --- |
-| [MMO-500 Warehouse](#mmo-500-warehouse) | Neobotix MMO-500 | `import HAL_mmo500 as HAL` | `#include "HAL_mmo500.hpp"` |
+| [MMO-500 Warehouse](#mmo-500-warehouse), MMO-500 Warehouse Nav2 | Neobotix MMO-500 | `import HAL_mmo500 as HAL` | `#include "HAL_mmo500.hpp"` |
 | [XLeRobot Warehouse](#xlerobot-warehouse) | XLeRobot | `import HAL_xlerobot as HAL` | `#include "HAL_xlerobot.hpp"` |
 | [myAGV mechArm Warehouse Delivery](#myagv-mecharm-warehouse-delivery) | myAGV with mechArm 270 | `import HAL_myagv as HAL` | `#include "HAL_myagv.hpp"` |
 

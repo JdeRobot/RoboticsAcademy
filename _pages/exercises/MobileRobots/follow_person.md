@@ -18,8 +18,8 @@ follow_person_demo:
 simulated_turtlebot2:
     - url: /assets/images/exercises/follow_person/turtlebot2-sim.png
       image_path: /assets/images/exercises/follow_person/turtlebot2-sim.png
-      alt: "Simulated Turtlebot2 (ROS Humble)"
-      title: "Simulated Turtlebot2 (ROS Humble)"
+      alt: "Simulated Turtlebot2"
+      title: "Simulated Turtlebot2"
 
 r-cnn:
     - url: /assets/images/exercises/follow_person/r-cnn.png
@@ -60,13 +60,13 @@ youtubeId1: "_5i4MkE5HxI"
 
 ## Goal
 
-The objective of this practice is to implement the logic of a navigation algorithm that will be used to follow a person in a hospital using a R-CNN (Region based Convolutional Neural Network) called SSD (Single Shot Detector)
+The objective of this practice is to implement the logic of a navigation algorithm that will be used to follow a person in a hospital using YOLO (You Only Look Once), a neural network for object detection.
 
 {% include gallery id="follow_person_demo" caption="Follow Person Cover" %}
 
-## Simulated Turtlebot 2 (ROS Humble)
+## Simulated Turtlebot 2
 
-The robot that we will use is a Turtlebot2 (a circular mobile robot) implemented and developed for ROS Foxy and ROS 2 Humble. It has a RGBD camera so that we can detect objects or people, and it has a laser 360º for implement algorithms as VFF if you need to avoid obstacles.
+The robot that we will use is a Turtlebot2 (a circular mobile robot) implemented and developed for ROS 2. It has a camera so that we can detect objects or people, and it has a laser 360º for implement algorithms as VFF if you need to avoid obstacles.
 
 {% include gallery id="simulated_turtlebot2" caption="Simulated Turtlebot2" %}
 
@@ -103,7 +103,7 @@ This exercise now supports ROS 2-direct implementation in addition to the origin
 #### Python
 
 - `import HAL` - to import the HAL(Hardware Abstraction Layer) library class. This class contains the functions that sends and receives information to and from the Hardware(Gazebo).
-- `import WebGUI` - to import the WebGUI (Web Graphical User Interface) library class. This class contains the functions used to view the debugging information, like image widgets. Only for **Gazebo Classic** universes (the ones that do not say Harmonic at the end)
+- `import WebGUI` - to import the WebGUI (Web Graphical User Interface) library class. This class contains the functions used to view the debugging information, like image widgets.
 
 - `HAL.getImage()` - to obtain the current frame of the camera robot.
 - `HAL.getPose3d().x` - to get the position of the robot (x coordinate)
@@ -157,9 +157,9 @@ Use standard ROS 2 topics for direct communication with the simulation.
 
 - `/turtlebot2/odom` - Subscribe to this topic to receive the robot odometry. Message type: `nav_msgs/msg/Odometry`
 
-- `/turtlebot2/scan` - Subscribe to this topic to receive laser data. Message type: `sensor_msgs/msg/LaserScan`
+- `/turtlebot2/laser/scan` - Subscribe to this topic to receive laser data. Message type: `sensor_msgs/msg/LaserScan`
 
-- `/turtlebot2/depth_camera/image_raw` - Subscribe to this topic to receive the camera image. Message type: `sensor_msgs/msg/Image`
+- `/turtlebot2/camera/image_raw` - Subscribe to this topic to receive the camera image. Message type: `sensor_msgs/msg/Image`
 
 - `/person/cmd_vel` - This topic is used by the WebGUI to move the person with the keyboard. Message type: `geometry_msgs/msg/Twist`
 
@@ -168,7 +168,7 @@ For image debugging:
 - `/webgui/image_show` - Publish to this topic to display a debug image in the WebGUI. Message type: `sensor_msgs/msg/Image`
 
 In ROS 2-direct, bounding boxes are not provided through a ROS topic.  
-If you want to replicate `HAL.getBoundingBoxes(img)`, you must run your own object detector on the images received from `/depth_camera/image_raw`.
+If you want to replicate `HAL.getBoundingBoxes(img)`, you must run your own object detector on the images received from `/turtlebot2/camera/image_raw`.
 
 #### Python
 
@@ -234,8 +234,9 @@ To have frequency control you may use a timer and a control function as follows:
 
 `HAL.getBoundingBoxes(image)` returns an instance a list of Bounding Box Classes with the following attributes:
 
-- `id` - identifier of the type of object (1, 2, 3)
-- `class-id` - name of the object (1->person, 2->bicycle, 3->car, ...). It uses a coco_names.py file which you can see in the [COCO dataset documentation](https://cocodataset.org/#explore)
+- `id` - identifier of the type of object (0, 1, 2, ...)
+- `class_id` - name of the object (0->person, 1->bicycle, 2->car, ...). They are the 80 classes of the [COCO dataset](https://cocodataset.org/#explore)
+- `score` - confidence of the detection, from 0 to 1. Only the detections with 0.35 or more are returned
 - `xmin` - x value of the top left point of the bounding box
 - `ymin` - y value of the top left point of the bounding box
 - `xmax` - x value of the bottom right point of the bounding box
@@ -266,7 +267,7 @@ while True:
 
 When we are designing a robotic application that knows how to follow a person, the most important mission is knowing how to detect it and not lose it.
 
-The first step is the detection of people; we perform this first task using a _Region-based Convolutional Neural Network (R-CNN)_. _CNNs_ are a type of network where the first neurons capture groups of pixels and these neurons form new groups for next layers by doing convolutions with _Kernel_ filters. The neurons of the output layer return the percentage probability of an image that belong to a given class (_classification_). For more information, see this [link](https://www.analyticsvidhya.com/blog/2021/05/convolutional-neural-networks-cnn/). With an _R-CNN_ we use a CNN on many regions of the image and we select those regions with a higher probability of success. There are many types of architectures based on R-CNN such as Yolo or SSD. In this exercise you will use an SSD trained model. If you want to know how SSD works, you can access this [link](https://developers.arcgis.com/python/guide/how-ssd-works/).
+The first step is the detection of people; we perform this first task using a _Region-based Convolutional Neural Network (R-CNN)_. _CNNs_ are a type of network where the first neurons capture groups of pixels and these neurons form new groups for next layers by doing convolutions with _Kernel_ filters. The neurons of the output layer return the percentage probability of an image that belong to a given class (_classification_). For more information, see this [link](https://www.analyticsvidhya.com/blog/2021/05/convolutional-neural-networks-cnn/). With an _R-CNN_ we use a CNN on many regions of the image and we select those regions with a higher probability of success. Other architectures, such as YOLO or SSD, detect all the objects in a single pass over the whole image, which is faster. In this exercise you will use a trained YOLO model, YOLO26 nano. If you want to know more about it, you can access this [link](https://docs.ultralytics.com/models/yolo26/).
 
 {% include gallery id="r-cnn" caption="Region-based Convolutional Neural Network (R-CNN)" %}
 
