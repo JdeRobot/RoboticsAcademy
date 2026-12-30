@@ -77,9 +77,6 @@ def save_world_db(request):
     return Response({"success": True})
 
 
-active_project = None
-
-
 @error_wrapper("GET", ["project_id"])
 def enter_exercise(fal, request):
     """
@@ -111,12 +108,6 @@ def enter_exercise(fal, request):
         "url": project.url,
     }
 
-    global active_project
-    if active_project is None:
-        active_project = project_id
-    else:
-        raise Exception("Alredy open session")
-
     # Create filesystem base
     path = fal.exercise_path(project_id)
     if fal.exists(path) < 0:
@@ -137,11 +128,6 @@ def exit_exercise(fal, request):
     """
     Exit exercise
     """
-
-    print("Exit exercise")
-
-    global active_project
-    active_project = None
 
     return JsonResponse({"success": True})
 
@@ -550,9 +536,6 @@ def get_docker_world_data(fal, request):
         "drivers": drivers,
         "tools_config": tools_configuration,
     }
-
-    print(config)
-    # raise Exception("AAAA")
 
     return Response({"success": True, "world": config})
 
