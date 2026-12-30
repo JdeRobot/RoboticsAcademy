@@ -115,20 +115,20 @@ class WebGUI(MeasuringThreadingGUI):
         elif message.startswith("pick"):
             try:
                 data = ast.literal_eval(message[4:])
-            except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+            except Exception:
                 return
-            if (
-                not isinstance(data, (tuple, list))
-                or len(data) != 2
-                or not all(
-                    isinstance(v, (int, float))
-                    and not isinstance(v, bool)
-                    and math.isfinite(v)
-                    for v in data
-                )
-            ):
+
+            if not isinstance(data, (tuple, list)) or len(data) != 2:
                 return
+
             x, y = data
+            if isinstance(x, bool) or isinstance(y, bool):
+                return
+            if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):
+                return
+            if not math.isfinite(x) or not math.isfinite(y):
+                return
+
             self.mapXY = (x, y)
             self.worldXY = self.map.gridToWorld(x, y)
             if self.bridge_node is not None:
