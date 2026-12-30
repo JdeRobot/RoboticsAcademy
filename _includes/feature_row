@@ -1,5 +1,9 @@
-{% if include.id %} {% assign feature_row = page[include.id] %} {% else %} {%
-assign feature_row = page.feature_row %} {% endif %}
+
+{% if include.id %}
+  {% assign feature_row = page[include.id] %}
+{% else %}
+  {% assign feature_row = page.feature_row %}
+{% endif %}
 
 <style>
   #card_image {
@@ -66,7 +70,6 @@ assign feature_row = page.feature_row %} {% endif %}
 
   .exercise-info-container {
     width: 100%;
-    /* Change height to 15% if we only have one line of title */
     height: 25%;
     position: absolute;
     background: rgba(0, 0, 0, 0.68);
@@ -91,7 +94,113 @@ assign feature_row = page.feature_row %} {% endif %}
       }
     }
   }
+
+  /* Exercise Search */
+
+  .exercise-search-container {
+    width: 100%;
+    margin-bottom: 25px;
+  }
+
+  .exercise-search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 650px;
+    padding: 13px 18px;
+    border: 1px solid #d0d7de;
+    border-radius: 12px;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .exercise-search-box:focus-within {
+    border-color: #168b32;
+    box-shadow: 0 0 0 3px rgba(22, 139, 50, 0.12);
+  }
+
+  .exercise-search-box i {
+    color: #777;
+    font-size: 18px;
+  }
+
+  .exercise-search-input {
+    width: 100%;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #222;
+    font-size: 15px;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .exercise-search-input::placeholder {
+    color: #999;
+  }
+
+  .exercise-search-results {
+    max-width: 650px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .exercise-no-results {
+    display: none;
+    width: 100%;
+    text-align: center;
+    padding: 45px 15px;
+    color: #777;
+  }
+
+  .exercise-no-results i {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 768px) {
+    .exercise-card {
+      width: 47%;
+    }
+
+    .exercise-search-box {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .exercise-card {
+      width: 100%;
+    }
+  }
 </style>
+
+<!-- Exercise Search Bar -->
+
+<div class="exercise-search-container">
+  <div class="exercise-search-box">
+    <i class="fas fa-search" aria-hidden="true"></i>
+
+    <input
+      type="search"
+      id="exerciseSearch"
+      class="exercise-search-input"
+      placeholder="Search exercises by name, category or keyword..."
+      aria-label="Search exercises"
+      autocomplete="off"
+    />
+  </div>
+
+  <div
+    id="exerciseSearchResults"
+    class="exercise-search-results"
+    aria-live="polite"
+  ></div>
+</div>
+
+<!-- Exercise Cards -->
 
 <div
   class="feature__wrapper"
@@ -103,31 +212,80 @@ assign feature_row = page.feature_row %} {% endif %}
     gap: 1rem;
   "
 >
-  {% assign sorted = feature_row | sort: 'order' %} {% for f in sorted %} {% if
-  f.url contains "://" %} {% capture f_url %}{{ f.url }}{% endcapture %} {% else
-  %} {% capture f_url %}{{ f.url | relative_url }}{% endcapture %} {% endif %}
-  <a
-    class="exercise-card"
-    href="{{ f_url }}"
-    style='border-color: {% if f.status == "running" %}green{% elsif f.status == "prototype" %}orange{% else %}red{% endif %};'
-  >
-    <div class="exercise-item">
-      {% if f.image_path %} <img src= {% if f.image_path contains "://" %} "{{
-        f.image_path
-      }}" {% else %} "{{ f.image_path | relative_url }}" {% endif %} alt="{% if
-      f.alt %}{{ f.alt }}{% endif %}" id="card_image"> {% endif %}
-      <div class="exercise-info-container">
-        {% if f.title %}
-        <div class="exercise-info-title">
-          {{ f.title }}
-        </div>
-        {% endif %} {% if f.excerpt %}
-        <div id="exercise-info">
-          {{ f.excerpt | markdownify }}
-        </div>
+  {% assign sorted = feature_row | sort: 'order' %}
+
+  {% for f in sorted %}
+
+    {% if f.url contains "://" %}
+      {% capture f_url %}{{ f.url }}{% endcapture %}
+    {% else %}
+      {% capture f_url %}{{ f.url | relative_url }}{% endcapture %}
+    {% endif %}
+
+    {% assign exercise_category = "" %}
+
+    {% if f.url contains "AutonomousCars" %}
+      {% assign exercise_category = "Autonomous Driving" %}
+    {% elsif f.url contains "MobileRobots" %}
+      {% assign exercise_category = "Service Robots" %}
+    {% elsif f.url contains "Drones" %}
+      {% assign exercise_category = "Drones" %}
+    {% elsif f.url contains "ComputerVision" %}
+      {% assign exercise_category = "Computer Vision" %}
+    {% elsif f.url contains "IndustrialRobots" %}
+      {% assign exercise_category = "Industrial Robots" %}
+    {% endif %}
+
+    {% capture exercise_search_text %}
+      {{ f.title }}
+      {{ f.excerpt | strip_html }}
+      {{ exercise_category }}
+      {{ f.url }}
+      {{ f.alt }}
+    {% endcapture %}
+
+    <a
+      class="exercise-card"
+      href="{{ f_url }}"
+      data-search="{{ exercise_search_text | downcase | strip_newlines | escape }}"
+      style='border-color: {% if f.status == "running" %}green{% elsif f.status == "prototype" %}orange{% else %}red{% endif %};'
+    >
+
+      <div class="exercise-item">
+
+        {% if f.image_path %}
+          <img
+            src="{% if f.image_path contains '://' %}{{ f.image_path }}{% else %}{{ f.image_path | relative_url }}{% endif %}"
+            alt="{% if f.alt %}{{ f.alt }}{% endif %}"
+            id="card_image"
+          >
         {% endif %}
+
+        <div class="exercise-info-container">
+
+          {% if f.title %}
+            <div class="exercise-info-title">
+              {{ f.title }}
+            </div>
+          {% endif %}
+
+          {% if f.excerpt %}
+            <div id="exercise-info">
+              {{ f.excerpt | markdownify }}
+            </div>
+          {% endif %}
+
+        </div>
       </div>
-    </div>
-  </a>
+    </a>
+
   {% endfor %}
+</div>
+
+<!-- No Search Results Message -->
+
+<div id="exerciseNoResults" class="exercise-no-results">
+  <i class="fas fa-search"></i>
+  <h3>No exercises found</h3>
+  <p>Try searching with a different name or keyword.</p>
 </div>
