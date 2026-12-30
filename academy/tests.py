@@ -384,6 +384,24 @@ class FileManagementViewTests(TestCase):
         self.assertIn("message", response.json())
         self.assertNotIn("error", response.json())
 
+    def test_upload_non_base64_chars_with_valid_length_rejected(self):
+        for bad_content in ("ab!@cd==", "AAAA!@#$"):
+            response = self.client.post(
+                "/academy/upload/",
+                {
+                    "project_id": "file_test_ex",
+                    "file_name": "bad.onnx",
+                    "location": "",
+                    "content": bad_content,
+                },
+            )
+            self.assertEqual(response.status_code, 422)
+            self.assertIn("message", response.json())
+            saved_path = os.path.join(
+                self.tmp, "filesystem", "file_test_ex", "bad.onnx"
+            )
+            self.assertFalse(os.path.exists(saved_path))
+
     def test_create_file_in_missing_project_returns_message(self):
         # The project folder does not exist, so the view raises a generic error.
         response = self.client.post(

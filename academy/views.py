@@ -577,5 +577,5 @@ def upload(fal, request):
     if exists_in_helpers(fal, create_path, project_id):
         raise ResourceAlreadyExistsHelpers(create_path)
 
-    fal.create_binary(file_path, base64.b64decode(content))
+    fal.create_binary(file_path, base64.b64decode(content, validate=True))
     return Response({"success": True})
