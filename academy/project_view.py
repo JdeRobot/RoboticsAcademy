@@ -146,12 +146,13 @@ def exists_in_helpers(fal, path, project, folder=False):
     Returns:
         True if found in any helper language, False otherwise.
     """
+    normalized_path = os.path.normpath(path)
     for lang in ["python", "cpp"]:
         helper_path = fal.exercise_helper_path(project, lang)
         if not os.path.exists(helper_path):
             continue
         file_list = fal.list_formatted(helper_path, "Code")
-        found = check_exist(fal, path, file_list, folder)
+        found = check_exist(fal, normalized_path, file_list, folder)
         if found:
             return True
     return False

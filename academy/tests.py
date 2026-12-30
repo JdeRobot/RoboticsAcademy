@@ -493,6 +493,13 @@ class GetHelperFileViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
 
+    def test_exists_in_helpers_normalizes_relative_paths(self):
+        from academy.project_view import exists_in_helpers
+
+        for candidate in ("helper.py", "./helper.py", ".//helper.py"):
+            self.assertTrue(exists_in_helpers(self.fal, candidate, "helper_test_ex"))
+        self.assertFalse(exists_in_helpers(self.fal, "./other.py", "helper_test_ex"))
+
 
 class TemplateTests(TestCase):
     """Tests for academy/templates.py select_template function."""
