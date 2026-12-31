@@ -6,19 +6,13 @@ JdeRobot Academy is an **open source** platform that provides a collection of ex
 
 If you are a contributor, please note that we use GitHub Pages and a Jekyll theme (MinimalMistakes) for the Academy web page. Feel free to install Jekyll locally so that you can test your changes before submitting your pull request.
 
-## New Lyrical version missing pieces:
-
-- Industrial exercises should work better than before, but there are some issues
-- Drones are still being worked on. (Already working if you build a custom RADI with the latest branches or wait until 7.0.1) 
-- Cpp solutions may not compile. Please report those issues
-- Follow person exercise does not work with simplified API because of [4204](https://github.com/JdeRobot/RoboticsAcademy/issues/4204).
-- No NVIDIA support yet and others GPU support has not been tested.
-
 ## Running RoboticsAcademy
 
 ```
 curl -s https://raw.githubusercontent.com/JdeRobot/RoboticsAcademy/lyrical-devel/scripts/run_academy.sh | sudo bash
 ```
+
+**NOTICE**: only one exercise may be open at a time. Opening more than one may lead to undefined behavior and it is up to the user.
 
 ## Development resources
 
@@ -63,6 +57,8 @@ If you are new to GitHub, visit the [first-contributions instructions](https://g
 To find issues you can help with, go through the list of [good first issues](https://github.com/JdeRobot/RoboticsAcademy/issues?q=is%3Aissue+is%3Aopen+label%3Agood-first-issue) or issues labeled with [help wanted](https://github.com/JdeRobot/RoboticsAcademy/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
 
 Once found or created an issue, let us know that you want to work on it by commenting in the issue.
+
+**Important**: you must follow the OSRF Policy on the Use of Generative Tools (“Generative AI”) in Contributions (https://osralliance.org/osrf-policy-on-the-use-of-generative-tools-in-contributions/). This includes all issues and PR written by LLMs, as the communication with us must be done by a human. Failing to follow this guidelines in any of your communications with us (issues, PRs, discussion) or any contributions will result in a ban and closing of said interaction.
 
 **Important**: this is Robotics Academy and it works as Robotics Academy with its own structure and codebase. If you are not able comprehend it, this may not be a good project to contribute to. Submitting changes (Pull Request) or issues without that or without reading the documentation will be considered as **spam**. An example of bad submissions are: disabling the database, frontend and backend to "simplify development for low-risk developers" in [PR 3411](https://github.com/JdeRobot/RoboticsAcademy/pull/3411), submitting a standalone python script that tries to fix an issue that is not there in [PR 3421](https://github.com/JdeRobot/RoboticsAcademy/pull/3421), or submitting a PR without any kind of testing done to the changes [PR 3496](https://github.com/JdeRobot/RoboticsAcademy/pull/3496).
 
