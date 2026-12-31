@@ -12,6 +12,8 @@ import tempfile
 
 from django.test import TestCase
 from django.urls import reverse
+from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 from academy.exceptions import (
     InvalidPath,
@@ -357,7 +359,7 @@ class FileManagementViewTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_upload_binary_file(self):
-        content = base64.b64encode(b"\x00\x01\x02\x03").decode("utf-8")
+        content = SimpleUploadedFile("model.onnx", b"\x00\x01\x02\x03")
         response = self.client.post(
             "/academy/upload/",
             {
@@ -370,17 +372,33 @@ class FileManagementViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["success"])
 
-    def test_upload_invalid_base64_returns_message(self):
+    def test_upload_file_bigger_than_request_limit(self):
+        content = SimpleUploadedFile(
+            "model.onnx", b"\x00" * (settings.DATA_UPLOAD_MAX_MEMORY_SIZE + 1)
+        )
         response = self.client.post(
             "/academy/upload/",
             {
                 "project_id": "file_test_ex",
                 "file_name": "model.onnx",
                 "location": "",
-                "content": "not valid base64!",
+                "content": content,
             },
         )
-        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["success"])
+
+    def test_upload_without_file_returns_message(self):
+        response = self.client.post(
+            "/academy/upload/",
+            {
+                "project_id": "file_test_ex",
+                "file_name": "model.onnx",
+                "location": "",
+                "content": "not valid file!",
+            },
+        )
+        self.assertEqual(response.status_code, 400)
         self.assertIn("message", response.json())
         self.assertNotIn("error", response.json())
 

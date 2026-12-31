@@ -338,14 +338,16 @@ const uploadFile = async (
   if (!content) throw new Error("Content is not defined");
 
   const apiUrl = "/academy/upload/";
-  const params: { [key: string]: string } = {
-    project_id: projectId,
-    file_name: fileName,
-    location: location,
-    content: content,
-  };
+  const binary = atob(content);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 
-  if (user !== undefined) params["user"] = user;
+  const params = new FormData();
+  params.append("project_id", projectId);
+  params.append("file_name", fileName);
+  params.append("location", location);
+  if (user !== undefined) params.append("user", user);
+  params.append("content", new Blob([bytes]), fileName);
 
   try {
     await axios.post(apiUrl, params, axiosExtra());
