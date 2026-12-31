@@ -330,6 +330,35 @@ class FileManagementViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["content"], "print('hello')")
 
+    def test_get_file_binary_false_values_return_text(self):
+        for val in ("false", "False", "0", ""):
+            response = self.client.get(
+                "/academy/get_file/",
+                {
+                    "project": "file_test_ex",
+                    "filename": "academy.py",
+                    "binary": val,
+                },
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["content"], "# starter")
+
+    def test_get_file_binary_true_values_return_base64(self):
+        import base64
+
+        expected = base64.b64encode(b"# starter").decode("utf-8")
+        for val in ("true", "True", "1", "yes"):
+            response = self.client.get(
+                "/academy/get_file/",
+                {
+                    "project": "file_test_ex",
+                    "filename": "academy.py",
+                    "binary": val,
+                },
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["content"], expected)
+
     def test_create_and_delete_file(self):
         # Create
         response = self.client.post(
@@ -478,6 +507,37 @@ class GetHelperFileViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["content"], "# helper content")
+
+    def test_get_helper_file_binary_false_values_return_text(self):
+        for val in ("false", "False", "0", ""):
+            response = self.client.get(
+                "/academy/get_helper_file/",
+                {
+                    "project": "helper_test_ex",
+                    "language": "python",
+                    "filename": "helper.py",
+                    "binary": val,
+                },
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["content"], "# helper content")
+
+    def test_get_helper_file_binary_true_values_return_base64(self):
+        import base64
+
+        expected = base64.b64encode(b"# helper content").decode("utf-8")
+        for val in ("true", "True", "1", "yes"):
+            response = self.client.get(
+                "/academy/get_helper_file/",
+                {
+                    "project": "helper_test_ex",
+                    "language": "python",
+                    "filename": "helper.py",
+                    "binary": val,
+                },
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["content"], expected)
 
     def test_get_helper_file_list_missing_project_returns_400(self):
         response = self.client.get(
