@@ -1,9 +1,15 @@
+
 import unittest
 from math import pi as PI
-import numpy as np
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
-from hal_interfaces.general.laser import LaserData, laserScan2LaserData, LaserNode
+from hal_interfaces.general.laser import (
+    LaserData,
+    laserScan2LaserData,
+    LaserNode,
+    qos_profile_sensor_data,
+)
+from sensor_msgs.msg import LaserScan
 
 
 class MockLaserScan:
@@ -95,6 +101,7 @@ class TestLaserData(unittest.TestCase):
 
         # Convert to string and check content
         str_repr = str(laser_data)
+
         self.assertIn("minAngle: -1.57", str_repr)
         self.assertIn("maxAngle: 1.57", str_repr)
         self.assertIn("minRange: 0.1", str_repr)
@@ -118,8 +125,12 @@ class TestLaserScan2LaserData(unittest.TestCase):
         self.assertEqual(laser_data.values, mock_scan.ranges)
 
         # Check angle conversion (ROS to JdeRobot convention)
-        self.assertAlmostEqual(laser_data.minAngle, mock_scan.angle_min + PI / 2)
-        self.assertAlmostEqual(laser_data.maxAngle, mock_scan.angle_max + PI / 2)
+        self.assertAlmostEqual(
+            laser_data.minAngle, mock_scan.angle_min + PI / 2
+        )
+        self.assertAlmostEqual(
+            laser_data.maxAngle, mock_scan.angle_max + PI / 2
+        )
 
         # Check range limits
         self.assertEqual(laser_data.minRange, mock_scan.range_min)
@@ -144,13 +155,16 @@ class TestLaserScan2LaserData(unittest.TestCase):
     def test_custom_range_values(self):
         """Test with custom range values"""
         # Create custom ranges representing different scenarios
-        custom_ranges = [float("inf"), 5.0, 3.0, 2.0, 1.0, 2.0, 3.0, 5.0, float("inf")]
+        custom_ranges = [
+            float("inf"), 5.0, 3.0, 2.0, 1.0,
+            2.0, 3.0, 5.0, float("inf")
+        ]
         mock_scan = MockLaserScan(ranges=custom_ranges)
-
         laser_data = laserScan2LaserData(mock_scan)
 
         # Verify ranges were copied correctly
         self.assertEqual(len(laser_data.values), len(custom_ranges))
+
         for i in range(len(custom_ranges)):
             self.assertEqual(laser_data.values[i], custom_ranges[i])
 
@@ -158,17 +172,20 @@ class TestLaserScan2LaserData(unittest.TestCase):
 class TestLaserNode(unittest.TestCase):
     """Test the LaserNode class"""
 
-    def test_callback_and_get_data(self):
+    @patch("hal_interfaces.general.laser.Node.__init__")
+    def test_callback_and_get_data(self, mock_init):
         """Test that listener_callback updates data and getLaserData returns it"""
-        # Create a LaserNode but mock the Node initialization and subscription
-        # to avoid ROS dependency
-        LaserNode.__init__ = MagicMock(return_value=None)
-        node = LaserNode("mock_topic")
+        # Mock Node initialization and subscription to avoid ROS dependency
+        mock_init.return_value = None
+
+        with patch(
+            "hal_interfaces.general.laser.Node.create_subscription",
+            return_value="mocked_subscription",
+        ):
+            node = LaserNode("mock_topic")
 
         # Create a mock scan
         mock_scan = MockLaserScan()
-
-        # Mock the last_scan_ attribute
         node.last_scan_ = mock_scan
 
         # Call getLaserData and verify results
@@ -176,14 +193,24 @@ class TestLaserNode(unittest.TestCase):
 
         # Verify results match what we expect from conversion
         self.assertEqual(laser_data.values, mock_scan.ranges)
-        self.assertAlmostEqual(laser_data.minAngle, mock_scan.angle_min + PI / 2)
-        self.assertAlmostEqual(laser_data.maxAngle, mock_scan.angle_max + PI / 2)
+        self.assertAlmostEqual(
+            laser_data.minAngle, mock_scan.angle_min + PI / 2
+        )
+        self.assertAlmostEqual(
+            laser_data.maxAngle, mock_scan.angle_max + PI / 2
+        )
 
-    def test_listener_callback(self):
+    @patch("hal_interfaces.general.laser.Node.__init__")
+    def test_listener_callback(self, mock_init):
         """Test that listener_callback updates internal state"""
-        # Create a LaserNode but mock the Node initialization
-        LaserNode.__init__ = MagicMock(return_value=None)
-        node = LaserNode("mock_topic")
+        # Mock Node initialization
+        mock_init.return_value = None
+
+        with patch(
+            "hal_interfaces.general.laser.Node.create_subscription",
+            return_value="mocked_subscription",
+        ):
+            node = LaserNode("mock_topic")
 
         # Set initial empty scan
         node.last_scan_ = None
@@ -194,6 +221,46 @@ class TestLaserNode(unittest.TestCase):
 
         # Verify last_scan_ was updated
         self.assertEqual(node.last_scan_, mock_scan)
+
+    @patch("hal_interfaces.general.laser.Node.__init__")
+    def test_default_laser_data(self, mock_init):
+        """Test getLaserData with the default empty LaserScan"""
+        mock_init.return_value = None
+
+        with patch(
+            "hal_interfaces.general.laser.Node.create_subscription",
+            return_value="mocked_subscription",
+        ):
+            node = LaserNode("/scan")
+
+        laser_data = node.getLaserData()
+
+        self.assertEqual(len(laser_data.values), 0)
+        self.assertEqual(laser_data.minAngle, PI / 2)
+        self.assertEqual(laser_data.maxAngle, PI / 2)
+        self.assertEqual(laser_data.minRange, 0)
+        self.assertEqual(laser_data.maxRange, 0)
+        self.assertEqual(laser_data.timeStamp, 0)
+
+    @patch("hal_interfaces.general.laser.Node.__init__")
+    def test_subscription_initialization(self, mock_init):
+        """Test that LaserNode creates a subscription with the correct arguments"""
+        mock_init.return_value = None
+
+        with patch(
+            "hal_interfaces.general.laser.Node.create_subscription",
+            return_value="mocked_subscription",
+        ) as mock_subscription:
+            node = LaserNode("/scan")
+
+        mock_subscription.assert_called_once_with(
+            LaserScan,
+            "/scan",
+            node.listener_callback,
+            qos_profile_sensor_data,
+        )
+
+        self.assertEqual(node.sub, "mocked_subscription")
 
 
 if __name__ == "__main__":
